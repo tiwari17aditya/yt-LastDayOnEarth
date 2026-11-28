@@ -5250,5 +5250,61 @@
       "companion_short": null,
       "md5_checksum": "80ee3e4fe87dd52c0add78b65d23fae3"
     }
+  },
+  {
+    "job_id": "job_20261128_154841",
+    "timestamp": "2026-11-28T15:48:41.531335+00:00",
+    "input_filename": "ScreenRecording_11-08-2026 01-47-25_1.mp4",
+    "output_filename": "ScreenRecording_11-08-2026_01-47-25_1_Processed_28112026.mp4",
+    "status": "SUCCESS",
+    "video_id": "dBPb6gMOLy0",
+    "youtube_url": "https://youtu.be/dBPb6gMOLy0",
+    "details": {
+      "video_id": "dBPb6gMOLy0",
+      "youtube_url": "https://youtu.be/dBPb6gMOLy0",
+      "scheduled_publish_time_utc": "2026-11-29T05:30:00Z",
+      "scheduled_publish_time_ist": "29 Nov 2026, 11:00 AM IST",
+      "privacy_status": "private",
+      "video_output": "output/ScreenRecording_11-08-2026_01-47-25_1_Processed_28112026.mp4",
+      "metadata_output": "output/ScreenRecording_11-08-2026_01-47-25_1_Processed_28112026_metadata.json",
+      "thumbnail_output": "output/ScreenRecording_11-08-2026_01-47-25_1_Processed_28112026_thumbnail.jpg",
+      "title_candidates": {
+        "action_hook": "Home Base Operations! | LDoE #155",
+        "curiosity": "Can We Survive Home Base Operations? | LDoE #155",
+        "walkthrough": "Day 155: Home Base Operations | LDoE #155",
+        "search_guide": "Fastest Iron Smelting Guide | LDoE #155"
+      },
+      "duration_seconds": 1787.819955,
+      "soundtrack_tracks": [
+        "Fretless",
+        "Decisions",
+        "Local Forecast",
+        "Clear Waters",
+        "Electro Cabello",
+        "Constance",
+        "Pamgaea",
+        "Monkeys Spinning Monkeys",
+        "Wallpaper",
+        "Life of Riley"
+      ],
+      "subtitles_burned": true,
+      "privacy_redacted": true,
+      "ads_removed_count": 0,
+      "ads_removed": [],
+      "companion_short": {
+        "path": "data/shorts/short_ep155_ScreenRecording_11-08-2026_01-47-25_1_Processed_28112026.mp4",
+        "youtube_url": "https://youtu.be/-sOrpIqCdtI",
+        "video_id": "-sOrpIqCdtI",
+        "viral_moment": {
+          "start_time": 993.2,
+          "duration": 35.0,
+          "headline": "RAREST LOOT DROP?!",
+          "subtitle": "OPENING RED CHEST",
+          "hook_type": "rare_loot",
+          "urgency_badge": "\ud83d\udd25 1 IN A MILLION DROP?! \ud83d\udd25"
+        }
+      },
+      "md5_checksum": "642464ae6d1092357dec6cdb0232e820"
+    }
   }
 ]

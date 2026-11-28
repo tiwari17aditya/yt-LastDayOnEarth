@@ -1,6 +1,6 @@
 {
   "series_name": "Last Day on Earth: Survival",
-  "current_episode": 155,
+  "current_episode": 157,
   "completed_episodes": [
     {
       "episode": 1,
@@ -1048,6 +1048,20 @@
       "video_id": "q0KYC82ziik",
       "youtube_url": "https://youtu.be/q0KYC82ziik",
       "job_id": "q0KYC82ziik"
+    },
+    {
+      "episode": 155,
+      "title": "Survivor Arsenal Upgrades | LDoE #155",
+      "video_id": "dBPb6gMOLy0",
+      "youtube_url": "https://youtu.be/dBPb6gMOLy0",
+      "job_id": "dBPb6gMOLy0"
+    },
+    {
+      "episode": 156,
+      "title": "RAREST LOOT DROP?! - Ep #155 | LDoE Survival #Shorts",
+      "video_id": "-sOrpIqCdtI",
+      "youtube_url": "https://youtu.be/-sOrpIqCdtI",
+      "job_id": "-sOrpIqCdtI"
     }
   ]
 }
