@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.24.0] - 2026-11-29
+
+### Added
+- **Channel & Video Hygiene System (`scripts/audit_video_hygiene.py`, `scripts/analyze_ldoe_hygiene.py`, `scripts/execute_hygiene_cleanup.py`)**:
+  - Developed channel-wide auditing scripts inspecting all 694 live uploads, 153 series tracker records, and 145 pipeline execution logs.
+  - Permanently deleted broken 21-second test fragment `zoHHxmqi5BA` (unlisted duplicate of Ep #132).
+  - Converted and retitled truncated 27-second Ep 154 (`q0KYC82ziik`) into dedicated Short (`Wasteland Survival Sprint | LDoE #Shorts`).
+  - Retitled orphan 35-minute Ep 8 duplicate (`74QftMT7nDU`) into a standalone special (`Home Base Masterclass: 35-Min Workshop Operations! | LDoE Bonus`).
+  - Permanently purged 4 legacy 2019 PUBG Mobile streams (`_qMkSbXr984`, `PZr3ncHDSNY`, `ftee2Pb1Fiw`, `Ue-chzIhFco`) in blurry SD (480p) displaying personal usernames.
+  - Successfully created dedicated YouTube Shorts playlist **`Last Day on Earth: Survival — Shorts`** (`PLIq1JbUM6ehE`) and sequentially synced all 4 LDoE Shorts (`9zkGll3rG1M`, `WcNqModXavA`, `-sOrpIqCdtI`, `q0KYC82ziik`).
+  - Added resilient handling in `PlaylistManager.get_playlist_items` for YouTube API eventual consistency propagation delays (`404 playlistNotFound`).
+  - Added franchise-targeted `keyword_filter="ldoe"` in `PlaylistManager.find_channel_shorts` ensuring dedicated franchise playlists only index relevant content.
+
 ## [1.23.0] - 2026-11-28
 
 ### Added

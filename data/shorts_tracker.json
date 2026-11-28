@@ -1,6 +1,7 @@
 {
   "playlist_title": "Last Day on Earth: Survival — Shorts",
-  "last_synced_utc": null,
+  "playlist_id": "PLIq1JbUM6ehE",
+  "last_synced_utc": "2026-11-29T00:33:05Z",
   "shorts": [
     {
       "companion_to_episode": 150,
@@ -19,6 +20,12 @@
       "title": "RAREST LOOT DROP?! - Ep #155 | LDoE Survival #Shorts",
       "video_id": "-sOrpIqCdtI",
       "youtube_url": "https://youtu.be/-sOrpIqCdtI"
+    },
+    {
+      "companion_to_episode": 154,
+      "title": "Wasteland Survival Sprint | LDoE #Shorts",
+      "video_id": "q0KYC82ziik",
+      "youtube_url": "https://youtu.be/q0KYC82ziik"
     }
   ]
 }

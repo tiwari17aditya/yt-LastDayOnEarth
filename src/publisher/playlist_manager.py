@@ -62,6 +62,10 @@ class PlaylistManager:
 
             return items
         except Exception as e:
+            err_str = str(e).lower()
+            if "playlistnotfound" in err_str or "not found" in err_str or "404" in err_str:
+                logger.info(f"Playlist {playlist_id} not found or newly created ({e}); returning empty items list.")
+                return []
             logger.error(f"Failed to fetch items for playlist {playlist_id}: {e}")
             raise PublishingError(
                 operation="get_playlist_items",
@@ -370,8 +374,13 @@ class PlaylistManager:
         logger.info(f"Discovered {len(discovered_ids)} local known Short(s): {discovered_ids}")
         return discovered_ids
 
-    def find_channel_shorts(self, youtube: Any, max_results: int = 100) -> List[Dict[str, str]]:
-        """Discovers all Shorts uploaded on the authenticated YouTube channel via YouTube Data API."""
+    def find_channel_shorts(
+        self,
+        youtube: Any,
+        max_results: int = 100,
+        keyword_filter: Optional[str] = None,
+    ) -> List[Dict[str, str]]:
+        """Discovers Shorts uploaded on the authenticated YouTube channel via YouTube Data API."""
         shorts: List[Dict[str, str]] = []
         try:
             ch_resp = youtube.channels().list(mine=True, part="contentDetails").execute()
@@ -393,7 +402,12 @@ class PlaylistManager:
                     title = snippet.get("title", "")
                     desc = snippet.get("description", "")
                     combined = f"{title} {desc}".lower()
-                    if "#shorts" in combined or "#short" in combined or "vertical short" in combined:
+                    is_short_tag = "#shorts" in combined or "#short" in combined or "vertical short" in combined
+                    matches_filter = True
+                    if keyword_filter:
+                        kw = keyword_filter.lower()
+                        matches_filter = kw in combined or "last day on earth" in combined or "ldoe" in combined
+                    if is_short_tag and matches_filter:
                         shorts.append({
                             "video_id": v_id,
                             "title": title,
@@ -492,8 +506,8 @@ class PlaylistManager:
         for vid in local_ids:
             _add_candidate(vid)
 
-        # Channel uploads
-        ch_shorts = self.find_channel_shorts(youtube)
+        # Channel uploads (filtered for LDoE)
+        ch_shorts = self.find_channel_shorts(youtube, keyword_filter="ldoe")
         for s in ch_shorts:
             _add_candidate(s.get("video_id"))
 
