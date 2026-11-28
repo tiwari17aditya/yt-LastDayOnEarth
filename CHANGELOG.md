@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.23.0] - 2026-11-28
+
+### Added
+- **Dedicated YouTube Shorts Playlist Routing & Synchronization (`src/config.py`, `src/publisher/youtube_client.py`, `src/processor/shorts_generator.py`, `src/publisher/playlist_manager.py`, `src/main.py`, `scripts/sync_shorts_playlist.py`)**:
+  - Implemented `playlist_title` under `ShortsSettings` (configurable via `SHORTS_PLAYLIST_TITLE`, defaulting to `"Last Day on Earth: Survival — Shorts"`).
+  - Routed all future automated companion YouTube Shorts directly into the dedicated Shorts playlist instead of the main long-form playlist.
+  - Added flexible case-insensitive title matching in `get_or_create_playlist` to seamlessly link existing channel playlists named `"LDoE Shorts"`, `"LDOE shorts"`, or `"Last Day on Earth: Survival — Shorts"` without creating duplicate playlists.
+  - Tailored automated playlist description and tags specifically for the YouTube Shorts feed algorithm.
+  - **Main Series Continuity Protection**: Shorts uploads now skip advancing the main long-form series episode counter in `series_tracker.json`, preserving pristine episode numbering for long-form walkthroughs.
+  - **Historical & Channel Shorts Backfill**:
+    - Added `find_channel_shorts` in `PlaylistManager` querying channel uploads to discover historical `#Shorts`.
+    - Added `get_local_known_short_ids` discovering Shorts across `data/shorts_tracker.json`, `data/series_tracker.json`, `data/publishing_queue.json`, and `data/history.json`.
+    - Added `sync_shorts_to_playlist` to backfill missing current and historical Shorts sequentially into the dedicated Shorts playlist.
+  - **Long-Form Series Playlist Purification**: `sync_shorts_to_playlist` automatically audits the main series playlist and removes Shorts so the long-form playlist remains strictly pure gameplay walkthroughs.
+  - Added standalone CLI utility `scripts/sync_shorts_playlist.py` and `python -m src.main sync-shorts`.
+  - Added dedicated unit test suite `tests/test_shorts_playlist.py` (9 tests; 135/135 tests passing repository-wide).
+
 ## [1.22.0] - 2026-11-27
 
 ### Added

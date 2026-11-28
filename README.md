@@ -87,9 +87,17 @@ The pipeline enforces a strict folder containment rule locked to `MyDrive -> you
   - Native MD5 checksum scanning automatically filters duplicate uploads.
   - Automatic suffix disambiguation resolves same-day output collisions (`video_ddmmyyyy_1.mp4`).
 
-### Dedicated YouTube Playlist
-All uploaded episodes are published directly as **Public** and automatically organized into the channel's dedicated series playlist:
-- **Playlist**: `Last Day on Earth: Survival — Official Gameplay Series` (ID: `PLJPzVNVZwaGY`)
+### Dedicated YouTube Playlists
+All published content is strictly segregated into dedicated, algorithmically optimized playlists:
+- **Main Series Walkthroughs**: `Last Day on Earth: Survival — Official Gameplay Series` (strictly long-form episodes in ascending order)
+- **YouTube Shorts**: `Last Day on Earth: Survival — Shorts` / `LDoE Shorts` (viral 9:16 vertical clips, rare crate unboxings, fail panic moments)
+
+To sync all historical and current Shorts into the dedicated Shorts playlist:
+```bash
+python scripts/sync_shorts_playlist.py
+# or via main CLI:
+python -m src.main sync-shorts
+```
 
 ### Running the Pipeline
 ```bash
