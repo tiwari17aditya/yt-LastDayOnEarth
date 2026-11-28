@@ -1,6 +1,6 @@
 {
   "series_name": "Last Day on Earth: Survival",
-  "current_episode": 157,
+  "current_episode": 158,
   "completed_episodes": [
     {
       "episode": 1,
@@ -1062,6 +1062,13 @@
       "video_id": "-sOrpIqCdtI",
       "youtube_url": "https://youtu.be/-sOrpIqCdtI",
       "job_id": "-sOrpIqCdtI"
+    },
+    {
+      "episode": 157,
+      "title": "Deadly Sector Infiltration | LDoE #157",
+      "video_id": "LLvShhSMaaQ",
+      "youtube_url": "https://youtu.be/LLvShhSMaaQ",
+      "job_id": "LLvShhSMaaQ"
     }
   ]
 }

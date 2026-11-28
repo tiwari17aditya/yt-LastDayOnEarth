@@ -5306,5 +5306,61 @@
       },
       "md5_checksum": "642464ae6d1092357dec6cdb0232e820"
     }
+  },
+  {
+    "job_id": "job_20261128_231558",
+    "timestamp": "2026-11-28T23:15:58.388435+00:00",
+    "input_filename": "ScreenRecording_11-08-2026 02-21-55_1.mp4",
+    "output_filename": "ScreenRecording_11-08-2026_02-21-55_1_Processed_28112026.mp4",
+    "status": "SUCCESS",
+    "video_id": "LLvShhSMaaQ",
+    "youtube_url": "https://youtu.be/LLvShhSMaaQ",
+    "details": {
+      "video_id": "LLvShhSMaaQ",
+      "youtube_url": "https://youtu.be/LLvShhSMaaQ",
+      "scheduled_publish_time_utc": "2026-11-29T14:30:00Z",
+      "scheduled_publish_time_ist": "29 Nov 2026, 08:00 PM IST",
+      "privacy_status": "private",
+      "video_output": "output/ScreenRecording_11-08-2026_02-21-55_1_Processed_28112026.mp4",
+      "metadata_output": "output/ScreenRecording_11-08-2026_02-21-55_1_Processed_28112026_metadata.json",
+      "thumbnail_output": "output/ScreenRecording_11-08-2026_02-21-55_1_Processed_28112026_thumbnail.jpg",
+      "title_candidates": {
+        "action_hook": "Blueprint Upgrades! | LDoE #157",
+        "curiosity": "Can We Survive Blueprint Upgrades? | LDoE #157",
+        "walkthrough": "Day 157: Blueprint Upgrades | LDoE #157",
+        "search_guide": "Best Base Storage Layout Guide | LDoE #157"
+      },
+      "duration_seconds": 1813.40306,
+      "soundtrack_tracks": [
+        "Decisions",
+        "Local Forecast",
+        "Urban Gauntlet",
+        "Shores of Avalon",
+        "Daily Beetle",
+        "Shores of Avalon",
+        "Constance",
+        "Clear Waters",
+        "Local Forecast",
+        "Groove Grove"
+      ],
+      "subtitles_burned": true,
+      "privacy_redacted": true,
+      "ads_removed_count": 0,
+      "ads_removed": [],
+      "companion_short": {
+        "path": "data/shorts/short_ep157_ScreenRecording_11-08-2026_02-21-55_1_Processed_28112026.mp4",
+        "youtube_url": "https://youtu.be/otLHEKlwTCk",
+        "video_id": "otLHEKlwTCk",
+        "viral_moment": {
+          "start_time": 403.0,
+          "duration": 35.0,
+          "headline": "RAREST LOOT DROP?!",
+          "subtitle": "OPENING RED CHEST",
+          "hook_type": "rare_loot",
+          "urgency_badge": "\ud83d\udd25 1 IN A MILLION DROP?! \ud83d\udd25"
+        }
+      },
+      "md5_checksum": "9fa339f086918cdd87dc78991a5caebe"
+    }
   }
 ]

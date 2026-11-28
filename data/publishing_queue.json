@@ -302,8 +302,8 @@
       "title": "Wasteland Survival Sprint | LDoE #154",
       "scheduled_publish_time_utc": "2026-11-28T14:30:00Z",
       "scheduled_publish_time_ist": "28 Nov 2026, 08:00 PM IST",
-      "privacy_status": "private",
-      "status": "SCHEDULED",
+      "privacy_status": "public",
+      "status": "PUBLISHED",
       "youtube_url": "https://youtu.be/q0KYC82ziik",
       "enqueued_at_utc": "2026-11-28T00:11:59Z"
     },
@@ -328,7 +328,29 @@
       "status": "SCHEDULED",
       "youtube_url": "https://youtu.be/-sOrpIqCdtI",
       "enqueued_at_utc": "2026-11-28T15:48:39Z"
+    },
+    {
+      "episode_number": 157,
+      "video_id": "LLvShhSMaaQ",
+      "title": "Deadly Sector Infiltration | LDoE #157",
+      "scheduled_publish_time_utc": "2026-11-29T14:30:00Z",
+      "scheduled_publish_time_ist": "29 Nov 2026, 08:00 PM IST",
+      "privacy_status": "private",
+      "status": "SCHEDULED",
+      "youtube_url": "https://youtu.be/LLvShhSMaaQ",
+      "enqueued_at_utc": "2026-11-28T23:15:18Z"
+    },
+    {
+      "episode_number": 157,
+      "video_id": "otLHEKlwTCk",
+      "title": "RAREST LOOT DROP?! - Ep #157 | LDoE Survival #Shorts",
+      "scheduled_publish_time_utc": "2026-11-29T22:30:00Z",
+      "scheduled_publish_time_ist": "30 Nov 2026, 04:00 AM IST",
+      "privacy_status": "private",
+      "status": "SCHEDULED",
+      "youtube_url": "https://youtu.be/otLHEKlwTCk",
+      "enqueued_at_utc": "2026-11-28T23:15:57Z"
     }
   ],
-  "last_updated_utc": "2026-11-28T15:48:39Z"
+  "last_updated_utc": "2026-11-28T23:15:57Z"
 }
