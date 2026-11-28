@@ -805,14 +805,18 @@ def run_pipeline(
                             delay = timedelta(hours=shorts_settings.schedule_delay_hours)
                             short_publish_at = (datetime.now(timezone.utc) + delay).strftime("%Y-%m-%dT%H:%M:%SZ")
 
+                        target_playlist_title = getattr(
+                            shorts_settings, "playlist_title", "Last Day on Earth: Survival — Shorts"
+                        )
                         short_metadata = shorts_gen.build_shorts_metadata(
                             headline=viral_meta.get("headline", "LAST DAY ON EARTH"),
                             subtitle=viral_meta.get("subtitle", "SURVIVAL INTENSIFIES"),
                             episode_number=ep_num_for_publishing,
                             main_video_url=youtube_url,
-                            playlist_url=getattr(settings.youtube, "playlist_title", None),
+                            playlist_url=target_playlist_title,
                             publish_at=short_publish_at,
                             privacy_status=shorts_settings.privacy_status,
+                            playlist_title=target_playlist_title,
                         )
 
                         logger.info(f"Uploading companion YouTube Short to YouTube: {short_path.name}")
@@ -1259,6 +1263,11 @@ def main() -> None:
     queue_parser = subparsers.add_parser("queue-status", help="Inspect scheduled YouTube release queue and upcoming timetable")
     queue_parser.add_argument("--sync", action="store_true", help="Sync status with current time and YouTube API")
 
+    # Dedicated YouTube Shorts Playlist Sync command
+    shorts_pl_parser = subparsers.add_parser("sync-shorts", help="Sync current and past Shorts into dedicated YouTube Shorts playlist")
+    shorts_pl_parser.add_argument("--playlist-title", type=str, default=None, help="Custom title for Shorts playlist (default: from config)")
+    shorts_pl_parser.add_argument("--keep-in-main", action="store_true", help="Keep shorts in main series playlist (do not prune)")
+
     args = parser.parse_args()
 
     if args.command == "process":
@@ -1325,6 +1334,32 @@ def main() -> None:
         if args.sync:
             mgr.sync_queue_status()
         print(mgr.format_queue_summary())
+    elif args.command == "sync-shorts":
+        from src.publisher.playlist_manager import PlaylistManager
+        from src.publisher.youtube_client import YouTubeClient
+        settings = get_settings()
+        yt_client = YouTubeClient(
+            credentials_file=settings.youtube.credentials_file,
+            client_secrets_file=settings.youtube.client_secrets_file,
+            playlist_title=settings.youtube.series_title,
+        )
+        service = yt_client.get_authenticated_service()
+        pl_mgr = PlaylistManager(series_playlist_title=settings.youtube.series_title)
+        shorts_title = args.playlist_title or getattr(settings.shorts, "playlist_title", "Last Day on Earth: Survival — Shorts")
+        prune = not args.keep_in_main
+        main_pl_id = yt_client.get_or_create_playlist(youtube=service, title=settings.youtube.series_title)
+        res = pl_mgr.sync_shorts_to_playlist(
+            youtube=service,
+            shorts_playlist_title=shorts_title,
+            main_playlist_id=main_pl_id,
+            prune_from_main=prune,
+            youtube_client=yt_client,
+        )
+        print("Shorts Playlist Synchronization Complete:")
+        print(f"  Shorts Playlist: {res['shorts_playlist_title']} ({res['shorts_playlist_id']})")
+        print(f"  Added Shorts: {len(res['added_shorts'])} {res['added_shorts']}")
+        print(f"  Already Present: {len(res['already_present'])}")
+        print(f"  Pruned from Main Series: {len(res['pruned_from_main'])}")
     else:
         parser.print_help()
 

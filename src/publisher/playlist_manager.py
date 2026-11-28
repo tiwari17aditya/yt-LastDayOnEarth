@@ -5,7 +5,9 @@ Episode #1 -> Episode #2 -> ... -> Episode #N
 so viewer autoplay and algorithmic binge-watching flow naturally.
 """
 
+import json
 import re
+from pathlib import Path
 from typing import List, Dict, Any, Optional
 from src.logging_config import get_logger
 from src.exceptions import PublishingError
@@ -293,4 +295,260 @@ class PlaylistManager:
         except Exception as e:
             logger.warning(f"Could not add video {video_id} to playlist {playlist_id}: {e}")
             return False
+
+    def get_local_known_short_ids(
+        self,
+        tracker_file: Optional[Path] = None,
+        queue_file: Optional[Path] = None,
+        history_file: Optional[Path] = None,
+        shorts_tracker_file: Optional[Path] = None,
+    ) -> List[str]:
+        """Discovers video IDs of known YouTube Shorts from local tracking and publishing files."""
+        tracker_p = tracker_file or Path("data/series_tracker.json")
+        queue_p = queue_file or Path("data/publishing_queue.json")
+        history_p = history_file or Path("data/history.json")
+        shorts_p = shorts_tracker_file or Path("data/shorts_tracker.json")
+
+        discovered_ids = []
+        seen = set()
+
+        def _add(vid: Optional[str]) -> None:
+            if vid and vid not in ("N/A (Local execution)", "mock_ldoe_video") and vid not in seen:
+                seen.add(vid)
+                discovered_ids.append(vid)
+
+        # 0. Scan dedicated shorts tracker
+        if shorts_p.exists():
+            try:
+                with open(shorts_p, "r", encoding="utf-8") as f:
+                    s_data = json.load(f)
+                for item in s_data.get("shorts", []):
+                    _add(item.get("video_id"))
+            except Exception as e:
+                logger.warning(f"Could not parse shorts tracker for Shorts IDs: {e}")
+
+        # 1. Scan series tracker
+        if tracker_p.exists():
+            try:
+                with open(tracker_p, "r", encoding="utf-8") as f:
+                    t_data = json.load(f)
+                for ep in t_data.get("completed_episodes", []):
+                    title = str(ep.get("title", "")).lower()
+                    if "#shorts" in title or "#short" in title or "shorts" in title:
+                        _add(ep.get("video_id"))
+            except Exception as e:
+                logger.warning(f"Could not parse series tracker for Shorts IDs: {e}")
+
+        # 2. Scan publishing queue
+        if queue_p.exists():
+            try:
+                with open(queue_p, "r", encoding="utf-8") as f:
+                    q_data = json.load(f)
+                for q_item in q_data.get("queue", []):
+                    title = str(q_item.get("title", "")).lower()
+                    if "#shorts" in title or "#short" in title or "shorts" in title:
+                        _add(q_item.get("video_id"))
+            except Exception as e:
+                logger.warning(f"Could not parse publishing queue for Shorts IDs: {e}")
+
+        # 3. Scan execution history
+        if history_p.exists():
+            try:
+                with open(history_p, "r", encoding="utf-8") as f:
+                    h_data = json.load(f)
+                for entry in h_data:
+                    details = entry.get("details", {})
+                    cs = details.get("companion_short")
+                    if isinstance(cs, dict) and cs.get("video_id"):
+                        _add(cs.get("video_id"))
+                    out_f = str(entry.get("output_filename", "")).lower()
+                    if "short" in out_f:
+                        _add(entry.get("video_id"))
+            except Exception as e:
+                logger.warning(f"Could not parse execution history for Shorts IDs: {e}")
+
+        logger.info(f"Discovered {len(discovered_ids)} local known Short(s): {discovered_ids}")
+        return discovered_ids
+
+    def find_channel_shorts(self, youtube: Any, max_results: int = 100) -> List[Dict[str, str]]:
+        """Discovers all Shorts uploaded on the authenticated YouTube channel via YouTube Data API."""
+        shorts: List[Dict[str, str]] = []
+        try:
+            ch_resp = youtube.channels().list(mine=True, part="contentDetails").execute()
+            if not ch_resp.get("items"):
+                return []
+            uploads_pl_id = ch_resp["items"][0]["contentDetails"]["relatedPlaylists"]["uploads"]
+
+            req = youtube.playlistItems().list(
+                playlistId=uploads_pl_id,
+                part="snippet",
+                maxResults=min(max_results, 50),
+            )
+            count = 0
+            while req and count < max_results:
+                resp = req.execute()
+                for item in resp.get("items", []):
+                    snippet = item.get("snippet", {})
+                    v_id = snippet.get("resourceId", {}).get("videoId")
+                    title = snippet.get("title", "")
+                    desc = snippet.get("description", "")
+                    combined = f"{title} {desc}".lower()
+                    if "#shorts" in combined or "#short" in combined or "vertical short" in combined:
+                        shorts.append({
+                            "video_id": v_id,
+                            "title": title,
+                        })
+                    count += 1
+                    if count >= max_results:
+                        break
+                req = youtube.playlistItems().list_next(req, resp)
+            logger.info(f"Discovered {len(shorts)} YouTube Short(s) from channel uploads.")
+            return shorts
+        except Exception as e:
+            logger.warning(f"Could not discover Shorts from channel uploads: {e}")
+            return shorts
+
+    def sync_shorts_to_playlist(
+        self,
+        youtube: Any,
+        shorts_playlist_title: str = "Last Day on Earth: Survival — Shorts",
+        known_short_ids: Optional[List[str]] = None,
+        main_playlist_id: Optional[str] = None,
+        prune_from_main: bool = True,
+        youtube_client: Any = None,
+    ) -> Dict[str, Any]:
+        """Ensures all historical and current Shorts are added to the dedicated Shorts playlist.
+
+        Optionally removes Shorts from the main long-form gameplay playlist to keep it pure.
+        """
+        logger.info(f"Starting YouTube Shorts playlist synchronization for '{shorts_playlist_title}'...")
+
+        # 1. Resolve dedicated Shorts playlist ID
+        shorts_playlist_id = None
+        if youtube_client and hasattr(youtube_client, "get_or_create_playlist"):
+            shorts_playlist_id = youtube_client.get_or_create_playlist(
+                youtube=youtube,
+                title=shorts_playlist_title,
+                privacy_status="public",
+            )
+        else:
+            try:
+                req = youtube.playlists().list(part="snippet", mine=True, maxResults=50)
+                while req:
+                    res = req.execute()
+                    for item in res.get("items", []):
+                        i_title = item.get("snippet", {}).get("title", "")
+                        if i_title.strip().lower() == shorts_playlist_title.strip().lower():
+                            shorts_playlist_id = item["id"]
+                            break
+                        if "short" in i_title.lower() and ("ldoe" in i_title.lower() or "last day on earth" in i_title.lower()):
+                            shorts_playlist_id = item["id"]
+                            break
+                    if shorts_playlist_id:
+                        break
+                    req = youtube.playlists().list_next(req, res)
+
+                if not shorts_playlist_id:
+                    create_body = {
+                        "snippet": {
+                            "title": shorts_playlist_title,
+                            "description": (
+                                "Official YouTube Shorts for Last Day on Earth: Survival! 🧟‍♂️⚡\n\n"
+                                "#Shorts #LastDayOnEarth #LDoE #SurvivalGaming #ShortsFeed"
+                            ),
+                            "defaultLanguage": "en",
+                        },
+                        "status": {"privacyStatus": "public"},
+                    }
+                    create_resp = youtube.playlists().insert(part="snippet,status", body=create_body).execute()
+                    shorts_playlist_id = create_resp.get("id")
+            except Exception as e:
+                logger.error(f"Failed to find or create Shorts playlist: {e}")
+
+        if not shorts_playlist_id:
+            raise PublishingError(
+                operation="sync_shorts_to_playlist",
+                root_cause=f"Unable to resolve or create dedicated Shorts playlist '{shorts_playlist_title}'",
+                recovery_action="Check YouTube API quota or oauth credentials.",
+                file_path=shorts_playlist_title,
+            )
+
+        # 2. Get existing videos in Shorts playlist
+        existing_items = self.get_playlist_items(youtube, shorts_playlist_id)
+        existing_vids = {it["video_id"] for it in existing_items if it.get("video_id")}
+        logger.info(f"Shorts playlist '{shorts_playlist_title}' currently has {len(existing_vids)} video(s).")
+
+        # 3. Aggregate all candidate Short video IDs
+        candidate_ids: List[str] = []
+        seen = set()
+
+        def _add_candidate(vid: Optional[str]) -> None:
+            if vid and vid not in ("N/A (Local execution)", "mock_ldoe_video") and vid not in seen:
+                seen.add(vid)
+                candidate_ids.append(vid)
+
+        # Local files
+        local_ids = known_short_ids if known_short_ids is not None else self.get_local_known_short_ids()
+        for vid in local_ids:
+            _add_candidate(vid)
+
+        # Channel uploads
+        ch_shorts = self.find_channel_shorts(youtube)
+        for s in ch_shorts:
+            _add_candidate(s.get("video_id"))
+
+        logger.info(f"Identified {len(candidate_ids)} candidate Short(s) to verify in Shorts playlist.")
+
+        # 4. Insert missing shorts into dedicated Shorts playlist
+        added_shorts: List[str] = []
+        already_present: List[str] = []
+        for vid in candidate_ids:
+            if vid in existing_vids:
+                already_present.append(vid)
+            else:
+                success = self.add_video_sequentially(
+                    youtube=youtube,
+                    video_id=vid,
+                    playlist_id=shorts_playlist_id,
+                )
+                if success:
+                    added_shorts.append(vid)
+                    existing_vids.add(vid)
+                    logger.info(f"Added Short {vid} to dedicated Shorts playlist '{shorts_playlist_title}'")
+                else:
+                    logger.warning(f"Failed adding Short {vid} to dedicated Shorts playlist")
+
+        # 5. Prune Shorts from main long-form gameplay playlist if requested
+        pruned_from_main: List[Dict[str, str]] = []
+        if prune_from_main and main_playlist_id:
+            try:
+                main_items = self.get_playlist_items(youtube, main_playlist_id)
+                for it in main_items:
+                    vid = it.get("video_id")
+                    title = it.get("title", "")
+                    if vid in candidate_ids or "#shorts" in title.lower():
+                        try:
+                            youtube.playlistItems().delete(id=it["item_id"]).execute()
+                            pruned_from_main.append({"video_id": vid, "title": title})
+                            logger.info(
+                                f"Pruned Short from main long-form playlist: '{title}' ({vid})"
+                            )
+                        except Exception as de:
+                            logger.warning(f"Could not prune Short {vid} from main playlist: {de}")
+            except Exception as pe:
+                logger.warning(f"Error while auditing main playlist for Short pruning: {pe}")
+
+        summary = {
+            "shorts_playlist_id": shorts_playlist_id,
+            "shorts_playlist_title": shorts_playlist_title,
+            "added_shorts": added_shorts,
+            "already_present": already_present,
+            "pruned_from_main": pruned_from_main,
+        }
+        logger.info(
+            f"Shorts playlist sync complete: {len(added_shorts)} added, "
+            f"{len(already_present)} already present, {len(pruned_from_main)} pruned from main."
+        )
+        return summary
+
 

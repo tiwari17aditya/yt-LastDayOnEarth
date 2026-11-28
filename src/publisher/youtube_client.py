@@ -36,8 +36,8 @@ class VideoPublishMetadata:
     title: str
     description: str
     tags: List[str]
-    category_id: str
-    privacy_status: str
+    category_id: str = "20"
+    privacy_status: str = "private"
     thumbnail_path: Optional[str] = None
     title_candidates: Optional[Dict[str, str]] = None
     episode_number: Optional[int] = None
@@ -46,6 +46,7 @@ class VideoPublishMetadata:
     events: Optional[List[Any]] = None
     publish_at: Optional[str] = None  # RFC 3339 format (e.g., 2026-11-12T09:30:00Z) for YouTube scheduled release
     caption_tracks: Optional[Dict[str, Tuple[Path, str]]] = None  # lang -> (srt_path, track_name)
+    playlist_title: Optional[str] = None
 
     def to_dict(self) -> Dict[str, Any]:
         d = asdict(self)
@@ -269,31 +270,47 @@ class YouTubeClient(BasePublisher):
     ) -> Optional[str]:
         """Finds an existing playlist matching title or creates a new dedicated playlist."""
         title = title or self.playlist_title
+        is_shorts = "short" in title.lower()
         try:
             # Check existing playlists on the channel
             req = youtube.playlists().list(part="snippet,status", mine=True, maxResults=50)
             while req:
                 res = req.execute()
                 for item in res.get("items", []):
-                    if item.get("snippet", {}).get("title") == title:
-                        logger.info(f"Found existing YouTube playlist: '{title}' (ID: {item['id']})")
+                    item_title = item.get("snippet", {}).get("title", "")
+                    if item_title.strip().lower() == title.strip().lower():
+                        logger.info(f"Found existing YouTube playlist: '{item_title}' (ID: {item['id']})")
                         return item["id"]
+                    # Flexible match for Shorts playlists (e.g. 'LDoE Shorts', 'LDOE shorts', 'Last Day on Earth Shorts')
+                    if is_shorts and "short" in item_title.lower():
+                        lower_it = item_title.lower()
+                        if "ldoe" in lower_it or "last day on earth" in lower_it:
+                            logger.info(f"Found matching existing YouTube Shorts playlist: '{item_title}' (ID: {item['id']})")
+                            return item["id"]
                 req = youtube.playlists().list_next(req, res)
 
             # Not found -> create dedicated playlist with comprehensive description
             if not description:
-                description = (
-                    "Welcome to the official Last Day on Earth: Survival gameplay series! 🧟‍♂️🔨\n\n"
-                    "Follow our journey through the post-apocalyptic zombie wasteland as we optimize base layout, "
-                    "craft advanced weapons and gear, gather survival resources, and defend against zombie hordes.\n\n"
-                    "📌 In this playlist:\n"
-                    "• Home base organization & woodworking workbench guides\n"
-                    "• Pine & oak log processing, smelting furnaces, and resource hoarding\n"
-                    "• Weapon workshop tasks, modifications, and gear optimization\n"
-                    "• Base defense setup and zombie survival runs\n\n"
-                    "🔔 Subscribe and check back regularly for new daily episodes!\n\n"
-                    "#LastDayOnEarth #LDoE #ZombieSurvival #SurvivalGame #LDoEGameplay #SurvivalGaming"
-                )
+                if is_shorts:
+                    description = (
+                        "Official YouTube Shorts for Last Day on Earth: Survival! 🧟‍♂️⚡\n\n"
+                        "Quick viral moments, rare loot crate unboxings, fail clips, and tactical survival tips.\n\n"
+                        "🔔 Subscribe for daily LDoE Shorts and full walkthrough episodes!\n\n"
+                        "#Shorts #LastDayOnEarth #LDoE #SurvivalGaming #ZombieSurvival #ShortsFeed"
+                    )
+                else:
+                    description = (
+                        "Welcome to the official Last Day on Earth: Survival gameplay series! 🧟‍♂️🔨\n\n"
+                        "Follow our journey through the post-apocalyptic zombie wasteland as we optimize base layout, "
+                        "craft advanced weapons and gear, gather survival resources, and defend against zombie hordes.\n\n"
+                        "📌 In this playlist:\n"
+                        "• Home base organization & woodworking workbench guides\n"
+                        "• Pine & oak log processing, smelting furnaces, and resource hoarding\n"
+                        "• Weapon workshop tasks, modifications, and gear optimization\n"
+                        "• Base defense setup and zombie survival runs\n\n"
+                        "🔔 Subscribe and check back regularly for new daily episodes!\n\n"
+                        "#LastDayOnEarth #LDoE #ZombieSurvival #SurvivalGame #LDoEGameplay #SurvivalGaming"
+                    )
 
             logger.info(f"Creating new dedicated YouTube playlist: '{title}'")
             create_body = {
@@ -684,16 +701,23 @@ class YouTubeClient(BasePublisher):
                 if not thumb_uploaded:
                     logger.error(f"STRICT COMPLIANCE WARNING: Could not set custom thumbnail for video {video_id}")
 
-            # Advance series episode tracker upon successful publish
-            try:
-                self.title_manager.advance_episode(
-                    title=metadata.title,
-                    video_id=video_id,
-                    youtube_url=youtube_url,
-                    job_id=video_id,
-                )
-            except Exception as se:
-                logger.warning(f"Could not advance episode counter in series tracker: {se}")
+            # Advance series episode tracker upon successful publish (for main longform series)
+            is_short = (
+                (getattr(metadata, "playlist_title", None) and "short" in str(getattr(metadata, "playlist_title", "")).lower())
+                or "#shorts" in metadata.title.lower()
+            )
+            if not is_short:
+                try:
+                    self.title_manager.advance_episode(
+                        title=metadata.title,
+                        video_id=video_id,
+                        youtube_url=youtube_url,
+                        job_id=video_id,
+                    )
+                except Exception as se:
+                    logger.warning(f"Could not advance episode counter in series tracker: {se}")
+            else:
+                logger.info(f"Skipping series episode counter advancement for Short: {metadata.title}")
 
             # Record in publishing release queue if scheduled release is active
             if getattr(metadata, "publish_at", None) and getattr(self, "queue_manager", None):
@@ -713,8 +737,10 @@ class YouTubeClient(BasePublisher):
             # Automatically ensure dedicated playlist exists and strictly add video to it
             playlist_id = None
             try:
+                target_playlist = getattr(metadata, "playlist_title", None) or self.playlist_title
                 playlist_id = self.get_or_create_playlist(
                     youtube=youtube,
+                    title=target_playlist,
                     privacy_status=metadata.privacy_status,
                 )
                 if playlist_id:
@@ -733,7 +759,7 @@ class YouTubeClient(BasePublisher):
                             episode_number=metadata.episode_number,
                         )
                     if added_to_pl:
-                        logger.info(f"Confirmed: Video {video_id} is included in playlist {playlist_id}")
+                        logger.info(f"Confirmed: Video {video_id} is included in playlist '{target_playlist}' ({playlist_id})")
                     else:
                         logger.error(f"STRICT COMPLIANCE ALERT: Video {video_id} could not be confirmed in playlist {playlist_id}")
             except Exception as pe:

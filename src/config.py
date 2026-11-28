@@ -323,6 +323,9 @@ class ShortsSettings(BaseModel):
     min_video_duration_for_shorts: float = Field(
         default_factory=lambda: _safe_float(os.getenv("SHORTS_MIN_SOURCE_DURATION"), 60.0)
     )
+    playlist_title: str = Field(
+        default_factory=lambda: os.getenv("SHORTS_PLAYLIST_TITLE", "Last Day on Earth: Survival — Shorts")
+    )
 
 
 class PipelineSettings(BaseModel):
