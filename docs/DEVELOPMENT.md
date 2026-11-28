@@ -82,6 +82,11 @@ python -m src.main queue-status
 
 # Synchronize queue status with YouTube API and current time
 python -m src.main queue-status --sync
+
+# Synchronize dedicated YouTube Shorts playlist
+python scripts/sync_shorts_playlist.py
+# or via main CLI
+python -m src.main sync-shorts
 ```
 
 ---

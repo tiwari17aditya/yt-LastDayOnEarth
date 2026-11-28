@@ -146,6 +146,12 @@ The **Automated Last Day on Earth Video Pipeline** follows strict software engin
     - Series synchronization and persistent episode tracking (`data/series_tracker.json`).
   - `MetadataLocalizer` (`src/publisher/localization.py`): Multi-language translation engine producing YouTube Data API v3 `localizations` payloads and synchronized `.srt` Closed Caption tracks for key player regions: German (`de`), Spanish (`es`), Russian (`ru`), French (`fr`), and Portuguese (`pt`).
   - `DynamicTagGenerator` (`src/publisher/metadata_generator.py`): Dynamically analyzes gameplay events and titles to synthesize ~50 trending hashtags via Gemini AI or multi-cluster contextual algorithmic selection with seeded rotation.
+  - `PlaylistManager` (`src/publisher/playlist_manager.py`):
+    - Dedicated YouTube series playlist management, deduplication, and strict chronological reordering (`#1 -> #N`).
+    - Dedicated YouTube Shorts playlist routing and discovery (`"Last Day on Earth: Survival — Shorts"` / `"LDoE Shorts"`).
+    - Channel-wide automated Short discovery via YouTube API (`find_channel_shorts`) and local ledgers (`get_local_known_short_ids`).
+    - Bidirectional playlist synchronization (`sync_shorts_to_playlist`): adds missing Shorts to dedicated Shorts playlist and prunes accidental Shorts from the main long-form playlist.
+    - Standalone synchronization CLI utility (`scripts/sync_shorts_playlist.py`) and pipeline command (`python -m src.main sync-shorts`).
   - `scripts/resolve_copyright_claims.py`: Channel-wide copyright and territorial restriction auditing, batch-fixing, and YouTube Studio dispute resolution copy generator.
 - **Interface**: `BasePublisher`
   - `generate_metadata(video_title: str, events: List[GameplayEvent], ...) -> VideoPublishMetadata`
