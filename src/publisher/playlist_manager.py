@@ -7,6 +7,7 @@ so viewer autoplay and algorithmic binge-watching flow naturally.
 
 import json
 import re
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import List, Dict, Any, Optional
 from src.logging_config import get_logger
@@ -564,5 +565,64 @@ class PlaylistManager:
             f"{len(already_present)} already present, {len(pruned_from_main)} pruned from main."
         )
         return summary
+
+    @staticmethod
+    def check_hygiene_cadence(
+        ledger_path: Optional[Path] = None,
+        interval_days: int = 30,
+    ) -> Dict[str, Any]:
+        """Checks whether the monthly channel and video hygiene audit is due."""
+        p = ledger_path or Path("data/hygiene_ledger.json")
+        now = datetime.now(timezone.utc)
+        if not p.exists():
+            return {
+                "due": True,
+                "days_since": None,
+                "last_run_utc": None,
+                "message": "Channel hygiene audit has never been recorded. Run /channel-hygiene.",
+            }
+
+        try:
+            with open(p, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            last_run_str = data.get("last_hygiene_run_utc")
+            if not last_run_str:
+                return {
+                    "due": True,
+                    "days_since": None,
+                    "last_run_utc": None,
+                    "message": "No recorded hygiene run found in ledger. Run /channel-hygiene.",
+                }
+
+            last_run_dt = datetime.fromisoformat(last_run_str.replace("Z", "+00:00"))
+            elapsed_days = (now - last_run_dt).total_seconds() / 86400.0
+            is_due = elapsed_days >= interval_days
+
+            if is_due:
+                msg = (
+                    f"Monthly Channel Hygiene is due ({elapsed_days:.1f} days since last audit). "
+                    f"Run /channel-hygiene to audit and clean videos."
+                )
+            else:
+                remaining = interval_days - elapsed_days
+                msg = (
+                    f"Channel Hygiene is healthy. Next audit recommended in {remaining:.1f} day(s) "
+                    f"(last run: {last_run_str})."
+                )
+
+            return {
+                "due": is_due,
+                "days_since": round(elapsed_days, 1),
+                "last_run_utc": last_run_str,
+                "message": msg,
+            }
+        except Exception as e:
+            logger.warning(f"Could not parse hygiene ledger: {e}")
+            return {
+                "due": True,
+                "days_since": None,
+                "last_run_utc": None,
+                "message": f"Error reading hygiene ledger ({e}). Run /channel-hygiene.",
+            }
 
 

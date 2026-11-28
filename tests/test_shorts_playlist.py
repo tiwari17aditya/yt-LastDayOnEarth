@@ -303,3 +303,42 @@ def test_playlist_manager_sync_shorts_to_playlist():
         )
         # Verify SHORT_2 was pruned from main
         assert any(p["video_id"] == "SHORT_2" for p in res["pruned_from_main"])
+
+
+def test_check_hygiene_cadence_healthy(tmp_path):
+    """Verifies check_hygiene_cadence returns healthy when last run was recent."""
+    from datetime import datetime, timezone
+    ledger_file = tmp_path / "hygiene_ledger.json"
+    now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    ledger_file.write_text(
+        json.dumps({
+            "last_hygiene_run_utc": now_iso,
+            "monthly_interval_days": 30,
+        }),
+        encoding="utf-8",
+    )
+
+    mgr = PlaylistManager()
+    cadence = mgr.check_hygiene_cadence(ledger_path=ledger_file, interval_days=30)
+    assert cadence["due"] is False
+    assert "healthy" in cadence["message"].lower()
+
+
+def test_check_hygiene_cadence_due(tmp_path):
+    """Verifies check_hygiene_cadence returns due when >30 days have elapsed."""
+    ledger_file = tmp_path / "hygiene_ledger.json"
+    # 40 days ago
+    old_iso = "2026-10-15T00:00:00Z"
+    ledger_file.write_text(
+        json.dumps({
+            "last_hygiene_run_utc": old_iso,
+            "monthly_interval_days": 30,
+        }),
+        encoding="utf-8",
+    )
+
+    mgr = PlaylistManager()
+    cadence = mgr.check_hygiene_cadence(ledger_path=ledger_file, interval_days=30)
+    assert cadence["due"] is True
+    assert "due" in cadence["message"].lower()
+    assert cadence["days_since"] > 35

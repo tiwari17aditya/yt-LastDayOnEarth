@@ -1268,6 +1268,10 @@ def main() -> None:
     shorts_pl_parser.add_argument("--playlist-title", type=str, default=None, help="Custom title for Shorts playlist (default: from config)")
     shorts_pl_parser.add_argument("--keep-in-main", action="store_true", help="Keep shorts in main series playlist (do not prune)")
 
+    # Channel Hygiene Cadence command
+    hygiene_parser = subparsers.add_parser("hygiene", help="Check monthly channel and video hygiene cadence")
+    hygiene_parser.add_argument("--interval-days", type=_safe_int_arg, default=30, help="Cadence threshold in days (default: 30)")
+
     args = parser.parse_args()
 
     if args.command == "process":
@@ -1325,6 +1329,10 @@ def main() -> None:
         summary = gen.compile_weekly_summary(days=args.days)
         out_file = gen.generate_markdown_report(summary=summary, output_path=Path(args.output) if args.output else None)
         print(f"Weekly report generated: {out_file}")
+        from src.publisher.playlist_manager import PlaylistManager
+        cadence = PlaylistManager.check_hygiene_cadence()
+        if cadence.get("due"):
+            print(f"\n[HYGIENE REMINDER] {cadence['message']}")
         if args.email:
             sent = gen.send_weekly_report(summary)
             print("Weekly report email dispatched successfully." if sent else "Failed to send weekly report email.")
@@ -1360,6 +1368,20 @@ def main() -> None:
         print(f"  Added Shorts: {len(res['added_shorts'])} {res['added_shorts']}")
         print(f"  Already Present: {len(res['already_present'])}")
         print(f"  Pruned from Main Series: {len(res['pruned_from_main'])}")
+    elif args.command == "hygiene":
+        from src.publisher.playlist_manager import PlaylistManager
+        cadence = PlaylistManager.check_hygiene_cadence(interval_days=args.interval_days)
+        print("=" * 65)
+        print("YouTube Channel & Video Hygiene Cadence")
+        print("=" * 65)
+        print(f"Status: {'DUE NOW' if cadence['due'] else 'HEALTHY'}")
+        print(f"Message: {cadence['message']}")
+        if cadence.get("last_run_utc"):
+            print(f"Last Hygiene Run (UTC): {cadence['last_run_utc']}")
+        print("\nTo perform a full hygiene scan and execution, use the /channel-hygiene skill or run:")
+        print("  python scripts/audit_video_hygiene.py")
+        print("  python scripts/execute_hygiene_cleanup.py")
+        print("=" * 65)
     else:
         parser.print_help()
 

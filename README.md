@@ -99,6 +99,16 @@ python scripts/sync_shorts_playlist.py
 python -m src.main sync-shorts
 ```
 
+### Monthly Channel & Video Hygiene
+Audit channel uploads for broken renders, truncations, duplicate titles, and playlist isolation on a 30-day recurring cadence:
+```bash
+# Check monthly hygiene cadence status
+python -m src.main hygiene
+
+# Run full hygiene audit and cleanup via skill
+/channel-hygiene
+```
+
 ### Running the Pipeline
 ```bash
 # Continuous local watcher daemon (checks Google Drive Input every 60s)
