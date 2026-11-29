@@ -1,6 +1,6 @@
 {
   "series_name": "Last Day on Earth: Survival",
-  "current_episode": 158,
+  "current_episode": 159,
   "completed_episodes": [
     {
       "episode": 1,
@@ -1069,6 +1069,13 @@
       "video_id": "LLvShhSMaaQ",
       "youtube_url": "https://youtu.be/LLvShhSMaaQ",
       "job_id": "LLvShhSMaaQ"
+    },
+    {
+      "episode": 158,
+      "title": "Survival Mastery Day 158 | LDoE #158",
+      "video_id": "Ajy-T-u6l-o",
+      "youtube_url": "https://youtu.be/Ajy-T-u6l-o",
+      "job_id": "Ajy-T-u6l-o"
     }
   ]
 }

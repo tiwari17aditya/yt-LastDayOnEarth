@@ -313,8 +313,8 @@
       "title": "Survivor Arsenal Upgrades | LDoE #155",
       "scheduled_publish_time_utc": "2026-11-29T05:30:00Z",
       "scheduled_publish_time_ist": "29 Nov 2026, 11:00 AM IST",
-      "privacy_status": "private",
-      "status": "SCHEDULED",
+      "privacy_status": "public",
+      "status": "PUBLISHED",
       "youtube_url": "https://youtu.be/dBPb6gMOLy0",
       "enqueued_at_utc": "2026-11-28T15:48:06Z"
     },
@@ -324,8 +324,8 @@
       "title": "RAREST LOOT DROP?! - Ep #155 | LDoE Survival #Shorts",
       "scheduled_publish_time_utc": "2026-11-29T13:30:00Z",
       "scheduled_publish_time_ist": "29 Nov 2026, 07:00 PM IST",
-      "privacy_status": "private",
-      "status": "SCHEDULED",
+      "privacy_status": "public",
+      "status": "PUBLISHED",
       "youtube_url": "https://youtu.be/-sOrpIqCdtI",
       "enqueued_at_utc": "2026-11-28T15:48:39Z"
     },
@@ -335,8 +335,8 @@
       "title": "Deadly Sector Infiltration | LDoE #157",
       "scheduled_publish_time_utc": "2026-11-29T14:30:00Z",
       "scheduled_publish_time_ist": "29 Nov 2026, 08:00 PM IST",
-      "privacy_status": "private",
-      "status": "SCHEDULED",
+      "privacy_status": "public",
+      "status": "PUBLISHED",
       "youtube_url": "https://youtu.be/LLvShhSMaaQ",
       "enqueued_at_utc": "2026-11-28T23:15:18Z"
     },
@@ -350,7 +350,29 @@
       "status": "SCHEDULED",
       "youtube_url": "https://youtu.be/otLHEKlwTCk",
       "enqueued_at_utc": "2026-11-28T23:15:57Z"
+    },
+    {
+      "episode_number": 158,
+      "video_id": "Ajy-T-u6l-o",
+      "title": "Survival Mastery Day 158 | LDoE #158",
+      "scheduled_publish_time_utc": "2026-11-30T09:30:00Z",
+      "scheduled_publish_time_ist": "30 Nov 2026, 03:00 PM IST",
+      "privacy_status": "private",
+      "status": "SCHEDULED",
+      "youtube_url": "https://youtu.be/Ajy-T-u6l-o",
+      "enqueued_at_utc": "2026-11-29T15:47:18Z"
+    },
+    {
+      "episode_number": 158,
+      "video_id": "zHI5739Auxg",
+      "title": "RAREST LOOT DROP?! - Ep #158 | LDoE Survival #Shorts",
+      "scheduled_publish_time_utc": "2026-11-30T17:30:00Z",
+      "scheduled_publish_time_ist": "30 Nov 2026, 11:00 PM IST",
+      "privacy_status": "private",
+      "status": "SCHEDULED",
+      "youtube_url": "https://youtu.be/zHI5739Auxg",
+      "enqueued_at_utc": "2026-11-29T15:47:59Z"
     }
   ],
-  "last_updated_utc": "2026-11-28T23:15:57Z"
+  "last_updated_utc": "2026-11-29T15:47:59Z"
 }
