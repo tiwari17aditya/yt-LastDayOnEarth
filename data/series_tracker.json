@@ -1,6 +1,6 @@
 {
   "series_name": "Last Day on Earth: Survival",
-  "current_episode": 159,
+  "current_episode": 160,
   "completed_episodes": [
     {
       "episode": 1,
@@ -1076,6 +1076,13 @@
       "video_id": "Ajy-T-u6l-o",
       "youtube_url": "https://youtu.be/Ajy-T-u6l-o",
       "job_id": "Ajy-T-u6l-o"
+    },
+    {
+      "episode": 159,
+      "title": "Survival Frontier Day 159 | LDoE #159",
+      "video_id": "9Y9qVpJHiWs",
+      "youtube_url": "https://youtu.be/9Y9qVpJHiWs",
+      "job_id": "9Y9qVpJHiWs"
     }
   ]
 }

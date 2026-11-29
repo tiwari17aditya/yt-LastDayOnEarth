@@ -372,7 +372,29 @@
       "status": "SCHEDULED",
       "youtube_url": "https://youtu.be/zHI5739Auxg",
       "enqueued_at_utc": "2026-11-29T15:47:59Z"
+    },
+    {
+      "episode_number": 159,
+      "video_id": "9Y9qVpJHiWs",
+      "title": "Survival Frontier Day 159 | LDoE #159",
+      "scheduled_publish_time_utc": "2026-12-01T09:30:00Z",
+      "scheduled_publish_time_ist": "01 Dec 2026, 03:00 PM IST",
+      "privacy_status": "private",
+      "status": "SCHEDULED",
+      "youtube_url": "https://youtu.be/9Y9qVpJHiWs",
+      "enqueued_at_utc": "2026-11-29T23:51:02Z"
+    },
+    {
+      "episode_number": 159,
+      "video_id": "4boMFpt5jD8",
+      "title": "LAST DAY ON EARTH - Ep #159 | LDoE Survival #Shorts",
+      "scheduled_publish_time_utc": "2026-12-01T17:30:00Z",
+      "scheduled_publish_time_ist": "01 Dec 2026, 11:00 PM IST",
+      "privacy_status": "private",
+      "status": "SCHEDULED",
+      "youtube_url": "https://youtu.be/4boMFpt5jD8",
+      "enqueued_at_utc": "2026-11-29T23:51:47Z"
     }
   ],
-  "last_updated_utc": "2026-11-29T15:47:59Z"
+  "last_updated_utc": "2026-11-29T23:51:47Z"
 }
