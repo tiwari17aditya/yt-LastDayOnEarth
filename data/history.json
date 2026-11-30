@@ -5476,5 +5476,57 @@
       },
       "md5_checksum": "8dbff7e65949f109ece7408965f0ed91"
     }
+  },
+  {
+    "job_id": "job_20261130_182556",
+    "timestamp": "2026-11-30T18:25:56.468139+00:00",
+    "input_filename": "ScreenRecording_11-08-2026 15-37-55_1.mp4",
+    "output_filename": "ScreenRecording_11-08-2026_15-37-55_1_Processed_30112026.mp4",
+    "status": "SUCCESS",
+    "video_id": "5DTfosCE80I",
+    "youtube_url": "https://youtu.be/5DTfosCE80I",
+    "details": {
+      "video_id": "5DTfosCE80I",
+      "youtube_url": "https://youtu.be/5DTfosCE80I",
+      "scheduled_publish_time_utc": "2026-12-02T09:30:00Z",
+      "scheduled_publish_time_ist": "02 Dec 2026, 03:00 PM IST",
+      "privacy_status": "private",
+      "video_output": "output/ScreenRecording_11-08-2026_15-37-55_1_Processed_30112026.mp4",
+      "metadata_output": "output/ScreenRecording_11-08-2026_15-37-55_1_Processed_30112026_metadata.json",
+      "thumbnail_output": "output/ScreenRecording_11-08-2026_15-37-55_1_Processed_30112026_thumbnail.jpg",
+      "title_candidates": {
+        "action_hook": "Blueprint Upgrades! | LDoE #160",
+        "curiosity": "Can We Survive Blueprint Upgrades? | LDoE #160",
+        "walkthrough": "Day 160: Blueprint Upgrades | LDoE #160",
+        "search_guide": "Fastest Iron Smelting Guide | LDoE #160"
+      },
+      "duration_seconds": 1211.210975,
+      "soundtrack_tracks": [
+        "Bossa Antigua",
+        "Groove Grove",
+        "Somewhere Sunny",
+        "Wallpaper",
+        "Daily Beetle",
+        "Electro Cabello"
+      ],
+      "subtitles_burned": true,
+      "privacy_redacted": true,
+      "ads_removed_count": 0,
+      "ads_removed": [],
+      "companion_short": {
+        "path": "data/shorts/short_ep160_ScreenRecording_11-08-2026_15-37-55_1_Processed_30112026.mp4",
+        "youtube_url": "https://youtu.be/EjeB9N_rBPQ",
+        "video_id": "EjeB9N_rBPQ",
+        "viral_moment": {
+          "start_time": 1076.6,
+          "duration": 35.0,
+          "headline": "RAREST LOOT DROP?!",
+          "subtitle": "OPENING RED CHEST",
+          "hook_type": "rare_loot",
+          "urgency_badge": "\ud83d\udd25 1 IN A MILLION DROP?! \ud83d\udd25"
+        }
+      },
+      "md5_checksum": "cf7b383ba0a3a4248d9afc8c472172c2"
+    }
   }
 ]
