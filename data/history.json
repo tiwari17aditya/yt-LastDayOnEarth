@@ -5528,5 +5528,57 @@
       },
       "md5_checksum": "cf7b383ba0a3a4248d9afc8c472172c2"
     }
+  },
+  {
+    "job_id": "job_20261202_011421",
+    "timestamp": "2026-12-02T01:14:21.906543+00:00",
+    "input_filename": "ScreenRecording_11-08-2026 18-06-03_1.mp4",
+    "output_filename": "ScreenRecording_11-08-2026_18-06-03_1_Processed_02122026.mp4",
+    "status": "SUCCESS",
+    "video_id": "YZmcrfX8wyY",
+    "youtube_url": "https://youtu.be/YZmcrfX8wyY",
+    "details": {
+      "video_id": "YZmcrfX8wyY",
+      "youtube_url": "https://youtu.be/YZmcrfX8wyY",
+      "scheduled_publish_time_utc": "2026-12-03T09:30:00Z",
+      "scheduled_publish_time_ist": "03 Dec 2026, 03:00 PM IST",
+      "privacy_status": "private",
+      "video_output": "output/ScreenRecording_11-08-2026_18-06-03_1_Processed_02122026.mp4",
+      "metadata_output": "output/ScreenRecording_11-08-2026_18-06-03_1_Processed_02122026_metadata.json",
+      "thumbnail_output": "output/ScreenRecording_11-08-2026_18-06-03_1_Processed_02122026_thumbnail.jpg",
+      "title_candidates": {
+        "action_hook": "Home Base Operations! | LDoE #161",
+        "curiosity": "Can We Survive Home Base Operations? | LDoE #161",
+        "walkthrough": "Day 161: Home Base Operations | LDoE #161",
+        "search_guide": "Best Base Storage Layout Guide | LDoE #161"
+      },
+      "duration_seconds": 1217.004362,
+      "soundtrack_tracks": [
+        "Daily Beetle",
+        "Decisions",
+        "Fretless",
+        "Electro Cabello",
+        "Shores of Avalon",
+        "Fretless"
+      ],
+      "subtitles_burned": true,
+      "privacy_redacted": true,
+      "ads_removed_count": 0,
+      "ads_removed": [],
+      "companion_short": {
+        "path": "data/shorts/short_ep161_ScreenRecording_11-08-2026_18-06-03_1_Processed_02122026.mp4",
+        "youtube_url": "https://youtu.be/QnloCleUSE0",
+        "video_id": "QnloCleUSE0",
+        "viral_moment": {
+          "start_time": 1081.8,
+          "duration": 35.0,
+          "headline": "RAREST LOOT DROP?!",
+          "subtitle": "OPENING RED CHEST",
+          "hook_type": "rare_loot",
+          "urgency_badge": "\ud83d\udd25 1 IN A MILLION DROP?! \ud83d\udd25"
+        }
+      },
+      "md5_checksum": "4f50c82ac237835c1569c87df3a9883d"
+    }
   }
 ]

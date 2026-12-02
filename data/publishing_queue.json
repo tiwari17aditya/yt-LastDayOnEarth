@@ -368,8 +368,8 @@
       "title": "RAREST LOOT DROP?! - Ep #158 | LDoE Survival #Shorts",
       "scheduled_publish_time_utc": "2026-11-30T17:30:00Z",
       "scheduled_publish_time_ist": "30 Nov 2026, 11:00 PM IST",
-      "privacy_status": "private",
-      "status": "SCHEDULED",
+      "privacy_status": "public",
+      "status": "PUBLISHED",
       "youtube_url": "https://youtu.be/zHI5739Auxg",
       "enqueued_at_utc": "2026-11-29T15:47:59Z"
     },
@@ -379,8 +379,8 @@
       "title": "Survival Frontier Day 159 | LDoE #159",
       "scheduled_publish_time_utc": "2026-12-01T09:30:00Z",
       "scheduled_publish_time_ist": "01 Dec 2026, 03:00 PM IST",
-      "privacy_status": "private",
-      "status": "SCHEDULED",
+      "privacy_status": "public",
+      "status": "PUBLISHED",
       "youtube_url": "https://youtu.be/9Y9qVpJHiWs",
       "enqueued_at_utc": "2026-11-29T23:51:02Z"
     },
@@ -390,8 +390,8 @@
       "title": "LAST DAY ON EARTH - Ep #159 | LDoE Survival #Shorts",
       "scheduled_publish_time_utc": "2026-12-01T17:30:00Z",
       "scheduled_publish_time_ist": "01 Dec 2026, 11:00 PM IST",
-      "privacy_status": "private",
-      "status": "SCHEDULED",
+      "privacy_status": "public",
+      "status": "PUBLISHED",
       "youtube_url": "https://youtu.be/4boMFpt5jD8",
       "enqueued_at_utc": "2026-11-29T23:51:47Z"
     },
@@ -416,7 +416,29 @@
       "status": "SCHEDULED",
       "youtube_url": "https://youtu.be/EjeB9N_rBPQ",
       "enqueued_at_utc": "2026-11-30T18:25:54Z"
+    },
+    {
+      "episode_number": 161,
+      "video_id": "YZmcrfX8wyY",
+      "title": "Survival Frontier Day 161 | LDoE #161",
+      "scheduled_publish_time_utc": "2026-12-03T09:30:00Z",
+      "scheduled_publish_time_ist": "03 Dec 2026, 03:00 PM IST",
+      "privacy_status": "private",
+      "status": "SCHEDULED",
+      "youtube_url": "https://youtu.be/YZmcrfX8wyY",
+      "enqueued_at_utc": "2026-12-02T01:13:40Z"
+    },
+    {
+      "episode_number": 161,
+      "video_id": "QnloCleUSE0",
+      "title": "RAREST LOOT DROP?! - Ep #161 | LDoE Survival #Shorts",
+      "scheduled_publish_time_utc": "2026-12-03T17:30:00Z",
+      "scheduled_publish_time_ist": "03 Dec 2026, 11:00 PM IST",
+      "privacy_status": "private",
+      "status": "SCHEDULED",
+      "youtube_url": "https://youtu.be/QnloCleUSE0",
+      "enqueued_at_utc": "2026-12-02T01:14:20Z"
     }
   ],
-  "last_updated_utc": "2026-11-30T18:25:54Z"
+  "last_updated_utc": "2026-12-02T01:14:20Z"
 }
