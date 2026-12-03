@@ -34,10 +34,11 @@ class ShortsGenerator:
     def __init__(
         self,
         output_dir: Path = Path("data/shorts"),
-        tracker_path: Path = Path("data/shorts_tracker.json"),
+        tracker_path: Optional[Path] = None,
     ) -> None:
         self.output_dir = output_dir
-        self.tracker_path = tracker_path
+        self._explicit_tracker = tracker_path is not None
+        self.tracker_path = tracker_path if tracker_path is not None else Path("data/shorts_tracker.json")
         self.output_dir.mkdir(parents=True, exist_ok=True)
 
     @staticmethod
@@ -396,9 +397,11 @@ class ShortsGenerator:
         default_duration: float = 35.0,
         exclude_windows: Optional[List[Tuple[float, float]]] = None,
         exclude_headlines: Optional[List[str]] = None,
+        avoid_repetition: Optional[bool] = None,
     ) -> Dict[str, Any]:
         """Detects high-emotion viral moments with anti-repetition headline selection."""
-        recent_headlines = self._get_recent_short_headlines()
+        use_tracker = self._explicit_tracker if avoid_repetition is None else avoid_repetition
+        recent_headlines = self._get_recent_short_headlines() if use_tracker else []
 
         def _overlaps(ts: float, dur: float) -> bool:
             if not exclude_windows:
@@ -547,6 +550,7 @@ class ShortsGenerator:
                 default_duration=default_duration,
                 exclude_windows=exclude_windows,
                 exclude_headlines=exclude_headlines,
+                avoid_repetition=True,
             )
             st = float(m["start_time"])
             dur = float(m["duration"])
@@ -784,7 +788,9 @@ class ShortsGenerator:
                 file_path=str(source_video_path),
             )
 
-        viral_info = self.auto_detect_viral_moment(events=events, min_start=30.0, default_duration=duration)
+        viral_info = self.auto_detect_viral_moment(
+            events=events, min_start=30.0, default_duration=duration, avoid_repetition=True
+        )
         start_time = float(viral_info.get("start_time", 30.0))
         clip_duration = float(viral_info.get("duration", duration))
         headline = str(viral_info.get("headline", "LAST DAY ON EARTH"))

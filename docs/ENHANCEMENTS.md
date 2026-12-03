@@ -116,10 +116,10 @@ This document outlines prioritized enhancements designed to maximize YouTube alg
 |:---|:---:|:---:|:---:|:---:|:---:|
 | **6. Episode Thumbnails (#1 to #120)** | Phase 2 | Medium | +30% CTR Consistency | 🔥 High | ✅ Completed |
 | **7. Animated Like/Share/Sub Outro Tail (5–8s)** | Phase 2 | Low/Med | +35% Subscriber Conversion | 🔥 High | ✅ Completed |
-| **8. Automated Shorts Pipeline & Scheduling** | Phase 2 | Medium | +50% Reach & Funnel | 🔥 High | 📋 Planned |
-| **9. Automated Community Posts & Polls** | Phase 3 | Low | +15% Return Viewers | ⚡ Medium | 📋 Planned |
+| **8. Automated Shorts Pipeline & Scheduling (v2.0)** | Phase 2 | Medium | +50% Reach & Funnel | 🔥 High | ✅ Completed |
+| **9. Automated Community Posts & Polls Hub** | Phase 3 | Low | +15% Return Viewers | ⚡ Medium | ✅ Completed |
 | **10. Dynamic Combat SFX Audio Ducking** | Phase 3 | Medium | +10% Watch Time | ⚡ Medium | ❌ Cancelled (Silent Mode) |
-| **11. YouTube Premiere Milestone Automation** | Phase 3 | Low | +25% Day-1 Velocity | 💡 Strategic | 📋 Planned |
+| **11. YouTube Premiere Milestone Countdown** | Phase 3 | Low | +25% Day-1 Velocity | 💡 Strategic | ✅ Completed |
 
 
 ---

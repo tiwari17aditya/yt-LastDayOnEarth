@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.25.0] - 2026-12-04
+
+### Added
+- **Shorts 2.0: Anti-Repetition Headlines, Safe-Zone Burned Captions & Zoom Crop Mode (`src/processor/shorts_generator.py`, `src/config.py`, `scripts/generate_short.py`)**:
+  - Added `ShortsSettings.crop_mode` (`fit` full 16:9 `1080x608` vs `zoom` centered `1080x640` action crop) and `ShortsSettings.burn_captions` rendering synchronized `.ass` captions inside `[y=1100, 1180]` safe viewport.
+  - Added anti-repetition Shorts headline selector reading [`data/shorts_tracker.json`](file:///d:/youtube-projects/LastDayOnEarth/data/shorts_tracker.json) to eliminate repeated `"RAREST LOOT DROP?!"` titles across episodes.
+- **Non-Intrusive In-Video Like & Subscribe Reminder Toast (`src/processor/like_prompt.py`, `src/processor/video_processor.py`, `src/main.py`)**:
+  - Renders transparent `1920x1080` lower-left callout toast with vector Thumbs-Up badge composited in FFmpeg's single-pass render (`between(t, ...)` at 25% & 70% video runtime).
+- **Granular Event-First Long-Form Titles (`src/subtitles/event_analyzer.py`, `src/publisher/title_manager.py`)**:
+  - Upgraded OpenCV fallback color heuristics for red combat/loot/sector detection, increased Gemini Vision keyframe sampling to 8 frames, and demoted generic Home Base routine events behind high-impact combat/boss/bunker/loot events.
+- **Dual Non-Overlapping Companion Shorts Extraction (`src/processor/shorts_generator.py`, `src/main.py`, `src/config.py`)**:
+  - Automatically extracts up to `MAX_SHORTS_PER_EPISODE` (default `2` for episodes ≥5 min) non-overlapping clips scheduled at `+8h` and `+18h`.
+- **YouTube Premiere Mode & Countdown Slate (`src/processor/premiere_generator.py`, `src/main.py`)**:
+  - Added `--premiere` CLI flag and milestone episode auto-detection (`episode % 25 == 0`) prepending a ticking 1080p 60fps countdown slate ahead of milestone releases.
+- **Community Engagement Hub & Poll Draft Generator (`src/publisher/community_manager.py`, `scripts/generate_community_post.py`, `src/main.py`)**:
+  - Added non-repetitive interactive Community Tab poll & episode teaser generator (`python -m src.main community-post`) with persistent ledger (`data/community_posts.json`).
+
 ## [1.24.1] - 2026-12-04
 
 ### Fixed

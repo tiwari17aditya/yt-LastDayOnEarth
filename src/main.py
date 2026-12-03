@@ -128,6 +128,7 @@ def run_pipeline(
     force: bool = False,
     delete_input: Optional[bool] = None,
     advance_tracker: bool = False,
+    premiere: bool = False,
 ) -> RenderResult:
     """Executes the complete video processing workflow for a single video file."""
     settings = get_settings()
@@ -653,6 +654,43 @@ def run_pipeline(
                 logger.warning(f"Could not apply intro screen ({ie}); continuing with base rendered video.")
                 if staged_intro_path.exists():
                     staged_intro_path.unlink(missing_ok=True)
+
+        # Step 4.75: YouTube Premiere Countdown Slate (Explicit --premiere or Milestone Episode % 25)
+        from src.processor.premiere_generator import PremiereSlateGenerator
+        current_ep_for_premiere = title_mgr.get_current_episode()
+        is_premiere_run = bool(premiere) or (
+            getattr(settings.processing, "premiere_enabled", False)
+            and PremiereSlateGenerator.is_milestone_episode(current_ep_for_premiere)
+        )
+        if is_premiere_run and output_path.exists():
+            slate_mp4 = settings.processing.temp_dir / f"premiere_slate_{output_path.name}"
+            staged_premiere_path = output_path.parent / f"premiere_{output_path.name}"
+            try:
+                p_gen = PremiereSlateGenerator()
+                p_dur = getattr(settings.processing, "premiere_countdown_seconds", 15.0)
+                p_gen.render_countdown_slate(
+                    output_mp4_path=slate_mp4,
+                    episode_number=current_ep_for_premiere,
+                    episode_title=input_video_path.stem.replace("_", " "),
+                    duration_seconds=p_dur,
+                    preset=settings.processing.video_preset,
+                )
+                p_gen.prepend_countdown_slate(
+                    slate_video=slate_mp4,
+                    main_video=output_path,
+                    output_video=staged_premiere_path,
+                    preset=settings.processing.video_preset,
+                )
+                if staged_premiere_path.exists() and staged_premiere_path.stat().st_size > 0:
+                    shutil.move(str(staged_premiere_path), str(output_path))
+                    logger.info(f"Prepended {p_dur:.0f}s Premiere countdown slate for Episode #{current_ep_for_premiere}")
+            except Exception as pe:
+                logger.warning(f"Premiere countdown slate degraded ({pe}); preserving rendered episode.")
+                if staged_premiere_path.exists():
+                    staged_premiere_path.unlink(missing_ok=True)
+            finally:
+                if slate_mp4.exists():
+                    slate_mp4.unlink(missing_ok=True)
 
         # Step 5: Custom HD Thumbnail & YouTube Publishing Metadata Generation
         logger.info("Step 5/6: Generating custom HD thumbnail and YouTube publishing metadata")
@@ -1283,6 +1321,7 @@ def main() -> None:
     process_parser.add_argument("--force", action="store_true", help="Force processing even if duplicate is detected")
     process_parser.add_argument("--delete-input", dest="delete_input", action="store_true", default=None, help="Delete input video file after successful processing")
     process_parser.add_argument("--keep-input", dest="delete_input", action="store_false", help="Preserve input video file after processing")
+    process_parser.add_argument("--premiere", action="store_true", help="Prepend a Premiere countdown slate for milestone/event episodes")
 
     # Scheduled Google Drive CRON command
     cron_parser = subparsers.add_parser("drive-cron", help="Poll Google Drive for pending recordings and process")
@@ -1323,6 +1362,12 @@ def main() -> None:
     hygiene_parser = subparsers.add_parser("hygiene", help="Check monthly channel and video hygiene cadence")
     hygiene_parser.add_argument("--interval-days", type=_safe_int_arg, default=30, help="Cadence threshold in days (default: 30)")
 
+    # Community Engagement Hub command
+    comm_parser = subparsers.add_parser("community-post", help="Generate non-repetitive YouTube Community Tab poll & teaser draft")
+    comm_parser.add_argument("--episode", type=_safe_int_arg, default=None, help="Target episode number (defaults to latest)")
+    comm_parser.add_argument("--url", type=str, default=None, help="Episode YouTube URL")
+    comm_parser.add_argument("--no-save", action="store_true", help="Preview without recording to data/community_posts.json")
+
     args = parser.parse_args()
 
     if args.command == "process":
@@ -1349,9 +1394,9 @@ def main() -> None:
             )
             for idx, vf in enumerate(video_files, start=1):
                 logger.info(f"[{idx}/{len(video_files)}] Processing serial video: {vf.name}")
-                run_pipeline(vf, local_only=local_flag, force=args.force, delete_input=args.delete_input)
+                run_pipeline(vf, local_only=local_flag, force=args.force, delete_input=args.delete_input, premiere=args.premiere)
         else:
-            run_pipeline(input_target, local_only=local_flag, force=args.force, delete_input=args.delete_input)
+            run_pipeline(input_target, local_only=local_flag, force=args.force, delete_input=args.delete_input, premiere=args.premiere)
     elif args.command == "drive-cron":
         upload_flag = not args.no_upload
         exit_code = run_drive_cron(dry_run=args.dry_run, limit=args.limit, upload=upload_flag, force=args.force)
@@ -1432,6 +1477,19 @@ def main() -> None:
         print("\nTo perform a full hygiene scan and execution, use the /channel-hygiene skill or run:")
         print("  python scripts/audit_video_hygiene.py")
         print("  python scripts/execute_hygiene_cleanup.py")
+        print("=" * 65)
+    elif args.command == "community-post":
+        from src.publisher.community_manager import CommunityEngagementManager
+        mgr = CommunityEngagementManager()
+        draft = mgr.generate_poll_draft(
+            episode_number=args.episode,
+            youtube_url=args.url,
+            record=not args.no_save,
+        )
+        print("=" * 65)
+        print("Community Engagement Draft (Ready for YouTube Studio -> Posts)")
+        print("=" * 65)
+        print(draft.format_studio_copy())
         print("=" * 65)
     else:
         parser.print_help()
