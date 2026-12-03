@@ -117,8 +117,10 @@ The **Automated Last Day on Earth Video Pipeline** follows strict software engin
     - Option B (HUD Overlay): Dynamic tactical HUD header banner fading into gameplay with 0.8s alpha decay.
     - Cross-platform dynamic font loader automatically resolving fonts across Windows (`impact.ttf`, `arialbd.ttf`) and Linux (`liberation`, `dejavu`).
   - `ShortsGenerator` (`src/processor/shorts_generator.py`):
-    - Automatically extracts 30–50s peak viral moments (boss fights, panic escapes, red crate loot) and renders 1080x1920 vertical videos with blurred backdrop, zero-delay Frame-1 cuts (`-avoid_negative_ts make_zero`), dynamic top visual urgency banners (`⚠️ DO NOT MAKE THIS MISTAKE! ⚠️`, `🔥 1 IN A MILLION DROP?! 🔥`), branded overlays, and full episode CTA links.
-    - Integrated directly into `src/main.py` (Step 5.5) with non-blocking error boundaries and delayed scheduled release (+8h) to funnel mobile viewers into the main episode playlist.
+    - Dual-clip extraction (`max_shorts_per_episode=2` for episodes $\ge 5$ min, scheduled at `+8h` & `+18h`) rendering true unstretched `1080x1920` (`SAR=1:1`, `DAR=9:16`, `yuv420p`) vertical videos with zero-delay Frame-1 cuts (`-avoid_negative_ts make_zero`).
+    - All branding, burned-in ASS captions, crisp vector badges/CTAs, and `fit` (`1080x608`) / `zoom` (`1080x640`) gameplay windows sit strictly inside the Mobile & Tablet Safe Viewport (`y = 210..1340 px`, right-edge clamped $\le 890$ px), keeping YouTube's bottom Channel Name, Subscribe, Title/Description, and engagement buttons unobstructed, with anti-repetition headline rotation against `data/shorts_tracker.json`.
+  - `LikePromptGenerator` (`src/processor/like_prompt.py`): Generates a non-intrusive `1920x1080` lower-left frosted glass Like & Subscribe reminder toast with vector icons composited in single-pass FFmpeg at 25% and 70% video runtime.
+  - `PremiereSlateGenerator` (`src/processor/premiere_generator.py`): Renders a ticking `1920x1080` 60fps Premiere milestone countdown slate triggered via `--premiere` or automatic milestone detection (`episode % 25 == 0`).
   - `ThumbnailGenerator` (`src/processor/thumbnail_generator.py`):
     - Optimized for Suggested Video sidebar click-through rates (168px scale) featuring 1 dominant focal point (+20% contrast, +30% saturation, unsharp filtering).
     - Synthesizes strictly 2 to 3 words of bold complementary text (`MAX STORAGE!`, `SOLO CLEAR!`, `INSANE LOOT!`, `DON'T DIE!`, `BOSS FIGHT!`) rendered in high-contrast neon yellow / white with dark glass backing and gold borders in the lower-left quadrant.
@@ -153,6 +155,7 @@ The **Automated Last Day on Earth Video Pipeline** follows strict software engin
     - Bidirectional playlist synchronization (`sync_shorts_to_playlist`): adds missing Shorts to dedicated Shorts playlist and prunes accidental Shorts from the main long-form playlist.
     - Standalone synchronization CLI utility (`scripts/sync_shorts_playlist.py`) and pipeline command (`python -m src.main sync-shorts`).
   - `scripts/resolve_copyright_claims.py`: Channel-wide copyright and territorial restriction auditing, batch-fixing, and YouTube Studio dispute resolution copy generator.
+  - `CommunityEngagementManager` (`src/publisher/community_manager.py`): Synthesizes non-repetitive YouTube Community Tab interactive polls and episode teasers (`python -m src.main community-post`) tracked in `data/community_posts.json`.
 - **Interface**: `BasePublisher`
   - `generate_metadata(video_title: str, events: List[GameplayEvent], ...) -> VideoPublishMetadata`
   - `export_metadata_json(metadata: VideoPublishMetadata, output_json_path: Path) -> Path`

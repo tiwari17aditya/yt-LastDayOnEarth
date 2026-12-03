@@ -120,8 +120,12 @@ python -m src.main drive-cron --dry-run
 # Run scheduled Drive ingestion and processing once
 python -m src.main drive-cron --limit 1
 
-# Process a specific local video directly (with optional --delete-input or --keep-input)
-python -m src.main process --input "sample_gameplay.mp4" --local [--delete-input | --keep-input] [--force]
+# Process a specific local video directly (with optional --delete-input, --keep-input, or --premiere)
+python -m src.main process --input "sample_gameplay.mp4" --local [--delete-input | --keep-input] [--force] [--premiere]
+
+# Generate non-repetitive YouTube Community Tab poll & teaser draft
+python -m src.main community-post
+python scripts/generate_community_post.py --episode 164
 
 # Automatically sync Google Cloud credentials to GitHub Actions repository secrets
 python scripts/sync_github_secrets.py
@@ -135,8 +139,8 @@ python scripts/manage_playlist.py --audit
 python scripts/manage_playlist.py --sort
 python scripts/manage_playlist.py --dedup
 
-# Vertical YouTube Shorts (9:16) Auto-Clipper
-python scripts/generate_short.py --video data/output/gameplay.mp4 --start 45.0 --duration 35.0 --episode 12
+# Vertical YouTube Shorts 2.0 (9:16 Safe-Zone, Burned Captions, Fit/Zoom) Auto-Clipper
+python scripts/generate_short.py --video data/output/gameplay.mp4 --start 45.0 --duration 35.0 --episode 12 --crop-mode fit
 
 # Inspect Scheduled YouTube Release Queue
 python -m src.main queue-status
