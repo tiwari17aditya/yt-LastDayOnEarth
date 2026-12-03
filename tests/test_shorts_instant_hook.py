@@ -89,3 +89,116 @@ def test_generate_short_passes_zero_delay_flags(tmp_path):
         assert "make_zero" in cmd_args
         assert "-ss" in cmd_args
         assert "45.0" in cmd_args
+        # Verify unstretched 9:16 YouTube Shorts stream properties
+        assert "-aspect" in cmd_args
+        assert "9:16" in cmd_args
+        assert "-pix_fmt" in cmd_args
+        assert "yuv420p" in cmd_args
+        fc_idx = cmd_args.index("-filter_complex")
+        filter_complex = cmd_args[fc_idx + 1]
+        assert "setsar=1" in filter_complex
+        assert "force_original_aspect_ratio=increase,crop=1080:1920" in filter_complex
+        assert "format=yuv420p" in filter_complex
+
+
+def test_overlay_respects_mobile_and_tablet_safe_zones(tmp_path):
+    """Ensure top badge, CTA pill, and subscribe hint sit strictly inside [210, 1340] safe viewport."""
+    gen = ShortsGenerator(output_dir=tmp_path)
+    overlay_path = tmp_path / "safe_zone_overlay.png"
+
+    gen.create_shorts_overlay(
+        output_png_path=overlay_path,
+        top_title="RAREST LOOT DROP?!",
+        subtitle="OPENING RED CHEST IN BUNKER ALFA",
+        footer_text="WATCH FULL EPISODE",
+        episode_number=155,
+        urgency_badge="🔥 1 IN A MILLION DROP?! 🔥",
+    )
+
+    with Image.open(overlay_path) as img:
+        assert img.size == (1080, 1920)
+        # In the top YouTube UI / notch zone (y < SAFE_TOP_Y=210), there must be NO opaque white/yellow/red badges (only dark translucent gradient R<=20)
+        for y in range(0, gen.SAFE_TOP_Y):
+            r, g, b, a = img.getpixel((540, y))
+            assert r <= 20 and g <= 20 and b <= 20, f"Unexpected non-backdrop pixel at top unsafe y={y}: {(r, g, b, a)}"
+
+        # In the bottom YouTube Channel Name + Description reserve (y >= SAFE_BOTTOM_Y=1340),
+        # there must be NO CTA button or bright text pixels (only dark translucent gradient R<=20)
+        for y in range(gen.SAFE_BOTTOM_Y, 1920):
+            for x in (300, 480, 540, 700):
+                r, g, b, a = img.getpixel((x, y))
+                assert r <= 20 and g <= 20 and b <= 20, (
+                    f"Unexpected bright CTA/text pixel at bottom unsafe ({x}, {y}): {(r, g, b, a)}"
+                )
+
+        # In the lower right engagement button column (x >= SAFE_RIGHT_X=890, y in 1100..1340),
+        # ensure CTA pill does not collide with Like/Comment/Share buttons
+        for y in range(1100, gen.SAFE_BOTTOM_Y):
+            for x in range(gen.SAFE_RIGHT_X, 1060, 20):
+                r, g, b, a = img.getpixel((x, y))
+                assert r <= 20 and g <= 20 and b <= 20, (
+                    f"CTA overlaps right-side YouTube engagement icons at ({x}, {y}): {(r, g, b, a)}"
+                )
+
+        # Verify bright CTA & urgency badge pixels DO exist cleanly inside safe zone [SAFE_TOP_Y, SAFE_BOTTOM_Y]
+        has_safe_top_badge = any(img.getpixel((540, y))[0] > 150 for y in range(gen.SAFE_TOP_Y, 300))
+        has_safe_cta = any(img.getpixel((450, y))[0] > 150 for y in range(1100, gen.SAFE_BOTTOM_Y))
+        assert has_safe_top_badge is True
+        assert has_safe_cta is True
+
+
+def test_real_ffmpeg_short_aspect_ratio_no_stretch(tmp_path):
+    """Render a real 1-second Short from a 16:9 synthetic clip and confirm SAR 1:1 & DAR 9:16 via ffprobe."""
+    import shutil
+    import subprocess
+    import pytest
+
+    if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):
+        pytest.skip("ffmpeg/ffprobe not installed")
+
+    src_clip = tmp_path / "synthetic_16x9.mp4"
+    subprocess.run(
+        [
+            "ffmpeg", "-y",
+            "-f", "lavfi", "-i", "testsrc=size=1920x1080:rate=30:duration=1.0",
+            "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo:d=1.0",
+            "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p",
+            "-c:a", "aac", "-shortest",
+            str(src_clip),
+        ],
+        check=True,
+        capture_output=True,
+    )
+
+    gen = ShortsGenerator(output_dir=tmp_path)
+    out_short = tmp_path / "rendered_short.mp4"
+    gen.generate_short(
+        input_video=src_clip,
+        output_path=out_short,
+        start_time=0.0,
+        duration=1.0,
+        headline="RAREST LOOT DROP?!",
+        subtitle="OPENING RED CHEST",
+        episode_number=155,
+        urgency_badge="🔥 1 IN A MILLION DROP?! 🔥",
+    )
+
+    assert out_short.exists()
+    probe = subprocess.run(
+        [
+            "ffprobe", "-v", "error",
+            "-select_streams", "v:0",
+            "-show_entries", "stream=width,height,sample_aspect_ratio,display_aspect_ratio,pix_fmt",
+            "-of", "default=noprint_wrappers=1",
+            str(out_short),
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    info = dict(line.split("=", 1) for line in probe.stdout.strip().splitlines() if "=" in line)
+    assert info["width"] == "1080"
+    assert info["height"] == "1920"
+    assert info["sample_aspect_ratio"] == "1:1"
+    assert info["display_aspect_ratio"] == "9:16"
+    assert info["pix_fmt"] == "yuv420p"

@@ -4,6 +4,7 @@ Extracts peak gameplay moments and renders optimized 1080x1920 vertical video
 with blurred gameplay backdrop, centered high-def gameplay, and custom branding banners.
 """
 
+import re
 import subprocess
 from pathlib import Path
 from typing import Optional, List, Dict, Any, Tuple
@@ -18,115 +19,200 @@ logger = get_logger(component="ShortsGenerator")
 class ShortsGenerator:
     """Generates high-engagement 9:16 vertical YouTube Shorts from 16:9 gameplay footage."""
 
+    # Standard 9:16 YouTube Shorts canvas & Mobile/Tablet UI Safe Zone coordinates
+    CANVAS_WIDTH: int = 1080
+    CANVAS_HEIGHT: int = 1920
+    SAFE_TOP_Y: int = 210       # Clears notch, status bar, & YouTube top nav on mobile/tablet
+    SAFE_BOTTOM_Y: int = 1340   # Clears YouTube channel name, Subscribe, title/description, & bottom bar
+    SAFE_RIGHT_X: int = 890     # Clears right-side Like/Dislike/Comment/Share icon stack in lower zone
+    GAMEPLAY_Y: int = 486       # Centered cleanly inside [SAFE_TOP_Y, SAFE_BOTTOM_Y]
+    GAMEPLAY_WIDTH: int = 1080
+    GAMEPLAY_HEIGHT: int = 608  # True unstretched 16:9 aspect ratio (1080x608)
+
     def __init__(self, output_dir: Path = Path("data/shorts")) -> None:
         self.output_dir = output_dir
         self.output_dir.mkdir(parents=True, exist_ok=True)
+
+    @staticmethod
+    def _strip_unsupported_emojis(text: str) -> str:
+        """Remove non-ASCII symbol/emoji characters that render as tofu boxes in standard fonts."""
+        cleaned = re.sub(r"[^\x20-\x7E]", "", text or "")
+        return re.sub(r"\s+", " ", cleaned).strip()
+
+    @staticmethod
+    def _get_font(size: int):
+        """Load bold display font with cross-platform fallback."""
+        for name in ["impact.ttf", "arialbd.ttf", "segoeuib.ttf", "DejaVuSans-Bold.ttf", "arial.ttf"]:
+            try:
+                return ImageFont.truetype(name, size)
+            except Exception:
+                continue
+        return ImageFont.load_default()
+
+    def _fit_font_and_text(
+        self, draw: ImageDraw.ImageDraw, text: str, base_size: int, max_width: int, min_size: int = 24
+    ) -> Tuple[Any, str, int, int]:
+        """Scale font size down cleanly so headline/CTA text never overflows horizontal bounds."""
+        clean = self._strip_unsupported_emojis(text).upper() or "LAST DAY ON EARTH"
+        for size in range(base_size, min_size - 1, -2):
+            font = self._get_font(size)
+            bbox = draw.textbbox((0, 0), clean, font=font)
+            w = bbox[2] - bbox[0]
+            h = bbox[3] - bbox[1]
+            if w <= max_width:
+                return font, clean, w, h
+        font = self._get_font(min_size)
+        bbox = draw.textbbox((0, 0), clean, font=font)
+        return font, clean, bbox[2] - bbox[0], bbox[3] - bbox[1]
 
     def create_shorts_overlay(
         self,
         output_png_path: Path,
         top_title: str = "LAST DAY ON EARTH",
         subtitle: str = "SURVIVAL INTENSIFIES",
-        footer_text: str = "EPISODE • WATCH FULL VIDEO",
+        footer_text: str = "WATCH FULL EPISODE",
         episode_number: Optional[int] = None,
         urgency_badge: Optional[str] = None,
     ) -> Path:
-        """Creates a high-contrast 1080x1920 transparent PNG overlay with branding and callouts."""
-        img = Image.new("RGBA", (1080, 1920), (0, 0, 0, 0))
+        """Creates a 1080x1920 transparent PNG overlay respecting Mobile & Tablet YouTube Shorts Safe Zones."""
+        W, H = self.CANVAS_WIDTH, self.CANVAS_HEIGHT
+        img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         draw = ImageDraw.Draw(img)
 
-        # Header Banner background (top 420px)
-        for y in range(420):
-            alpha = int(240 * (1.0 - (y / 420.0) ** 2))
-            draw.line([(0, y), (1080, y)], fill=(12, 14, 18, alpha))
+        # Top backdrop gradient (y=0 to GAMEPLAY_Y) for legible header without obscuring gameplay
+        header_bottom = self.GAMEPLAY_Y
+        for y in range(header_bottom):
+            progress = y / float(header_bottom)
+            alpha = int(235 - 75 * (progress ** 1.5))
+            draw.line([(0, y), (W, y)], fill=(10, 12, 16, alpha))
 
-        # Footer Banner background (bottom 400px)
-        for y in range(1520, 1920):
-            dist = (y - 1520) / 400.0
-            alpha = int(235 * dist)
-            draw.line([(0, y), (1080, y)], fill=(12, 14, 18, alpha))
+        # Bottom backdrop gradient (y=GAMEPLAY_Y+GAMEPLAY_HEIGHT to 1920):
+        # Enhances readability of both our CTA (y=1130..1290) and YouTube's native Channel Name + Description (y>=1340)
+        footer_top = self.GAMEPLAY_Y + self.GAMEPLAY_HEIGHT
+        footer_span = H - footer_top
+        for y in range(footer_top, H):
+            dist = (y - footer_top) / float(footer_span)
+            alpha = int(130 + 115 * (dist ** 0.85))
+            draw.line([(0, y), (W, y)], fill=(10, 12, 16, alpha))
 
-        # Accent border lines separating gameplay box (gameplay is at y=656 to 1264)
-        border_y_top = 654
-        border_y_bottom = 1266
-        draw.rectangle([0, border_y_top - 2, 1080, border_y_top + 1], fill=(220, 38, 38, 255))
-        draw.rectangle([0, border_y_bottom - 1, 1080, border_y_bottom + 2], fill=(220, 38, 38, 255))
+        # Accent border lines framing the centered 16:9 gameplay box (y=486..1094)
+        border_y_top = self.GAMEPLAY_Y - 2
+        border_y_bottom = self.GAMEPLAY_Y + self.GAMEPLAY_HEIGHT
+        draw.rectangle([0, border_y_top - 2, W, border_y_top + 1], fill=(220, 38, 38, 255))
+        draw.rectangle([0, border_y_bottom, W, border_y_bottom + 3], fill=(220, 38, 38, 255))
 
-        # Load fonts (fallback to default if system font not available)
-        def _get_font(size: int):
-            for name in ["impact.ttf", "arialbd.ttf", "segoeuib.ttf", "DejaVuSans-Bold.ttf", "arial.ttf"]:
-                try:
-                    return ImageFont.truetype(name, size)
-                except Exception:
-                    continue
-            return ImageFont.load_default()
-
-        font_urgency = _get_font(38)
-        font_brand = _get_font(60)
-        font_sub = _get_font(42)
-        font_badge = _get_font(44)
-        font_footer = _get_font(40)
-
-        # 1. Render Instant Frame-1 Urgency Badge Banner (Top-most visual anchor)
-        u_badge = (urgency_badge or "⚠️ WAIT FOR IT! ⚠️").upper().strip()
-        bbox_u = draw.textbbox((0, 0), u_badge, font=font_urgency)
-        uw = bbox_u[2] - bbox_u[0] + 44
-        uh = bbox_u[3] - bbox_u[1] + 20
-        ux = (1080 - uw) // 2
-        uy = 80
-        draw.rounded_rectangle([ux, uy, ux + uw, uy + uh], radius=10, fill=(220, 38, 38, 245), outline=(255, 235, 59, 240), width=3)
-        draw.text((ux + 22, uy + 8), u_badge, fill=(255, 255, 255, 255), font=font_urgency)
-
-        # 2. Render Header Brand Text
-        brand_text = top_title.upper()
-        bbox = draw.textbbox((0, 0), brand_text, font=font_brand)
-        w = bbox[2] - bbox[0]
-        # Text shadow
-        draw.text(((1080 - w) // 2 + 3, 165 + 3), brand_text, fill=(0, 0, 0, 240), font=font_brand)
-        draw.text(((1080 - w) // 2, 165), brand_text, fill=(255, 255, 255, 255), font=font_brand)
-
-        # 3. Render Subtitle / Hook Text (High-contrast neon yellow)
-        sub_text = subtitle.upper()
-        bbox_sub = draw.textbbox((0, 0), sub_text, font=font_sub)
-        w_sub = bbox_sub[2] - bbox_sub[0]
-        draw.text(((1080 - w_sub) // 2 + 2, 248 + 2), sub_text, fill=(0, 0, 0, 220), font=font_sub)
-        draw.text(((1080 - w_sub) // 2, 248), sub_text, fill=(255, 214, 0, 255), font=font_sub)
-
-        # 4. Render Episode Badge if available
-        if episode_number:
-            badge_text = f"EPISODE #{episode_number}"
-            bbox_b = draw.textbbox((0, 0), badge_text, font=font_badge)
-            bw = bbox_b[2] - bbox_b[0] + 40
-            bh = bbox_b[3] - bbox_b[1] + 20
-            bx = (1080 - bw) // 2
-            by = 325
-            draw.rectangle([bx, by, bx + bw, by + bh], fill=(185, 28, 28, 230), outline=(255, 255, 255, 200), width=2)
-            draw.text((bx + 20, by + 8), badge_text, fill=(255, 255, 255, 255), font=font_badge)
-
-        # Render Footer Call-To-Action
-        ft_text = footer_text.upper()
-        bbox_ft = draw.textbbox((0, 0), ft_text, font=font_footer)
-        w_ft = bbox_ft[2] - bbox_ft[0]
-        btn_w = w_ft + 60
-        btn_h = bbox_ft[3] - bbox_ft[1] + 30
-        btn_x = (1080 - btn_w) // 2
-        btn_y = 1680
-
-        # CTA Button
+        # ------------------------------------------------------------------
+        # UPPER SAFE ZONE (y = SAFE_TOP_Y [210] to GAMEPLAY_Y [486])
+        # ------------------------------------------------------------------
+        # 1. Urgency Badge Pill with crisp drawn vector accent (no emoji tofu boxes)
+        raw_badge = urgency_badge or "WAIT FOR IT!"
+        font_u, u_badge, uw_text, uh_text = self._fit_font_and_text(draw, raw_badge, 32, max_width=820)
+        bbox_u = draw.textbbox((0, 0), u_badge, font=font_u)
+        dot_pad = 30
+        uw = uw_text + 52 + dot_pad
+        uh = max(uh_text + 22, 48)
+        ux = (W - uw) // 2
+        uy = self.SAFE_TOP_Y + 6  # y = 216 (strictly inside Mobile/Tablet Safe Zone)
         draw.rounded_rectangle(
-            [btn_x, btn_y, btn_x + btn_w, btn_y + btn_h],
-            radius=15,
-            fill=(220, 38, 38, 240),
-            outline=(255, 255, 255, 230),
+            [ux, uy, ux + uw, uy + uh],
+            radius=10,
+            fill=(220, 38, 38, 245),
+            outline=(255, 214, 0, 245),
             width=3,
         )
-        draw.text((btn_x + 30, btn_y + 12), ft_text, fill=(255, 255, 255, 255), font=font_footer)
+        # Draw crisp gold accent diamond/dot on left inside badge
+        cx, cy = ux + 26, uy + uh // 2
+        draw.polygon([(cx, cy - 9), (cx + 9, cy), (cx, cy + 9), (cx - 9, cy)], fill=(255, 214, 0, 255))
+        draw.text(
+            (ux + 46 - bbox_u[0], uy + (uh - uh_text) // 2 - bbox_u[1]),
+            u_badge,
+            fill=(255, 255, 255, 255),
+            font=font_u,
+        )
 
-        # Bottom channel hint
-        hint = "🔴 SUBSCRIBE FOR DAILY SURVIVAL"
-        bbox_h = draw.textbbox((0, 0), hint, font=font_sub)
-        wh = bbox_h[2] - bbox_h[0]
-        draw.text(((1080 - wh) // 2, 1780), hint, fill=(209, 213, 219, 230), font=font_sub)
+        # 2. Render Header Brand / Hook Text (y = 278)
+        font_brand, brand_text, w_brand, _ = self._fit_font_and_text(draw, top_title, 54, max_width=940)
+        brand_y = uy + uh + 14
+        draw.text(((W - w_brand) // 2 + 3, brand_y + 3), brand_text, fill=(0, 0, 0, 240), font=font_brand)
+        draw.text(((W - w_brand) // 2, brand_y), brand_text, fill=(255, 255, 255, 255), font=font_brand)
+
+        # 3. Render Subtitle / Hook Text (y = 346, high-contrast neon yellow)
+        font_sub, sub_text, w_sub, _ = self._fit_font_and_text(draw, subtitle, 38, max_width=940)
+        sub_y = brand_y + 66
+        draw.text(((W - w_sub) // 2 + 2, sub_y + 2), sub_text, fill=(0, 0, 0, 225), font=font_sub)
+        draw.text(((W - w_sub) // 2, sub_y), sub_text, fill=(255, 214, 0, 255), font=font_sub)
+
+        # 4. Render Episode Badge cleanly above gameplay border (y = 406..458)
+        if episode_number:
+            font_badge = self._get_font(36)
+            badge_text = f"EPISODE #{episode_number}"
+            bbox_b = draw.textbbox((0, 0), badge_text, font=font_badge)
+            bw_t = bbox_b[2] - bbox_b[0]
+            bh_t = bbox_b[3] - bbox_b[1]
+            bw = bw_t + 38
+            bh = bh_t + 20
+            bx = (W - bw) // 2
+            by = sub_y + 56
+            draw.rounded_rectangle(
+                [bx, by, bx + bw, by + bh],
+                radius=8,
+                fill=(185, 28, 28, 235),
+                outline=(255, 255, 255, 220),
+                width=2,
+            )
+            draw.text(
+                (bx + 19 - bbox_b[0], by + (bh - bh_t) // 2 - bbox_b[1]),
+                badge_text,
+                fill=(255, 255, 255, 255),
+                font=font_badge,
+            )
+
+        # ------------------------------------------------------------------
+        # LOWER SAFE ZONE (y = footer_top [1094] to SAFE_BOTTOM_Y [1340])
+        # Positioned ABOVE YouTube's Channel Name, Subscribe, & Description UI,
+        # and clamped left of x = SAFE_RIGHT_X (890) to avoid Like/Comment icons.
+        # ------------------------------------------------------------------
+        font_footer, ft_text, w_ft, h_ft = self._fit_font_and_text(draw, footer_text, 36, max_width=700)
+        bbox_ft = draw.textbbox((0, 0), ft_text, font=font_footer)
+        icon_space = 34
+        btn_w = w_ft + 64 + icon_space
+        btn_h = max(h_ft + 30, 64)
+        btn_x = min((W - btn_w) // 2, self.SAFE_RIGHT_X - btn_w)
+        btn_y = footer_top + 42  # y = 1136
+
+        draw.rounded_rectangle(
+            [btn_x, btn_y, btn_x + btn_w, btn_y + btn_h],
+            radius=14,
+            fill=(220, 38, 38, 245),
+            outline=(255, 255, 255, 240),
+            width=3,
+        )
+        # Draw crisp vector play triangle (replaces broken emoji glyph)
+        tri_x = btn_x + 28
+        tri_cy = btn_y + btn_h // 2
+        draw.polygon(
+            [(tri_x, tri_cy - 10), (tri_x + 18, tri_cy), (tri_x, tri_cy + 10)],
+            fill=(255, 255, 255, 255),
+        )
+        draw.text(
+            (btn_x + 28 + icon_space - bbox_ft[0], btn_y + (btn_h - h_ft) // 2 - bbox_ft[1]),
+            ft_text,
+            fill=(255, 255, 255, 255),
+            font=font_footer,
+        )
+
+        # Channel retention hint directly beneath CTA, still cleanly above y=1340
+        font_hint, hint_text, w_hint, h_hint = self._fit_font_and_text(
+            draw, "SUBSCRIBE FOR DAILY SURVIVAL", 32, max_width=760
+        )
+        bbox_h = draw.textbbox((0, 0), hint_text, font=font_hint)
+        dot_gap = 26
+        total_hint_w = w_hint + dot_gap
+        hint_x = min((W - total_hint_w) // 2, self.SAFE_RIGHT_X - total_hint_w)
+        hint_y = btn_y + btn_h + 22  # y ~ 1222..1265 (< SAFE_BOTTOM_Y 1340)
+        dot_cy = hint_y + bbox_h[1] + h_hint // 2
+        draw.ellipse([hint_x, dot_cy - 8, hint_x + 16, dot_cy + 8], fill=(239, 68, 68, 255))
+        draw.text((hint_x + dot_gap - bbox_h[0], hint_y), hint_text, fill=(229, 231, 235, 245), font=font_hint)
 
         output_png_path.parent.mkdir(parents=True, exist_ok=True)
         img.save(str(output_png_path), format="PNG")
@@ -238,17 +324,25 @@ class ShortsGenerator:
             output_png_path=overlay_png,
             top_title=headline,
             subtitle=subtitle,
-            footer_text="WATCH FULL EPISODE 🎬",
+            footer_text="WATCH FULL EPISODE",
             episode_number=episode_number,
             urgency_badge=urgency_badge,
         )
 
+        w, h = self.CANVAS_WIDTH, self.CANVAS_HEIGHT
+        gw, gh = self.GAMEPLAY_WIDTH, self.GAMEPLAY_HEIGHT
+        gy = self.GAMEPLAY_Y
+
+        # Preserve true square pixels (SAR 1:1, DAR 9:16) throughout all scale/crop stages
+        # so YouTube and mobile/tablet players never stretch the vertical 1080x1920 output.
         filter_graph = (
-            "[0:v]split=2[bg][fg];"
-            "[bg]scale=108:192,boxblur=2:2,scale=1080:1920:flags=bicubic,eq=brightness=-0.20[bgblur];"
-            "[fg]scale=1080:608:force_original_aspect_ratio=decrease,pad=1080:608:(ow-iw)/2:(oh-ih)/2[fgscaled];"
-            "[bgblur][fgscaled]overlay=0:656[composed];"
-            "[composed][1:v]overlay=0:0[outv]"
+            f"[0:v]scale=trunc(iw*sar/2)*2:ih,setsar=1,split=2[bg][fg];"
+            f"[bg]scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},setsar=1,"
+            f"scale=108:192,boxblur=3:2,scale={w}:{h}:flags=bicubic,setsar=1,eq=brightness=-0.22[bgblur];"
+            f"[fg]scale={gw}:{gh}:force_original_aspect_ratio=decrease,format=rgba,"
+            f"pad={gw}:{gh}:(ow-iw)/2:(oh-ih)/2:color=0x00000000,setsar=1[fgscaled];"
+            f"[bgblur][fgscaled]overlay=0:{gy}[composed];"
+            f"[composed][1:v]overlay=0:0,setsar=1,format=yuv420p[outv]"
         )
 
         output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -264,11 +358,14 @@ class ShortsGenerator:
             "-map", "[outv]",
             "-map", "0:a?",
             "-avoid_negative_ts", "make_zero",
+            "-aspect", "9:16",
+            "-pix_fmt", "yuv420p",
             "-c:v", "libx264",
             "-preset", "faster",
             "-crf", "22",
             "-c:a", "aac",
             "-b:a", "192k",
+            "-movflags", "+faststart",
             str(output_path),
         ]
 
