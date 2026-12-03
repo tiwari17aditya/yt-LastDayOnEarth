@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.24.1] - 2026-12-04
+
+### Fixed
+- **YouTube Shorts Aspect Ratio Stretching & Mobile/Tablet Safe-Zone Layout (`src/processor/shorts_generator.py`, `tests/test_shorts_instant_hook.py`)**:
+  - Fixed critical FFmpeg `filter_graph` SAR distortion where scaling 16:9 footage directly to `108:192` set `sample_aspect_ratio=256:81` and `display_aspect_ratio=16:9` on the output stream, causing 3.16x horizontal stretching in YouTube and mobile players.
+  - Enforced square pixels (`setsar=1`), aspect-preserving 9:16 ambient backdrop cropping (`force_original_aspect_ratio=increase,crop=1080:1920`), transparent foreground framing (`color=0x00000000`), `-aspect 9:16`, and standard `-pix_fmt yuv420p` (`SAR=1:1`, `DAR=9:16`).
+  - Redesigned overlay layout strictly within the unobstructed **Mobile & Tablet Safe Viewport** (`y = 210..1340 px`, `1,130 px` height), moving the top urgency badge below notches/headers and relocating the `WATCH FULL EPISODE` CTA pill and subscribe hint cleanly above YouTube's bottom Channel Name, Subscribe, Title/Description overlay (`y >= 1340`) and left of the right-side Like/Comment/Share icon stack (`x <= 890`).
+  - Replaced unsupported Unicode emoji characters that rendered as `□` tofu rectangles with crisp vector icons (gold diamond, play triangle, live dot) and automatic horizontal text auto-fitting.
+  - Added safe-zone pixel assertions and real FFmpeg + `ffprobe` aspect ratio verification tests (`139/139` passing).
+
 ## [1.24.0] - 2026-11-29
 
 ### Added
