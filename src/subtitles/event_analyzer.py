@@ -98,19 +98,26 @@ class SubtitleGenerator(BaseSubtitleGenerator):
             green_ratio = float(np.mean(cv2.inRange(hsv, (35, 40, 40), (85, 255, 255)) > 0))
             teal_ratio = float(np.mean(cv2.inRange(hsv, (80, 70, 70), (105, 255, 255)) > 0))
             orange_ratio = float(np.mean(cv2.inRange(hsv, (10, 100, 100), (25, 255, 255)) > 0))
+            red_mask1 = cv2.inRange(hsv, (0, 110, 90), (10, 255, 255))
+            red_mask2 = cv2.inRange(hsv, (170, 110, 90), (180, 255, 255))
+            red_ratio = float(np.mean((red_mask1 > 0) | (red_mask2 > 0)))
             dark_ratio = float(np.mean(gray < 60))
 
+            if red_ratio > 0.045 and dark_ratio < 0.72:
+                return "Wasteland Zombie Combat", "combat"
             if green_ratio > 0.25:
-                return "Global Map Navigation", "navigation"
+                return "Pine Zone Scavenge & Run", "navigation"
+            if teal_ratio > 0.03 and dark_ratio <= 0.65:
+                return "Opening Loot Chest & Supply Cache", "loot"
             if dark_ratio > 0.65 and teal_ratio > 0.02:
                 return "Organizing Storage & Chests", "storage"
             if dark_ratio > 0.80:
                 return "Workbench & Blueprints", "crafting"
-            if dark_ratio > 0.60:
-                return "Entering Home Base", "navigation"
             if orange_ratio > 0.035:
                 return "Workshop & Smelting Furnaces", "crafting"
-            return "Home Base Operations", "base"
+            if dark_ratio > 0.60:
+                return "Sector Infiltration Run", "combat"
+            return "Base Defense & Patrol", "base"
 
         except Exception as e:
             logger.debug(f"Frame analysis fallback at {timestamp}s: {e}")
@@ -135,8 +142,8 @@ class SubtitleGenerator(BaseSubtitleGenerator):
 
             client = genai.Client(api_key=api_key)
 
-            # Sample up to 6 keyframes to stay within efficient token / latency limits
-            max_frames = min(len(sample_times), 6)
+            # Sample up to 8 keyframes across the video for richer event discovery
+            max_frames = min(len(sample_times), 8)
             stride = max(1, len(sample_times) // max_frames)
             selected_indices = list(range(0, len(sample_times), stride))[:max_frames]
             selected_times = [sample_times[i] for i in selected_indices]

@@ -170,3 +170,21 @@ def test_gemini_vision_event_analyzer_fallback_on_error(tmp_path):
     descriptions = [e.description for e in events]
     # Check that "Part 2" is not created
     assert not any("Part 2" in d for d in descriptions)
+
+
+def test_title_manager_prioritizes_high_impact_events_over_home_base(tmp_path):
+    """Ensure Bunker/Boss/Combat/Loot events always headline over initial Home Base ops."""
+    tracker_file = tmp_path / "series_tracker.json"
+    tracker_file.write_text(json.dumps({"current_episode": 164, "completed_episodes": []}), encoding="utf-8")
+
+    tm = TitleManager(tracker_file=tracker_file, max_title_length=55)
+    events = [
+        DummyEvent(description="Entering Home Base", start_time=0.0, action_type="navigation"),
+        DummyEvent(description="Home Base Operations", start_time=15.0, action_type="base"),
+        DummyEvent(description="Organizing Storage & Chests", start_time=45.0, action_type="storage"),
+        DummyEvent(description="Bunker Alfa Floor 3 Combat", start_time=180.0, action_type="combat"),
+        DummyEvent(description="Opening Red Ticket Crate", start_time=420.0, action_type="loot"),
+    ]
+    pkg = tm.generate_titles(events=events, episode_number=164)
+    assert "Home Base" not in pkg.primary_title
+    assert any(k in pkg.primary_title for k in ("Bunker Alfa", "Red Ticket", "Floor 3"))

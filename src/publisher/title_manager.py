@@ -217,23 +217,44 @@ class TitleManager:
         return next_ep
 
     def extract_key_activities(self, events: List[Any]) -> List[str]:
-        """Filters out mundane loading/nav events and selects primary gameplay activities."""
-        low_priority = ["global map", "entering base", "exiting", "loading", "navigation", "intro"]
-        activities = []
+        """Filters mundane nav events and demotes generic Home Base routine behind zone action."""
+        low_priority = ["global map", "entering base", "entering home base", "exiting", "loading", "navigation", "intro"]
+        mundane_home_base = [
+            "home base operations",
+            "organizing storage & chests",
+            "organizing chests",
+            "base defense & maintenance",
+            "shelter fortification",
+            "perimeter patrol",
+            "inventory & resource sorting",
+        ]
 
-        for ev in events:
+        candidates: List[tuple[int, int, str]] = []
+        seen: set[str] = set()
+
+        for idx, ev in enumerate(events):
             desc = getattr(ev, "description", "")
             if not desc:
                 continue
             clean = desc.strip()
-            # Skip mundane navigation or transition screens
-            if any(k in clean.lower() for k in low_priority):
+            low = clean.lower()
+
+            if any(k in low for k in low_priority):
                 continue
-            if clean not in activities:
-                activities.append(clean)
+            if clean in seen:
+                continue
+            seen.add(clean)
+
+            if any(m in low for m in mundane_home_base):
+                tier = 1
+            else:
+                tier = 0
+            candidates.append((tier, idx, clean))
+
+        candidates.sort(key=lambda item: (item[0], item[1]))
+        activities = [c[2] for c in candidates]
 
         if not activities and events:
-            # Fallback if only navigation events were detected
             activities = [getattr(ev, "description", "").strip() for ev in events if getattr(ev, "description", "")]
 
         return activities
