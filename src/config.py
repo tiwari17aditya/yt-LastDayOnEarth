@@ -326,6 +326,18 @@ class ShortsSettings(BaseModel):
     playlist_title: str = Field(
         default_factory=lambda: os.getenv("SHORTS_PLAYLIST_TITLE", "Last Day on Earth: Survival — Shorts")
     )
+    crop_mode: str = Field(
+        default_factory=lambda: os.getenv("SHORTS_CROP_MODE", "fit").lower().strip()
+    )
+    burn_captions: bool = Field(
+        default_factory=lambda: os.getenv("SHORTS_BURN_CAPTIONS", "true").lower() == "true"
+    )
+    max_shorts_per_episode: int = Field(
+        default_factory=lambda: _safe_int(os.getenv("MAX_SHORTS_PER_EPISODE"), 2)
+    )
+    second_short_delay_hours: float = Field(
+        default_factory=lambda: _safe_float(os.getenv("SECOND_SHORT_DELAY_HOURS"), 18.0)
+    )
 
 
 class PipelineSettings(BaseModel):

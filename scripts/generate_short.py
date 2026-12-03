@@ -30,6 +30,9 @@ def main():
     parser.add_argument("--duration", type=float, default=35.0, help="Duration in seconds (default: 35.0, max 58.0)")
     parser.add_argument("--headline", type=str, default="LAST DAY ON EARTH", help="Top header headline")
     parser.add_argument("--subtitle", type=str, default="SURVIVAL INTENSIFIES", help="Subtitle hook")
+    parser.add_argument("--episode", type=int, default=None, help="Episode number badge")
+    parser.add_argument("--crop-mode", type=str, default="fit", choices=["fit", "zoom"], help="Framing mode: fit (full 16:9) or zoom (center action crop)")
+    parser.add_argument("--no-captions", action="store_true", help="Disable burned-in Shorts captions")
     parser.add_argument("--metadata", type=str, help="Path to video metadata JSON or events JSON for viral hook detection")
     parser.add_argument("--auto-viral", action="store_true", help="Automatically detect peak emotional/fail moment from events")
 
@@ -93,6 +96,8 @@ def main():
             headline=headline,
             subtitle=subtitle,
             episode_number=args.episode,
+            crop_mode=args.crop_mode,
+            burn_captions=not args.no_captions,
         )
         print(f"🎉 YouTube Short rendered successfully!")
         print(f"📁 Output file: {final_short}")

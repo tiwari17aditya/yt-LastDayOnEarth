@@ -202,3 +202,102 @@ def test_real_ffmpeg_short_aspect_ratio_no_stretch(tmp_path):
     assert info["sample_aspect_ratio"] == "1:1"
     assert info["display_aspect_ratio"] == "9:16"
     assert info["pix_fmt"] == "yuv420p"
+
+
+def test_shorts_anti_repetition_rotates_headlines(tmp_path):
+    """Ensure consecutive Shorts rotate headlines when recent tracker entries match top variant."""
+    import json
+    tracker = tmp_path / "shorts_tracker.json"
+    tracker.write_text(
+        json.dumps({
+            "shorts": [
+                {"title": "RAREST LOOT DROP?! - Ep #155 | LDoE Survival #Shorts"},
+                {"title": "DISASTER MOMENT?! - Ep #156 | LDoE Survival #Shorts"},
+            ]
+        }),
+        encoding="utf-8",
+    )
+    gen = ShortsGenerator(output_dir=tmp_path, tracker_path=tracker)
+
+    loot_res = gen.auto_detect_viral_moment([DummyEvent("Opening red crate", start_time=40.0)])
+    assert loot_res["headline"] != "RAREST LOOT DROP?!"
+    assert "JACKPOT" in loot_res["headline"]
+
+    fail_res = gen.auto_detect_viral_moment([DummyEvent("Frenzy Giant ambush", start_time=45.0)])
+    assert fail_res["headline"] != "DISASTER MOMENT?!"
+
+
+def test_shorts_captions_ass_and_privacy_sanitization(tmp_path):
+    """Ensure Shorts burned-in ASS captions stay inside Mobile/Tablet safe zone and scrub username."""
+    from types import SimpleNamespace
+    gen = ShortsGenerator(output_dir=tmp_path)
+    ass_out = tmp_path / "caps.ass"
+    cues = [
+        SimpleNamespace(start_time=46.0, duration=3.0, text="adistar656 barely dodges the Frenzy Giant!"),
+    ]
+    res = gen.create_shorts_captions_ass(
+        output_ass_path=ass_out,
+        start_time=45.0,
+        duration=30.0,
+        caption_cues=cues,
+        headline="1 HP CLUTCH SAVE!",
+        crop_mode="fit",
+    )
+    assert res is not None and res.exists()
+    content = res.read_text(encoding="utf-8")
+    assert "PlayResX: 1080" in content
+    assert "PlayResY: 1920" in content
+    assert "adistar656" not in content.lower()
+    assert "SURVIVOR" in content
+
+
+def test_shorts_zoom_mode_real_ffmpeg_no_stretch(tmp_path):
+    """Render a zoom-crop 1s Short with captions and confirm SAR 1:1 & DAR 9:16."""
+    import shutil
+    import subprocess
+    import pytest
+
+    if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):
+        pytest.skip("ffmpeg/ffprobe not installed")
+
+    src_clip = tmp_path / "synthetic_zoom.mp4"
+    subprocess.run(
+        [
+            "ffmpeg", "-y",
+            "-f", "lavfi", "-i", "testsrc=size=1920x1080:rate=30:duration=1.0",
+            "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo:d=1.0",
+            "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p",
+            "-c:a", "aac", "-shortest",
+            str(src_clip),
+        ],
+        check=True,
+        capture_output=True,
+    )
+
+    gen = ShortsGenerator(output_dir=tmp_path)
+    out_zoom = tmp_path / "zoom_short.mp4"
+    gen.generate_short(
+        input_video=src_clip,
+        output_path=out_zoom,
+        start_time=0.0,
+        duration=1.0,
+        headline="1 HP CLUTCH SAVE!",
+        subtitle="BARELY ESCAPED ALIVE",
+        episode_number=164,
+        crop_mode="zoom",
+        burn_captions=True,
+    )
+    probe = subprocess.run(
+        [
+            "ffprobe", "-v", "error", "-select_streams", "v:0",
+            "-show_entries", "stream=width,height,sample_aspect_ratio,display_aspect_ratio,pix_fmt",
+            "-of", "default=noprint_wrappers=1", str(out_zoom),
+        ],
+        check=True, capture_output=True, text=True,
+    )
+    info = dict(line.split("=", 1) for line in probe.stdout.strip().splitlines() if "=" in line)
+    assert info["width"] == "1080"
+    assert info["height"] == "1920"
+    assert info["sample_aspect_ratio"] == "1:1"
+    assert info["display_aspect_ratio"] == "9:16"
+    assert info["pix_fmt"] == "yuv420p"
