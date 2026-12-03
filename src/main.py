@@ -809,69 +809,95 @@ def run_pipeline(
                 if video_duration >= min_src_dur:
                     from src.processor.shorts_generator import ShortsGenerator
                     shorts_gen = ShortsGenerator(output_dir=shorts_settings.output_dir)
-                    short_path, viral_meta = shorts_gen.extract_and_render_companion_short(
+                    active_cues = getattr(locals().get("commentary_engine"), "last_cues", None)
+                    max_clips = getattr(shorts_settings, "max_shorts_per_episode", 2)
+                    crop_mode = getattr(shorts_settings, "crop_mode", "fit")
+                    burn_caps = getattr(shorts_settings, "burn_captions", True)
+
+                    rendered_clips = shorts_gen.extract_and_render_companion_shorts(
                         source_video_path=output_path,
+                        video_duration=video_duration,
                         events=events,
                         episode_number=ep_num_for_publishing,
                         duration=shorts_settings.duration,
+                        max_clips=max_clips,
+                        crop_mode=crop_mode,
+                        burn_captions=burn_caps,
+                        caption_cues=active_cues,
                     )
-                    short_youtube_url = "N/A (Local execution)"
-                    short_video_id = ""
-                    if not local_only and shorts_settings.upload_shorts and uploaded_to_youtube:
-                        short_publish_at = None
-                        if getattr(metadata, "publish_at", None):
-                            try:
-                                base_time = datetime.fromisoformat(metadata.publish_at.replace("Z", "+00:00"))
-                                delay = timedelta(hours=shorts_settings.schedule_delay_hours)
-                                short_publish_at = (base_time + delay).strftime("%Y-%m-%dT%H:%M:%SZ")
-                            except Exception as pe:
-                                logger.warning(f"Could not calculate publish_at for companion Short: {pe}")
-                        if not short_publish_at:
-                            delay = timedelta(hours=shorts_settings.schedule_delay_hours)
-                            short_publish_at = (datetime.now(timezone.utc) + delay).strftime("%Y-%m-%dT%H:%M:%SZ")
 
-                        target_playlist_title = getattr(
-                            shorts_settings, "playlist_title", "Last Day on Earth: Survival — Shorts"
-                        )
-                        short_metadata = shorts_gen.build_shorts_metadata(
-                            headline=viral_meta.get("headline", "LAST DAY ON EARTH"),
-                            subtitle=viral_meta.get("subtitle", "SURVIVAL INTENSIFIES"),
-                            episode_number=ep_num_for_publishing,
-                            main_video_url=youtube_url,
-                            playlist_url=target_playlist_title,
-                            publish_at=short_publish_at,
-                            privacy_status=shorts_settings.privacy_status,
-                            playlist_title=target_playlist_title,
-                        )
-
-                        logger.info(f"Uploading companion YouTube Short to YouTube: {short_path.name}")
-                        short_youtube_url = publisher.upload_video(short_path, short_metadata)
-                        if short_youtube_url and "youtu" in short_youtube_url:
-                            cleaned_sid = short_youtube_url.rstrip("/").split("/")[-1].split("?v=")[-1]
-                            if cleaned_sid and cleaned_sid not in ("N/A (Local execution)", "mock_ldoe_video"):
-                                short_video_id = cleaned_sid
+                    all_shorts_meta = []
+                    for clip_idx, (short_path, viral_meta) in enumerate(rendered_clips, start=1):
+                        short_youtube_url = "N/A (Local execution)"
+                        short_video_id = ""
+                        if not local_only and shorts_settings.upload_shorts and uploaded_to_youtube:
+                            delay_hours = (
+                                shorts_settings.schedule_delay_hours
+                                if clip_idx == 1
+                                else getattr(shorts_settings, "second_short_delay_hours", 18.0)
+                            )
+                            delay = timedelta(hours=delay_hours)
+                            short_publish_at = None
+                            if getattr(metadata, "publish_at", None):
                                 try:
-                                    if hasattr(publisher, "post_engagement_comment"):
-                                        publisher.post_engagement_comment(
-                                            video_id=short_video_id,
-                                            episode_number=ep_num_for_publishing,
-                                            events=events,
-                                            clan_name=getattr(settings.processing, "ldoe_clan_name", "Stark029"),
-                                            player_id=getattr(settings.processing, "ldoe_player_id", "#9045"),
-                                            playlist_url=youtube_url,
-                                        )
-                                except Exception as pce:
-                                    logger.warning(
-                                        f"Could not post engagement comment on Short {short_video_id}: {pce}"
-                                    )
+                                    base_time = datetime.fromisoformat(metadata.publish_at.replace("Z", "+00:00"))
+                                    short_publish_at = (base_time + delay).strftime("%Y-%m-%dT%H:%M:%SZ")
+                                except Exception as pe:
+                                    logger.warning(f"Could not calculate publish_at for companion Short #{clip_idx}: {pe}")
+                            if not short_publish_at:
+                                short_publish_at = (datetime.now(timezone.utc) + delay).strftime("%Y-%m-%dT%H:%M:%SZ")
 
-                    companion_short_data = {
-                        "path": str(short_path),
-                        "youtube_url": short_youtube_url,
-                        "video_id": short_video_id,
-                        "viral_moment": viral_meta,
-                    }
-                    logger.info(f"Companion YouTube Short processed successfully: {short_youtube_url}")
+                            target_playlist_title = getattr(
+                                shorts_settings, "playlist_title", "Last Day on Earth: Survival — Shorts"
+                            )
+                            short_metadata = shorts_gen.build_shorts_metadata(
+                                headline=viral_meta.get("headline", "LAST DAY ON EARTH"),
+                                subtitle=viral_meta.get("subtitle", "SURVIVAL INTENSIFIES"),
+                                episode_number=ep_num_for_publishing,
+                                main_video_url=youtube_url,
+                                playlist_url=target_playlist_title,
+                                publish_at=short_publish_at,
+                                privacy_status=shorts_settings.privacy_status,
+                                playlist_title=target_playlist_title,
+                            )
+
+                            logger.info(f"Uploading companion Short #{clip_idx} to YouTube: {short_path.name}")
+                            short_youtube_url = publisher.upload_video(short_path, short_metadata)
+                            if short_youtube_url and "youtu" in short_youtube_url:
+                                cleaned_sid = short_youtube_url.rstrip("/").split("/")[-1].split("?v=")[-1]
+                                if cleaned_sid and cleaned_sid not in ("N/A (Local execution)", "mock_ldoe_video"):
+                                    short_video_id = cleaned_sid
+                                    try:
+                                        if hasattr(publisher, "post_engagement_comment"):
+                                            publisher.post_engagement_comment(
+                                                video_id=short_video_id,
+                                                episode_number=ep_num_for_publishing,
+                                                events=events,
+                                                clan_name=getattr(settings.processing, "ldoe_clan_name", "Stark029"),
+                                                player_id=getattr(settings.processing, "ldoe_player_id", "#9045"),
+                                                playlist_url=youtube_url,
+                                            )
+                                    except Exception as pce:
+                                        logger.warning(
+                                            f"Could not post engagement comment on Short {short_video_id}: {pce}"
+                                        )
+
+                        all_shorts_meta.append({
+                            "path": str(short_path),
+                            "youtube_url": short_youtube_url,
+                            "video_id": short_video_id,
+                            "viral_moment": viral_meta,
+                        })
+                        logger.info(f"Companion Short #{clip_idx} processed successfully: {short_youtube_url}")
+
+                    if all_shorts_meta:
+                        companion_short_data = {
+                            "path": all_shorts_meta[0]["path"],
+                            "youtube_url": all_shorts_meta[0]["youtube_url"],
+                            "video_id": all_shorts_meta[0]["video_id"],
+                            "viral_moment": all_shorts_meta[0]["viral_moment"],
+                            "all_shorts": all_shorts_meta,
+                        }
                 else:
                     logger.info(
                         f"Video duration ({video_duration:.1f}s) is below threshold "

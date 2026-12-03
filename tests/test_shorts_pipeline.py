@@ -153,3 +153,34 @@ def test_pipeline_shorts_degradation_boundary(tmp_path):
             degraded = True
             assert isinstance(e, VideoProcessingError)
         assert degraded is True
+
+
+def test_dual_shorts_extraction_non_overlapping(tmp_path):
+    """Verify long videos (>=300s) extract 2 distinct, non-overlapping companion Shorts."""
+    gen = ShortsGenerator(output_dir=tmp_path)
+    source_video = tmp_path / "long_episode.mp4"
+    source_video.write_bytes(b"dummy")
+
+    events = [
+        DummyEvent(description="Frenzy Giant ambush and death", start_time=60.0),
+        DummyEvent(description="Opening red crate with titanium", start_time=420.0),
+    ]
+
+    with patch.object(gen, "generate_short", side_effect=lambda **kw: kw["output_path"]) as mock_gen:
+        clips = gen.extract_and_render_companion_shorts(
+            source_video_path=source_video,
+            video_duration=720.0,
+            events=events,
+            episode_number=164,
+            duration=35.0,
+            max_clips=2,
+        )
+
+    assert len(clips) == 2
+    assert mock_gen.call_count == 2
+    path1, m1 = clips[0]
+    path2, m2 = clips[1]
+    assert path1 != path2
+    assert m1["headline"] != m2["headline"]
+    # Clips must not overlap in source timeline
+    assert abs(m2["start_time"] - m1["start_time"]) >= 35.0
