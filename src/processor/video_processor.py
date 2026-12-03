@@ -69,17 +69,41 @@ class VideoProcessor:
         outro_video: Optional[Path] = None,
         fade_duration: float = 0.7,
         mute_raw_audio: bool = False,
+        like_prompt_png: Optional[Path] = None,
+        like_prompt_enable: Optional[str] = None,
     ) -> List[str]:
         """Assembles robust FFmpeg command for composite rendering in a single pass."""
         cmd = ["ffmpeg", "-y", "-nostdin", "-i", str(input_video)]
 
+        next_idx = 1
         has_music = music_file is not None and Path(music_file).exists()
         if has_music:
             cmd.extend(["-i", str(music_file)])
+            music_idx = next_idx
+            next_idx += 1
+        else:
+            music_idx = -1
 
         has_outro = outro_video is not None and Path(outro_video).exists()
         if has_outro:
             cmd.extend(["-i", str(outro_video)])
+            outro_idx = next_idx
+            next_idx += 1
+        else:
+            outro_idx = -1
+
+        has_like_prompt = (
+            like_prompt_png is not None
+            and Path(like_prompt_png).exists()
+            and bool(like_prompt_enable)
+            and like_prompt_enable != "0"
+        )
+        if has_like_prompt:
+            cmd.extend(["-i", str(like_prompt_png)])
+            like_idx = next_idx
+            next_idx += 1
+        else:
+            like_idx = -1
 
         video_filters = []
         if privacy_filter:
@@ -96,13 +120,23 @@ class VideoProcessor:
             video_filters.append(f"subtitles='{escaped_sub}'")
 
         if has_outro:
-            outro_idx = 2 if has_music else 1
             main_dur = self.get_duration(input_video)
             fade_dur = min(fade_duration, max(0.2, main_dur / 2.0)) if main_dur > 0 else 0.7
             fade_start = max(0.0, main_dur - fade_dur) if main_dur > 0 else 0.0
 
+            base_chain = f"[0:v]{','.join(video_filters)}"
+            if has_like_prompt:
+                main_v_expr = (
+                    f"{base_chain}[vprelike];"
+                    f"[vprelike][{like_idx}:v]overlay=0:0:enable='{like_prompt_enable}'"
+                )
+            else:
+                main_v_expr = base_chain
+
             if main_dur > 0:
-                video_filters.append(f"fade=t=out:st={fade_start:.2f}:d={fade_dur:.2f}")
+                v0_chain = f"{main_v_expr},fade=t=out:st={fade_start:.2f}:d={fade_dur:.2f}[v0];"
+            else:
+                v0_chain = f"{main_v_expr}[v0];"
 
             outro_v_filters = [
                 "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=60",
@@ -113,11 +147,11 @@ class VideoProcessor:
                 if mute_raw_audio:
                     # Clean isolated background soundtrack (zero mic noise / rogue audio leak from recording)
                     audio_chain = (
-                        f"[1:a]volume=0dB,aformat=sample_rates=44100:channel_layouts=stereo,afade=t=out:st={fade_start:.2f}:d={fade_dur:.2f}[a0];"
+                        f"[{music_idx}:a]volume=0dB,aformat=sample_rates=44100:channel_layouts=stereo,afade=t=out:st={fade_start:.2f}:d={fade_dur:.2f}[a0];"
                     )
                 else:
                     audio_chain = (
-                        f"[1:a]volume={ducking_db}[bg];"
+                        f"[{music_idx}:a]volume={ducking_db}[bg];"
                         f"[0:a][bg]amix=inputs=2:duration=first:dropout_transition=2,aformat=sample_rates=44100:channel_layouts=stereo,afade=t=out:st={fade_start:.2f}:d={fade_dur:.2f}[a0];"
                     )
             else:
@@ -129,7 +163,7 @@ class VideoProcessor:
             concat_chain = "[v0][a0][v1][a1]concat=n=2:v=1:a=1[vout][aout]"
 
             filter_complex = (
-                f"[0:v]{','.join(video_filters)}[v0];"
+                f"{v0_chain}"
                 f"[{outro_idx}:v]{','.join(outro_v_filters)}[v1];"
                 f"{audio_chain}{outro_a_chain}{concat_chain}"
             )
@@ -139,35 +173,50 @@ class VideoProcessor:
                 "-map", "[aout]",
             ])
 
-        elif video_filters and has_music:
+        elif video_filters and (has_music or has_like_prompt):
             vf_string = ",".join(video_filters)
-            if mute_raw_audio:
-                filter_complex = (
-                    f"[0:v]{vf_string}[vout];"
-                    f"[1:a]volume=0dB,aformat=sample_rates=44100:channel_layouts=stereo[aout]"
+            if has_like_prompt:
+                v_chain = (
+                    f"[0:v]{vf_string}[vprelike];"
+                    f"[vprelike][{like_idx}:v]overlay=0:0:enable='{like_prompt_enable}'[vout]"
                 )
             else:
-                filter_complex = (
-                    f"[0:v]{vf_string}[vout];"
-                    f"[1:a]volume={ducking_db}[bg];"
-                    f"[0:a][bg]amix=inputs=2:duration=first:dropout_transition=2[aout]"
-                )
-            cmd.extend([
-                "-filter_complex", filter_complex,
-                "-map", "[vout]",
-                "-map", "[aout]",
-            ])
+                v_chain = f"[0:v]{vf_string}[vout]"
+
+            if has_music:
+                if mute_raw_audio:
+                    filter_complex = (
+                        f"{v_chain};"
+                        f"[{music_idx}:a]volume=0dB,aformat=sample_rates=44100:channel_layouts=stereo[aout]"
+                    )
+                else:
+                    filter_complex = (
+                        f"{v_chain};"
+                        f"[{music_idx}:a]volume={ducking_db}[bg];"
+                        f"[0:a][bg]amix=inputs=2:duration=first:dropout_transition=2[aout]"
+                    )
+                cmd.extend([
+                    "-filter_complex", filter_complex,
+                    "-map", "[vout]",
+                    "-map", "[aout]",
+                ])
+            else:
+                cmd.extend([
+                    "-filter_complex", v_chain,
+                    "-map", "[vout]",
+                    "-map", "0:a?",
+                ])
         elif video_filters:
             cmd.extend(["-vf", ",".join(video_filters)])
             cmd.extend(["-map", "0:v", "-map", "0:a?"])
         elif has_music:
             if mute_raw_audio:
                 filter_complex = (
-                    f"[1:a]volume=0dB,aformat=sample_rates=44100:channel_layouts=stereo[aout]"
+                    f"[{music_idx}:a]volume=0dB,aformat=sample_rates=44100:channel_layouts=stereo[aout]"
                 )
             else:
                 filter_complex = (
-                    f"[1:a]volume={ducking_db}[bg];"
+                    f"[{music_idx}:a]volume={ducking_db}[bg];"
                     f"[0:a][bg]amix=inputs=2:duration=first:dropout_transition=2[aout]"
                 )
             cmd.extend([
@@ -429,6 +478,8 @@ class VideoProcessor:
         preset: str = "veryfast",
         outro_tail: Optional[Path] = None,
         mute_raw_audio: bool = False,
+        like_prompt_png: Optional[Path] = None,
+        like_prompt_enable: Optional[str] = None,
     ) -> Path:
         """Executes FFmpeg composite render with high-efficiency single-pass pipeline."""
         has_outro = outro_tail is not None and Path(outro_tail).exists()
@@ -444,6 +495,8 @@ class VideoProcessor:
             preset=preset,
             outro_video=outro_path,
             mute_raw_audio=mute_raw_audio,
+            like_prompt_png=like_prompt_png,
+            like_prompt_enable=like_prompt_enable,
         )
 
         logger.info(

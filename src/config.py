@@ -219,6 +219,18 @@ class ProcessingSettings(BaseModel):
     burn_in_subtitles: bool = Field(
         default_factory=lambda: os.getenv("BURN_IN_SUBTITLES", "false").lower() == "true"
     )
+    like_prompt_enabled: bool = Field(
+        default_factory=lambda: os.getenv("ENABLE_LIKE_PROMPT", "true").lower() == "true"
+    )
+    like_prompt_duration: float = Field(
+        default_factory=lambda: _safe_float(os.getenv("LIKE_PROMPT_DURATION"), 4.5)
+    )
+    premiere_enabled: bool = Field(
+        default_factory=lambda: os.getenv("ENABLE_PREMIERE_MODE", "false").lower() == "true"
+    )
+    premiere_countdown_seconds: float = Field(
+        default_factory=lambda: _safe_float(os.getenv("PREMIERE_COUNTDOWN_SECONDS"), 15.0)
+    )
 
 
 class CommentarySettings(BaseModel):

@@ -579,6 +579,26 @@ def run_pipeline(
         if not burn_in and sub_path:
             logger.info("In-game caption burning disabled (BURN_IN_SUBTITLES=false). Subtitles will be attached as YouTube Closed Captions (CC) only.")
 
+        like_prompt_png = None
+        like_prompt_enable = None
+        if getattr(settings.processing, "like_prompt_enabled", True):
+            try:
+                from src.processor.like_prompt import LikePromptGenerator
+                lp_gen = LikePromptGenerator()
+                lp_wins = lp_gen.compute_trigger_windows(
+                    video_duration=video_duration,
+                    show_duration=getattr(settings.processing, "like_prompt_duration", 4.5),
+                )
+                if lp_wins:
+                    like_prompt_png = settings.processing.temp_dir / f"like_prompt_{input_video_path.stem}.png"
+                    lp_gen.create_like_toast_overlay(like_prompt_png)
+                    like_prompt_enable = lp_gen.build_ffmpeg_enable_expr(lp_wins)
+                    logger.info(f"Prepared non-intrusive Like & Subscribe toast windows: {lp_wins}")
+            except Exception as lpe:
+                logger.warning(f"Could not generate Like & Subscribe toast overlay ({lpe}); continuing cleanly.")
+                like_prompt_png = None
+                like_prompt_enable = None
+
         try:
             processor.render(
                 input_video=working_video_path,
@@ -590,6 +610,8 @@ def run_pipeline(
                 preset=settings.processing.video_preset,
                 outro_tail=outro_tail_clip,
                 mute_raw_audio=settings.processing.mute_raw_audio,
+                like_prompt_png=like_prompt_png,
+                like_prompt_enable=like_prompt_enable,
             )
         except Exception as ve:
             raise VideoProcessingError(
@@ -600,6 +622,9 @@ def run_pipeline(
                 status="FAILED",
                 details={"sub_path": str(sub_path), "music_file": str(music_file)},
             )
+        finally:
+            if like_prompt_png and like_prompt_png.exists():
+                like_prompt_png.unlink(missing_ok=True)
 
         # Step 4.5: Apply Intro Bumper Card / HUD Overlay (if configured)
         intro_style = getattr(settings.processing, "intro_style", "bumper").lower()
