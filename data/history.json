@@ -5580,5 +5580,65 @@
       },
       "md5_checksum": "4f50c82ac237835c1569c87df3a9883d"
     }
+  },
+  {
+    "job_id": "job_20261203_072155",
+    "timestamp": "2026-12-03T07:21:55.987102+00:00",
+    "input_filename": "ScreenRecording_11-09-2026 02-13-37_1.mp4",
+    "output_filename": "ScreenRecording_11-09-2026_02-13-37_1_Processed_03122026.mp4",
+    "status": "SUCCESS",
+    "video_id": "jFOzrrT7mEE",
+    "youtube_url": "https://youtu.be/jFOzrrT7mEE",
+    "details": {
+      "video_id": "jFOzrrT7mEE",
+      "youtube_url": "https://youtu.be/jFOzrrT7mEE",
+      "scheduled_publish_time_utc": "2026-12-04T09:30:00Z",
+      "scheduled_publish_time_ist": "04 Dec 2026, 03:00 PM IST",
+      "privacy_status": "private",
+      "video_output": "output/ScreenRecording_11-09-2026_02-13-37_1_Processed_03122026.mp4",
+      "metadata_output": "output/ScreenRecording_11-09-2026_02-13-37_1_Processed_03122026_metadata.json",
+      "thumbnail_output": "output/ScreenRecording_11-09-2026_02-13-37_1_Processed_03122026_thumbnail.jpg",
+      "title_candidates": {
+        "action_hook": "Home Base Operations! | LDoE #162",
+        "curiosity": "Can We Survive Home Base Operations? | LDoE #162",
+        "walkthrough": "Day 162: Home Base Operations | LDoE #162",
+        "search_guide": "How to Master Home Base Operations Fast | LDoE #162"
+      },
+      "duration_seconds": 2710.827256,
+      "soundtrack_tracks": [
+        "Daily Beetle",
+        "Bossa Antigua",
+        "Daily Beetle",
+        "Groove Grove",
+        "Volatile Reaction",
+        "Daily Beetle",
+        "Volatile Reaction",
+        "Decisions",
+        "Clear Waters",
+        "Sneaky Snitch",
+        "Pamgaea",
+        "Local Forecast",
+        "Groove Grove",
+        "Wallpaper"
+      ],
+      "subtitles_burned": true,
+      "privacy_redacted": true,
+      "ads_removed_count": 0,
+      "ads_removed": [],
+      "companion_short": {
+        "path": "data/shorts/short_ep162_ScreenRecording_11-09-2026_02-13-37_1_Processed_03122026.mp4",
+        "youtube_url": "https://youtu.be/WbzVappd3IY",
+        "video_id": "WbzVappd3IY",
+        "viral_moment": {
+          "start_time": 903.6,
+          "duration": 35.0,
+          "headline": "LAST DAY ON EARTH",
+          "subtitle": "EPIC SURVIVAL MOMENT",
+          "hook_type": "highlight",
+          "urgency_badge": "\ud83d\udea8 WAIT FOR IT... \ud83d\udea8"
+        }
+      },
+      "md5_checksum": "aae6d56af258173a30e0110b114d6c6b"
+    }
   }
 ]

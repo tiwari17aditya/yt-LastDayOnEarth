@@ -401,8 +401,8 @@
       "title": "Survival Frontier Day 160 | LDoE #160",
       "scheduled_publish_time_utc": "2026-12-02T09:30:00Z",
       "scheduled_publish_time_ist": "02 Dec 2026, 03:00 PM IST",
-      "privacy_status": "private",
-      "status": "SCHEDULED",
+      "privacy_status": "public",
+      "status": "PUBLISHED",
       "youtube_url": "https://youtu.be/5DTfosCE80I",
       "enqueued_at_utc": "2026-11-30T18:25:08Z"
     },
@@ -412,8 +412,8 @@
       "title": "RAREST LOOT DROP?! - Ep #160 | LDoE Survival #Shorts",
       "scheduled_publish_time_utc": "2026-12-02T17:30:00Z",
       "scheduled_publish_time_ist": "02 Dec 2026, 11:00 PM IST",
-      "privacy_status": "private",
-      "status": "SCHEDULED",
+      "privacy_status": "public",
+      "status": "PUBLISHED",
       "youtube_url": "https://youtu.be/EjeB9N_rBPQ",
       "enqueued_at_utc": "2026-11-30T18:25:54Z"
     },
@@ -438,7 +438,29 @@
       "status": "SCHEDULED",
       "youtube_url": "https://youtu.be/QnloCleUSE0",
       "enqueued_at_utc": "2026-12-02T01:14:20Z"
+    },
+    {
+      "episode_number": 162,
+      "video_id": "jFOzrrT7mEE",
+      "title": "Survival Frontier Day 162 | LDoE #162",
+      "scheduled_publish_time_utc": "2026-12-04T09:30:00Z",
+      "scheduled_publish_time_ist": "04 Dec 2026, 03:00 PM IST",
+      "privacy_status": "private",
+      "status": "SCHEDULED",
+      "youtube_url": "https://youtu.be/jFOzrrT7mEE",
+      "enqueued_at_utc": "2026-12-03T07:21:22Z"
+    },
+    {
+      "episode_number": 162,
+      "video_id": "WbzVappd3IY",
+      "title": "LAST DAY ON EARTH - Ep #162 | LDoE Survival #Shorts",
+      "scheduled_publish_time_utc": "2026-12-04T17:30:00Z",
+      "scheduled_publish_time_ist": "04 Dec 2026, 11:00 PM IST",
+      "privacy_status": "private",
+      "status": "SCHEDULED",
+      "youtube_url": "https://youtu.be/WbzVappd3IY",
+      "enqueued_at_utc": "2026-12-03T07:21:54Z"
     }
   ],
-  "last_updated_utc": "2026-12-02T01:14:20Z"
+  "last_updated_utc": "2026-12-03T07:21:54Z"
 }
