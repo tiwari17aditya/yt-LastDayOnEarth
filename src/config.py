@@ -241,9 +241,9 @@ class CommentarySettings(BaseModel):
         default_factory=lambda: os.getenv("COMMENTARY_LANGUAGE", "hi").lower().strip()
     )
     persona: str = Field(default_factory=lambda: os.getenv("COMMENTARY_PERSONA", "casual"))
-    voice: str = Field(default_factory=lambda: os.getenv("COMMENTARY_VOICE", "en-US-GuyNeural"))
-    rate: str = Field(default_factory=lambda: os.getenv("COMMENTARY_RATE", "-3%"))
-    pitch: str = Field(default_factory=lambda: os.getenv("COMMENTARY_PITCH", "-2Hz"))
+    voice: str = Field(default_factory=lambda: os.getenv("COMMENTARY_VOICE", "en-US-BrianMultilingualNeural"))
+    rate: str = Field(default_factory=lambda: os.getenv("COMMENTARY_RATE", "+0%"))
+    pitch: str = Field(default_factory=lambda: os.getenv("COMMENTARY_PITCH", "+0Hz"))
     volume_boost_db: str = Field(default_factory=lambda: os.getenv("COMMENTARY_VOLUME_BOOST_DB", "+1dB"))
     include_bgm: bool = Field(
         default_factory=lambda: os.getenv("COMMENTARY_INCLUDE_BGM", "true").lower() == "true"
@@ -280,10 +280,10 @@ class CommentarySettings(BaseModel):
         default_factory=lambda: os.getenv("REGIONAL_HINGLISH_VOICE", "en-IN-PrabhatNeural")
     )
     regional_hinglish_rate: str = Field(
-        default_factory=lambda: os.getenv("REGIONAL_HINGLISH_RATE", "+12%")
+        default_factory=lambda: os.getenv("REGIONAL_HINGLISH_RATE", "+2%")
     )
     regional_hinglish_pitch: str = Field(
-        default_factory=lambda: os.getenv("REGIONAL_HINGLISH_PITCH", "+22Hz")
+        default_factory=lambda: os.getenv("REGIONAL_HINGLISH_PITCH", "+0Hz")
     )
 
     @property

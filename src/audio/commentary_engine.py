@@ -13,7 +13,7 @@ import re
 import shutil
 import subprocess
 import wave
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -45,39 +45,39 @@ class PersonaConfig:
     description: str
 
 
-# Recommended production voice mappings for edge-tts
+# Expressive V2 Multilingual / Conversational Neural profiles (human prosody, zero robotic pitch shift)
 PERSONA_PROFILES: Dict[CommentaryPersona, PersonaConfig] = {
     CommentaryPersona.CASUAL: PersonaConfig(
         persona=CommentaryPersona.CASUAL,
-        voice="en-US-GuyNeural",
-        rate="-3%",
-        pitch="-2Hz",
-        volume="-2%",
-        description="Friendly, conversational gamer walkthrough companion. Soft, natural, relatable, and relaxed.",
+        voice="en-US-BrianMultilingualNeural",
+        rate="+0%",
+        pitch="+0Hz",
+        volume="+0%",
+        description="Warm, approachable human gaming companion with natural conversational cadence.",
     ),
     CommentaryPersona.SOFT: PersonaConfig(
         persona=CommentaryPersona.SOFT,
-        voice="en-US-GuyNeural",
-        rate="-4%",
-        pitch="-2Hz",
-        volume="-4%",
-        description="Soft-spoken, calm, relaxing survival companion. Gentle walkthrough cadence with soothing delivery.",
+        voice="en-US-AndrewMultilingualNeural",
+        rate="-3%",
+        pitch="+0Hz",
+        volume="-2%",
+        description="Calm, soothing, relaxed human survival companion with gentle pacing.",
     ),
     CommentaryPersona.ENERGETIC: PersonaConfig(
         persona=CommentaryPersona.ENERGETIC,
-        voice="en-US-ChristopherNeural",
-        rate="+4%",
-        pitch="+0Hz",
+        voice="en-US-AndrewMultilingualNeural",
+        rate="+5%",
+        pitch="+1Hz",
         volume="+0%",
-        description="High-energy, hype gamer persona. Punchy reactions, fast-paced and enthusiastic.",
+        description="Upbeat, expressive human creator reaction cadence without shrill distortion.",
     ),
     CommentaryPersona.TACTICAL: PersonaConfig(
         persona=CommentaryPersona.TACTICAL,
-        voice="en-US-AndrewNeural",
-        rate="-2%",
-        pitch="-2Hz",
-        volume="-1%",
-        description="Strategic survival guide and pro walkthrough. Focused on tips, weapon durability, and mechanics.",
+        voice="en-US-AndrewMultilingualNeural",
+        rate="-1%",
+        pitch="-1Hz",
+        volume="+0%",
+        description="Grounded, confident survival strategist explaining mechanics naturally.",
     ),
 }
 
@@ -86,43 +86,43 @@ REGIONAL_VOICE_MAP: Dict[str, Dict[str, str]] = {
     "de": {
         "voice": "de-DE-KillianNeural",
         "name": "German",
-        "rate": "-3%",
-        "pitch": "-2Hz",
-        "volume": "-2%",
+        "rate": "+0%",
+        "pitch": "+0Hz",
+        "volume": "+0%",
     },
     "es": {
         "voice": "es-ES-AlvaroNeural",
         "name": "Spanish",
-        "rate": "-3%",
-        "pitch": "-2Hz",
-        "volume": "-2%",
+        "rate": "+0%",
+        "pitch": "+0Hz",
+        "volume": "+0%",
     },
     "ru": {
         "voice": "ru-RU-DmitryNeural",
         "name": "Russian",
-        "rate": "-3%",
-        "pitch": "-2Hz",
-        "volume": "-2%",
+        "rate": "+0%",
+        "pitch": "+0Hz",
+        "volume": "+0%",
     },
     "fr": {
         "voice": "fr-FR-HenriNeural",
         "name": "French",
-        "rate": "-3%",
-        "pitch": "-2Hz",
-        "volume": "-2%",
+        "rate": "+0%",
+        "pitch": "+0Hz",
+        "volume": "+0%",
     },
     "hi": {
         "voice": os.getenv("REGIONAL_HINGLISH_VOICE", "en-IN-PrabhatNeural"),
         "name": "Hindi / Hinglish",
-        "rate": os.getenv("REGIONAL_HINGLISH_RATE", "+12%"),
-        "pitch": os.getenv("REGIONAL_HINGLISH_PITCH", "+22Hz"),
+        "rate": os.getenv("REGIONAL_HINGLISH_RATE", "+2%"),
+        "pitch": os.getenv("REGIONAL_HINGLISH_PITCH", "+0Hz"),
         "volume": "+0%",
     },
     "en": {
-        "voice": "en-US-GuyNeural",
+        "voice": "en-US-BrianMultilingualNeural",
         "name": "English",
-        "rate": "-3%",
-        "pitch": "-2Hz",
+        "rate": "+0%",
+        "pitch": "+0Hz",
         "volume": "+0%",
     },
 }
@@ -130,13 +130,14 @@ REGIONAL_VOICE_MAP: Dict[str, Dict[str, str]] = {
 
 @dataclass
 class CommentaryCue:
-    """Represents a timed commentary dialogue entry."""
+    """Represents a timed commentary dialogue entry with optional word-level boundaries."""
     start_time: float
     text: str
     style: CommentaryPersona = CommentaryPersona.CASUAL
     duration: float = 0.0
     audio_path: Optional[Path] = None
     topic: str = ""  # Short chapter heading for YouTube description
+    word_timings: List[Dict[str, Any]] = field(default_factory=list)
 
 
 # Comprehensive pool of procedural commentary dialogue for Last Day on Earth
@@ -593,15 +594,15 @@ class CommentaryEngine:
 
         if target_lang in ("hi", "hinglish"):
             target_voice = voice or os.getenv("REGIONAL_HINGLISH_VOICE", "en-IN-PrabhatNeural")
-            target_rate = rate or os.getenv("REGIONAL_HINGLISH_RATE", "+12%")
-            target_pitch = pitch or os.getenv("REGIONAL_HINGLISH_PITCH", "+22Hz")
+            target_rate = rate or os.getenv("REGIONAL_HINGLISH_RATE", "+2%")
+            target_pitch = pitch or os.getenv("REGIONAL_HINGLISH_PITCH", "+0Hz")
             return PersonaConfig(
                 persona=persona,
                 voice=target_voice,
                 rate=target_rate,
                 pitch=target_pitch,
                 volume=base_profile.volume,
-                description=f"Hinglish ({persona.value}) companion voice",
+                description=f"Hinglish ({persona.value}) human-cadence companion voice",
             )
 
         return PersonaConfig(
@@ -824,13 +825,70 @@ class CommentaryEngine:
         else:
             cues.append(outro_cue)
 
-        # Survivor Privacy Protection: Ensure username 'adistar656' is strictly NEVER spoken aloud
+        # Survivor Privacy Protection & natural spoken normalization:
+        # Never read gamer tag aloud; normalize abbreviations so TTS sounds fluid and caption-aligned.
         for c in cues:
             if "adistar656" in c.text.lower():
                 c.text = re.sub(r"(?i)\badistar656\b", "survivor", c.text)
+            c.text = self._prepare_speech_text(c.text)
 
         # Sort cues strictly chronologically
         cues.sort(key=lambda c: c.start_time)
+        return cues
+
+    @staticmethod
+    def _prepare_speech_text(text: str) -> str:
+        """Normalizes acronyms/symbols into natural spoken words so voice and captions align 1:1."""
+        cleaned = re.sub(r"\badistar656\b", "survivor", text or "", flags=re.IGNORECASE)
+        cleaned = re.sub(r"\bLDoE\b", "Last Day on Earth", cleaned)
+        cleaned = re.sub(r"#(\d+)", r"Episode \1", cleaned)
+        cleaned = re.sub(r"\s*&\s*", " and ", cleaned)
+        cleaned = re.sub(r"\s+", " ", cleaned).strip()
+        return cleaned
+
+    def humanize_cues_with_gemini(
+        self,
+        cues: List[CommentaryCue],
+        language: str = "hi",
+        persona: CommentaryPersona = CommentaryPersona.CASUAL,
+        gemini_api_key: Optional[str] = None,
+        gemini_model: str = "gemini-2.5-flash",
+    ) -> List[CommentaryCue]:
+        """Rewrites scripted cues into spontaneous human creator voiceover if Gemini API is configured."""
+        api_key = gemini_api_key or os.getenv("GEMINI_API_KEY", "")
+        if not cues or not api_key or api_key == "your-gemini-api-key-here" or len(api_key) <= 10:
+            return cues
+
+        try:
+            from google import genai
+            client = genai.Client(api_key=api_key)
+            lang_label = "natural Indian Hinglish (conversational Latin/English mix)" if language in ("hi", "hinglish") else "natural conversational American English"
+            raw_list = [c.text for c in cues]
+            prompt = (
+                f"You are a chill, relatable gaming YouTuber recording live commentary over 'Last Day on Earth: Survival' gameplay in {lang_label}.\n"
+                f"Persona style: {persona.value}.\n"
+                f"Rewrite each line so it sounds 100% like an authentic human talking naturally on a microphone—never robotic or stiff.\n"
+                f"Rules:\n"
+                f"- Use contractions, casual flow, natural commas, and subtle pause punctuation ('...', '—').\n"
+                f"- Keep all event names, episode numbers, and call-to-action intents (like/subscribe on the last line) intact.\n"
+                f"- NEVER output the word 'adistar656'. Refer to the player as 'survivor' or 'we'.\n"
+                f"- Return a strict JSON array of exact length {len(raw_list)}.\n"
+                f"Input lines:\n{json.dumps(raw_list, ensure_ascii=False)}"
+            )
+            resp = client.models.generate_content(model=gemini_model, contents=prompt)
+            raw_out = (getattr(resp, "text", "") or "").strip()
+            if raw_out.startswith("```"):
+                raw_out = re.sub(r"^```(?:json)?\s*", "", raw_out)
+                raw_out = re.sub(r"\s*```$", "", raw_out)
+            parsed = json.loads(raw_out)
+            if isinstance(parsed, list) and len(parsed) == len(cues):
+                for idx, rewritten in enumerate(parsed):
+                    txt = self._prepare_speech_text(str(rewritten))
+                    if txt:
+                        cues[idx].text = txt
+                logger.info(f"Polished {len(cues)} commentary cues with natural human prosody via Gemini")
+        except Exception as e:
+            logger.debug(f"Skipping Gemini script humanizer ({e}); using native conversational templates.")
         return cues
 
     def _format_event_cue(
@@ -840,7 +898,7 @@ class CommentaryEngine:
         persona: CommentaryPersona,
         language: str = "en",
     ) -> Tuple[str, str]:
-        """Adapts a gameplay event into natural persona dialogue and returns (dialogue_text, topic_heading)."""
+        """Adapts a gameplay event into natural human gamer reaction and returns (dialogue_text, topic_heading)."""
         desc_clean = description.strip() if description else "this objective"
         ev_type = (event_type or "").lower()
         is_hinglish = (language or "en").lower().strip() in ("hi", "hinglish")
@@ -849,96 +907,96 @@ class CommentaryEngine:
             if persona in (CommentaryPersona.CASUAL, CommentaryPersona.SOFT):
                 if any(k in ev_type for k in ["combat", "fight", "attack", "kill"]):
                     return (
-                        f"Enemy movement spot kiya: {desc_clean}. Araam se play karenge, damage avoid karke armor bacha rahe hain.",
+                        f"Wait... yahan enemy spot kiya, {desc_clean}. Araam se khelte hain, damage avoid karke armor bachana hai honestly.",
                         "Combat & Defense Strategy",
                     )
                 elif any(k in ev_type for k in ["craft", "smelt", "furnace", "workshop", "build"]):
                     return (
-                        f"Production check karte hain: {desc_clean}. Resources ready rakhna aur workbenches run karna zaroori hai.",
+                        f"Chalo, workbenches aur production check karte hain... {desc_clean}. Materials ready rakhna kaafi kaam aata hai.",
                         "Crafting & Smelting Queue",
                     )
                 elif any(k in ev_type for k in ["loot", "crate", "chest", "storage"]):
                     return (
-                        f"Ye stash open kar rahe hain: {desc_clean}. Future base upgrades ke liye bilkul aise hi valuable items chahiye.",
+                        f"Okay, ye stash open karke dekhte hain... {desc_clean}. Upgrades ke liye bilkul aisi hi items chahiye thin yaar.",
                         "High-Value Loot Recovery",
                     )
                 elif any(k in ev_type for k in ["defense", "base", "wall", "spike"]):
                     return (
-                        f"Base security strengthen kar rahe hain: {desc_clean}. Horde aane se pehle perimeter reinforce karna smart move hai.",
+                        f"Thoda base security pe focus kar lete hain—{desc_clean}. Horde aane se pehle walls strong rakhna hi best hai.",
                         "Base Defense & Fortifications",
                     )
                 else:
                     return (
-                        f"Agle objective ki taraf move kar rahe hain: {desc_clean}. Cautious rehna hai aur vitals hamesha top-up rakhne hain.",
+                        f"Chalo, ab aage badhte hain... {desc_clean}. Bas alert rehna hai aur health full rakhni hai.",
                         "Wasteland Exploration",
                     )
             elif persona == CommentaryPersona.ENERGETIC:
                 if any(k in ev_type for k in ["combat", "fight", "attack", "kill"]):
                     return (
-                        f"Zombies spotted! {desc_clean}! Chalo inko turant finish karte hain!",
+                        f"Oh snap—zombies aa gaye! {desc_clean}! Chalo turant clear karte hain inhe!",
                         "High-Intensity Combat",
                     )
                 elif any(k in ev_type for k in ["loot", "crate", "chest"]):
                     return (
-                        f"Zabardast loot: {desc_clean}! Pure value items mil gaye!",
+                        f"Arre waah, zabardast loot: {desc_clean}! Yaar, ye toh pure value mil gayi!",
                         "Loot Crate Opening",
                     )
                 else:
                     return (
-                        f"Zone me aage badhte hue: {desc_clean}! Let's get it done!",
+                        f"Full speed se aage badhte hain: {desc_clean}! Let's see kya milta hai!",
                         "Fast-Paced Zone Push",
                     )
             else:  # TACTICAL
                 return (
-                    f"Tactical engagement sequence: {desc_clean}. Positioning maintain karte hue weapon durability monitor karenge.",
+                    f"Alright, dhyan se dekho: {desc_clean}. Yahan spacing maintain karke weapon durability bachani padegi.",
                     "Tactical Objective Execution",
                 )
 
         if persona in (CommentaryPersona.CASUAL, CommentaryPersona.SOFT):
             if any(k in ev_type for k in ["combat", "fight", "attack", "kill"]):
                 return (
-                    f"Spotting enemy movement here: {desc_clean}. Taking our time, dodging attacks to preserve armor durability.",
+                    f"Okay, hold on—got movement right here, {desc_clean}. Let's take our time and dodge cleanly so we don't shred our armor.",
                     "Combat & Defense Strategy",
                 )
             elif any(k in ev_type for k in ["craft", "smelt", "furnace", "workshop", "build"]):
                 return (
-                    f"Checking our production here: {desc_clean}. Keeping materials organized and workbenches running smoothly.",
+                    f"Checking in on production here... {desc_clean}. Honestly, keeping benches running makes the next raid way smoother.",
                     "Crafting & Smelting Queue",
                 )
             elif any(k in ev_type for k in ["loot", "crate", "chest", "storage"]):
                 return (
-                    f"Opening up this stash: {desc_clean}. Exactly the kind of high-value components we need for future upgrades.",
+                    f"Ooh, let's crack open this stash: {desc_clean}. That's literally the kind of gear we've been hunting for.",
                     "High-Value Loot Recovery",
                 )
             elif any(k in ev_type for k in ["defense", "base", "wall", "spike"]):
                 return (
-                    f"Focusing on base security: {desc_clean}. Reinforcing this perimeter pays off every single time the horde arrives.",
+                    f"Let's shore up the perimeter—{desc_clean}. Putting work into these walls always saves us when the horde hits.",
                     "Base Defense & Fortifications",
                 )
             else:
                 return (
-                    f"Moving to the next objective: {desc_clean}. Staying cautious and keeping our vitals topped off.",
+                    f"Alright, moving onto {desc_clean} now. Keeping an eye on health and watching the minimap.",
                     "Wasteland Exploration",
                 )
         elif persona == CommentaryPersona.ENERGETIC:
             if any(k in ev_type for k in ["combat", "fight", "attack", "kill"]):
                 return (
-                    f"Zombies spotted! {desc_clean}! Let's take them down quickly before they swarm us!",
+                    f"Whoa—zombies closing in! {desc_clean}! Let's take them out quick before we get boxed in!",
                     "High-Intensity Combat",
                 )
             elif any(k in ev_type for k in ["loot", "crate", "chest"]):
                 return (
-                    f"Yes! Checking this loot: {desc_clean}! That is pure value right there!",
+                    f"Oh nice! Look at this drop: {desc_clean}! Honestly, that's huge value right there!",
                     "Loot Crate Opening",
                 )
             else:
                 return (
-                    f"Pushing ahead into {desc_clean}! Let's get it done!",
+                    f"Pushing straight into {desc_clean}—let's see what we run into!",
                     "Fast-Paced Zone Push",
                 )
         else:  # TACTICAL
             return (
-                f"Engaging tactical sequence: {desc_clean}. Maintaining positioning and monitoring weapon wear.",
+                f"Alright, here's the play for {desc_clean}. Watch our spacing closely and don't waste weapon hits.",
                 "Tactical Objective Execution",
             )
 
@@ -949,7 +1007,8 @@ class CommentaryEngine:
         output_path: Path,
         max_retries: int = 2,
     ) -> float:
-        """Synthesizes text to an MP3 file via edge-tts with automatic retry logic and error isolation."""
+        """Synthesizes text to an MP3 file via edge-tts capturing exact WordBoundary timings."""
+        meta_path = output_path.with_suffix(".wb.jsonl")
         for attempt in range(max_retries + 1):
             try:
                 communicate = edge_tts.Communicate(
@@ -958,9 +1017,15 @@ class CommentaryEngine:
                     rate=config.rate,
                     pitch=config.pitch,
                     volume=config.volume,
+                    boundary="WordBoundary",
                 )
-                await communicate.save(str(output_path))
+                try:
+                    await communicate.save(str(output_path), metadata_fname=str(meta_path))
+                except TypeError:
+                    # Compatibility fallback if a test mock overrides save() with single-arg signature
+                    await communicate.save(str(output_path))
 
+                cue.word_timings = self._parse_word_boundaries(meta_path)
                 dur = self._probe_audio_duration(output_path)
                 cue.duration = dur
                 cue.audio_path = output_path
@@ -986,7 +1051,139 @@ class CommentaryEngine:
                     )
                     cue.audio_path = None
                     cue.duration = 0.0
+                    cue.word_timings = []
                     return 0.0
+            finally:
+                if meta_path.exists():
+                    meta_path.unlink(missing_ok=True)
+
+    @staticmethod
+    def _parse_word_boundaries(meta_path: Path) -> List[Dict[str, Any]]:
+        """Parses edge-tts WordBoundary JSON-lines metadata into second-based word timings."""
+        if not meta_path or not meta_path.exists():
+            return []
+        timings: List[Dict[str, Any]] = []
+        try:
+            for line in meta_path.read_text(encoding="utf-8").splitlines():
+                if not line.strip():
+                    continue
+                item = json.loads(line)
+                if item.get("type") in ("WordBoundary", "SentenceBoundary"):
+                    # edge-tts emits 100-nanosecond ticks -> divide by 1e7 for exact seconds
+                    offset_s = round(float(item.get("offset", 0)) / 10_000_000.0, 3)
+                    dur_s = round(float(item.get("duration", 0)) / 10_000_000.0, 3)
+                    txt = str(item.get("text", "")).strip()
+                    if txt:
+                        timings.append({"text": txt, "offset": offset_s, "duration": max(0.05, dur_s)})
+        except Exception as e:
+            logger.debug(f"Could not parse word boundary metadata {meta_path}: {e}")
+        return timings
+
+    @staticmethod
+    def align_cues_to_audio_durations(
+        cues: List[CommentaryCue],
+        total_duration: Optional[float] = None,
+        min_gap: float = 0.5,
+    ) -> List[CommentaryCue]:
+        """De-overlaps cues using measured audio durations so PCM tracks and captions never collide."""
+        if not cues:
+            return cues
+        cues.sort(key=lambda c: c.start_time)
+        prev_end = 0.0
+        for cue in cues:
+            if cue.start_time < prev_end:
+                cue.start_time = round(prev_end, 3)
+            dur = cue.duration if (cue.duration and cue.duration > 0) else 0.0
+            if total_duration is not None and cue.start_time + dur > total_duration:
+                dur = max(0.0, round(total_duration - cue.start_time, 3))
+                cue.duration = dur
+            prev_end = cue.start_time + dur + (min_gap if dur > 0 else 0.0)
+        return cues
+
+    @staticmethod
+    def shift_cues_and_events(
+        cues: Optional[List[CommentaryCue]],
+        events: Optional[List[Any]],
+        offset_seconds: float,
+    ) -> None:
+        """Shifts cues and gameplay events forward when bumper intro or Premiere slate is prepended."""
+        if offset_seconds <= 0.0:
+            return
+        if cues:
+            for cue in cues:
+                cue.start_time = round(cue.start_time + offset_seconds, 3)
+        if events:
+            for ev in events:
+                if hasattr(ev, "start_time"):
+                    ev.start_time = round(float(ev.start_time) + offset_seconds, 3)
+                if hasattr(ev, "end_time"):
+                    ev.end_time = round(float(ev.end_time) + offset_seconds, 3)
+
+    @staticmethod
+    def chunk_cue_to_phrases(
+        cue: CommentaryCue,
+        max_words: int = 8,
+        max_chars: int = 56,
+    ) -> List[Tuple[float, float, str]]:
+        """Splits a commentary cue into phrase chunks locked to WordBoundary timestamps."""
+        dur = cue.duration if (cue.duration and cue.duration > 0) else max(3.0, len(cue.text.split()) * 0.38)
+        base_start = max(0.0, float(cue.start_time))
+
+        # 1. Exact WordBoundary-locked chunking when telemetry exists
+        w_timings = getattr(cue, "word_timings", None) or []
+        if w_timings:
+            phrases: List[Tuple[float, float, str]] = []
+            buf: List[Dict[str, Any]] = []
+            cur_len = 0
+            for wt in w_timings:
+                word = str(wt.get("text", "")).strip()
+                if not word:
+                    continue
+                next_len = cur_len + len(word) + (1 if buf else 0)
+                if buf and (len(buf) >= max_words or next_len > max_chars):
+                    p_start = round(base_start + float(buf[0]["offset"]), 3)
+                    last_end = float(buf[-1]["offset"]) + float(buf[-1]["duration"])
+                    # Bridge neatly up to the start of next word to avoid flicker
+                    p_end = round(base_start + max(last_end, float(wt["offset"])), 3)
+                    phrases.append((p_start, p_end, " ".join(x["text"] for x in buf)))
+                    buf = [wt]
+                    cur_len = len(word)
+                else:
+                    buf.append(wt)
+                    cur_len = next_len
+            if buf:
+                p_start = round(base_start + float(buf[0]["offset"]), 3)
+                last_end = max(float(buf[-1]["offset"]) + float(buf[-1]["duration"]), dur)
+                p_end = round(base_start + min(last_end, dur + 0.15), 3)
+                phrases.append((p_start, max(p_start + 0.25, p_end), " ".join(x["text"] for x in buf)))
+            if phrases:
+                return phrases
+
+        # 2. Clean proportional fallback when word timings are absent (e.g. offline unit mocks)
+        words = cue.text.split()
+        if len(words) <= max_words and len(cue.text) <= max_chars:
+            return [(round(base_start, 3), round(base_start + dur, 3), cue.text)]
+
+        chunks: List[List[str]] = []
+        cur: List[str] = []
+        for w in words:
+            cand = " ".join(cur + [w])
+            if cur and (len(cur) >= max_words or len(cand) > max_chars):
+                chunks.append(cur)
+                cur = [w]
+            else:
+                cur.append(w)
+        if cur:
+            chunks.append(cur)
+
+        total_words = max(1, sum(len(c) for c in chunks))
+        cursor = base_start
+        fallback_phrases: List[Tuple[float, float, str]] = []
+        for ch in chunks:
+            slice_dur = dur * (len(ch) / float(total_words))
+            fallback_phrases.append((round(cursor, 3), round(cursor + slice_dur, 3), " ".join(ch)))
+            cursor += slice_dur
+        return fallback_phrases
 
     def _probe_audio_duration(self, audio_path: Path) -> float:
         """Extracts exact audio duration in seconds using ffprobe."""
@@ -1143,8 +1340,11 @@ class CommentaryEngine:
         """Applies gentle acoustic EQ, loudness normalization, and dynamic sidechain compression for soft, warm voice."""
         output_audio_path.parent.mkdir(parents=True, exist_ok=True)
 
+        # Studio human vocal EQ: subtle chest warmth + presence clarity while preserving vocal air up to 13.5kHz
         soft_voice_filter = (
-            f"highpass=f=75,lowpass=f=7800,equalizer=f=3200:t=q:w=1.2:g=-2.0,"
+            f"highpass=f=85,lowpass=f=13500,"
+            f"equalizer=f=190:t=q:w=1.1:g=1.5,"
+            f"equalizer=f=4500:t=q:w=1.2:g=1.2,"
             f"volume={voice_volume_boost_db},loudnorm=I=-16:TP=-1.5:LRA=11"
         )
 
@@ -1201,7 +1401,9 @@ class CommentaryEngine:
         """Applies warm acoustic EQ and loudness normalization (-16 LUFS) to pure spoken audio."""
         output_audio_path.parent.mkdir(parents=True, exist_ok=True)
         soft_voice_filter = (
-            f"highpass=f=75,lowpass=f=7800,equalizer=f=3200:t=q:w=1.2:g=-2.0,"
+            f"highpass=f=85,lowpass=f=13500,"
+            f"equalizer=f=190:t=q:w=1.1:g=1.5,"
+            f"equalizer=f=4500:t=q:w=1.2:g=1.2,"
             f"volume={volume_boost_db},loudnorm=I=-16:TP=-1.5:LRA=11,"
             f"aformat=sample_rates=44100:channel_layouts=stereo"
         )
@@ -1269,21 +1471,18 @@ class CommentaryEngine:
         srt_entries: List[str] = []
         srt_idx = 1
 
-        # 1. Spoken commentary dialogue cues
+        # 1. Spoken commentary dialogue cues (phrase-chunked using WordBoundary timings)
         for cue in cues:
-            dur = cue.duration if (cue.duration and cue.duration > 0) else max(3.0, len(cue.text.split()) * 0.38)
-            start_t = max(0.0, cue.start_time)
-            end_t = start_t + dur
+            phrases = self.chunk_cue_to_phrases(cue, max_words=10, max_chars=72)
+            for start_t, end_t, phrase_txt in phrases:
+                start_ass = format_ass_time(start_t)
+                end_ass = format_ass_time(end_t)
+                ass_lines.append(f"Dialogue: 1,{start_ass},{end_ass},Commentary,,0,0,0,,{{\\fad(120,120)}}{phrase_txt}\n")
 
-            start_ass = format_ass_time(start_t)
-            end_ass = format_ass_time(end_t)
-            # Smooth 200ms fade in/out for dialogue
-            ass_lines.append(f"Dialogue: 1,{start_ass},{end_ass},Commentary,,0,0,0,,{{\\fad(200,200)}}{cue.text}\n")
-
-            start_srt = format_srt_time(start_t)
-            end_srt = format_srt_time(end_t)
-            srt_entries.append(f"{srt_idx}\n{start_srt} --> {end_srt}\n{cue.text}\n\n")
-            srt_idx += 1
+                start_srt = format_srt_time(start_t)
+                end_srt = format_srt_time(end_t)
+                srt_entries.append(f"{srt_idx}\n{start_srt} --> {end_srt}\n{phrase_txt}\n\n")
+                srt_idx += 1
 
         # 2. Gameplay event badges (if present and distinct)
         if events:
@@ -1335,7 +1534,7 @@ class CommentaryEngine:
             self.primary_language = language
             output_path.parent.mkdir(parents=True, exist_ok=True)
 
-            # 1. Script generation
+            # 1. Script generation (+ optional Gemini human prosody polish)
             cues = self.generate_script(
                 events=events,
                 duration=duration,
@@ -1344,11 +1543,12 @@ class CommentaryEngine:
                 min_cue_interval=min_cue_interval,
                 language=language,
             )
+            cues = self.humanize_cues_with_gemini(cues=cues, language=language, persona=persona)
             logger.info(
                 f"Generated {len(cues)} commentary cues ({language.upper()}) for duration {duration:.1f}s ({persona.value})"
             )
 
-            # 2. Synthesis
+            # 2. Synthesis (with WordBoundary capture) & exact non-overlapping duration alignment
             self.synthesize_all_cues(
                 cues,
                 persona=persona,
@@ -1357,6 +1557,7 @@ class CommentaryEngine:
                 rate=rate,
                 pitch=pitch,
             )
+            self.align_cues_to_audio_durations(cues=cues, total_duration=duration, min_gap=0.5)
 
             # 3. Synchronized subtitles generation (.ass and .srt)
             self.last_cues = cues
@@ -1587,8 +1788,9 @@ class CommentaryEngine:
             Tuple of (audio_path, srt_path)
         """
         output_path.parent.mkdir(parents=True, exist_ok=True)
-        # Synthesize cues
+        # Synthesize cues with WordBoundary telemetry and de-overlap exact durations
         asyncio.run(self.synthesize_all_regional_cues_async(cues, lang))
+        self.align_cues_to_audio_durations(cues=cues, total_duration=total_duration, min_gap=0.5)
 
         # Build timeline WAV
         raw_voice_path = self.temp_dir / f"timeline_voice_{lang}_{output_path.stem}.m4a"

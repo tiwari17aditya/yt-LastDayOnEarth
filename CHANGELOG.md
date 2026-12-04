@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.26.0] - 2026-12-04 (dev/human-voice-caption-sync)
+
+### Fixed & Improved
+- **Millisecond-Accurate Voiceover <-> Caption Synchronization (`src/audio/commentary_engine.py`, `src/processor/shorts_generator.py`, `src/main.py`)**:
+  - Captured live `WordBoundary` timestamp streams (`boundary="WordBoundary"`) during `edge-tts` synthesis, eliminating uniform string-length splitting drift across both Long-Form subtitles (`.ass`/`.srt`) and burned-in Shorts captions.
+  - Added post-synthesis `align_cues_to_audio_durations()` de-overlap enforcement using `ffprobe` audio durations so consecutive cues never overwrite or drift out of sync in `master_commentary.wav`.
+  - Fixed cumulative post-render timeline offset drift in [`src/main.py`](file:///d:/youtube-projects/LastDayOnEarth/src/main.py): bumper intro (`+3.0s`) and Premiere countdown slate (`+15.0s`) offsets now automatically shift all commentary cues, gameplay events, YouTube Closed Captions (`.srt`), and companion Shorts caption extraction 1:1.
+- **Natural Human Prosody & Voice Engine Upgrade (`src/audio/commentary_engine.py`, `src/config.py`, `.github/workflows/scheduled_pipeline.yml`, `.env.example`, `scripts/generate_prebaked_intros.py`)**:
+  - Removed synthetic `+22Hz` pitch shift and `+12%` speed warp on Hinglish voiceover (`en-IN-PrabhatNeural`), replacing with natural conversational cadence (`+2%`, `+0Hz`).
+  - Upgraded English persona voices from legacy V1 voices (`GuyNeural`, `ChristopherNeural`) to expressive V2 Multilingual neural models (`en-US-BrianMultilingualNeural`, `en-US-AndrewMultilingualNeural`).
+  - Replaced boxy muffled vocal EQ (`lowpass=7800, -2dB@3200Hz`) with warm studio-air EQ (`highpass=85, lowpass=13500`, `+1.5dB@190Hz`, `+1.2dB@4500Hz`).
+  - Rewrote dialogue cues with conversational human reactions/contractions, symbol-to-speech normalization (`_prepare_speech_text`), and optional Gemini conversational polish (`humanize_cues_with_gemini`).
+  - Added WordBoundary, alignment, timeline shift, and Shorts word-sync regression tests (`154/154` passing).
+
 ## [1.25.0] - 2026-12-04
 
 ### Added

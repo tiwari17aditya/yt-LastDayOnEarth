@@ -627,12 +627,17 @@ def run_pipeline(
             if like_prompt_png and like_prompt_png.exists():
                 like_prompt_png.unlink(missing_ok=True)
 
+        # Track cumulative timeline shift introduced after Step 4 (e.g. bumper intro & Premiere slate)
+        # so YouTube CC (.srt) and Shorts captions match the final rendered audio/video timeline 1:1.
+        timeline_shift_seconds = 0.0
+
         # Step 4.5: Apply Intro Bumper Card / HUD Overlay (if configured)
         intro_style = getattr(settings.processing, "intro_style", "bumper").lower()
         if intro_style != "none" and output_path.exists():
             staged_intro_path = output_path.parent / f"intro_{output_path.name}"
             try:
                 current_ep = title_mgr.get_current_episode()
+                intro_dur = getattr(settings.processing, "intro_duration", 3.5)
                 processor.apply_intro(
                     main_video=output_path,
                     output_video=staged_intro_path,
@@ -642,13 +647,15 @@ def run_pipeline(
                     player_name=getattr(settings.processing, "ldoe_player_name", "adistar656"),
                     player_id=getattr(settings.processing, "ldoe_player_id", "#9045"),
                     clan_name=getattr(settings.processing, "ldoe_clan_name", "Stark029"),
-                    duration=getattr(settings.processing, "intro_duration", 3.5),
+                    duration=intro_dur,
                     preset=settings.processing.video_preset,
                     intro_audio_enabled=getattr(settings.processing, "intro_audio_enabled", False),
                     intro_audio_language=getattr(settings.processing, "intro_audio_language", "en"),
                 )
                 if staged_intro_path.exists() and staged_intro_path.stat().st_size > 0:
                     shutil.move(str(staged_intro_path), str(output_path))
+                    if intro_style == "bumper":
+                        timeline_shift_seconds += max(1.0, float(intro_dur) - 0.5)
                     logger.info(f"Successfully applied {intro_style.upper()} intro to {output_path.name}")
             except Exception as ie:
                 logger.warning(f"Could not apply intro screen ({ie}); continuing with base rendered video.")
@@ -683,6 +690,7 @@ def run_pipeline(
                 )
                 if staged_premiere_path.exists() and staged_premiere_path.stat().st_size > 0:
                     shutil.move(str(staged_premiere_path), str(output_path))
+                    timeline_shift_seconds += float(p_dur)
                     logger.info(f"Prepended {p_dur:.0f}s Premiere countdown slate for Episode #{current_ep_for_premiere}")
             except Exception as pe:
                 logger.warning(f"Premiere countdown slate degraded ({pe}); preserving rendered episode.")
@@ -691,6 +699,47 @@ def run_pipeline(
             finally:
                 if slate_mp4.exists():
                     slate_mp4.unlink(missing_ok=True)
+
+        # Re-align commentary cues, events & SRT closed captions to final post-intro/post-premiere timeline
+        if timeline_shift_seconds > 0.0:
+            video_duration += timeline_shift_seconds
+            comm_eng_ref = locals().get("commentary_engine")
+            active_cues_ref = getattr(comm_eng_ref, "last_cues", None) if comm_eng_ref else None
+            try:
+                from src.audio.commentary_engine import CommentaryEngine
+                CommentaryEngine.shift_cues_and_events(active_cues_ref, events, timeline_shift_seconds)
+                if comm_eng_ref and active_cues_ref and 'final_commentary_track' in locals() and final_commentary_track:
+                    comm_eng_ref.generate_subtitles(
+                        cues=active_cues_ref,
+                        output_path=final_commentary_track.with_suffix(".ass"),
+                        events=events,
+                    )
+                if 'caption_tracks' in locals() and caption_tracks:
+                    import re as _re
+                    def _shift_srt(path_obj: Path, offset_s: float) -> None:
+                        if not path_obj or not path_obj.exists():
+                            return
+                        text_s = path_obj.read_text(encoding="utf-8")
+                        def _shift_ts(match):
+                            h, m, s, ms = int(match.group(1)), int(match.group(2)), int(match.group(3)), int(match.group(4))
+                            total = h * 3600 + m * 60 + s + ms / 1000.0 + offset_s
+                            nh = int(total // 3600)
+                            nm = int((total % 3600) // 60)
+                            ns = int(total % 60)
+                            nms = int(round((total - int(total)) * 1000))
+                            return f"{nh:02d}:{nm:02d}:{ns:02d},{nms:03d}"
+                        shifted = _re.sub(r"(\d{2}):(\d{2}):(\d{2}),(\d{3})", _shift_ts, text_s)
+                        path_obj.write_text(shifted, encoding="utf-8")
+                    prim_lang = locals().get("active_lang", "hi")
+                    prim_key = "hi" if prim_lang in ("hi", "hinglish") else "en"
+                    for lc, (srt_p, _) in caption_tracks.items():
+                        if lc != prim_key:
+                            _shift_srt(srt_p, timeline_shift_seconds)
+                logger.info(
+                    f"Synchronized commentary cues, events & captions by +{timeline_shift_seconds:.2f}s for intro/premiere offset."
+                )
+            except Exception as se:
+                logger.warning(f"Timeline caption alignment warning: {se}")
 
         # Step 5: Custom HD Thumbnail & YouTube Publishing Metadata Generation
         logger.info("Step 5/6: Generating custom HD thumbnail and YouTube publishing metadata")

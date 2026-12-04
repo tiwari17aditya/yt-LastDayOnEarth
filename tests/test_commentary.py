@@ -27,38 +27,38 @@ def test_commentary_personas():
 
 
 def test_persona_profiles_coverage():
-    """Verify voice mappings for each persona."""
+    """Verify V2 Multilingual natural voice mappings for each persona."""
     engine = CommentaryEngine(temp_dir=Path("temp/test_commentary"))
     config_energetic = engine.get_persona_config(CommentaryPersona.ENERGETIC)
-    assert config_energetic.voice == "en-US-ChristopherNeural"
+    assert config_energetic.voice == "en-US-AndrewMultilingualNeural"
 
     config_casual = engine.get_persona_config(CommentaryPersona.CASUAL)
-    assert config_casual.voice == "en-US-GuyNeural"
-    assert config_casual.rate == "-3%"
-    assert config_casual.pitch == "-2Hz"
+    assert config_casual.voice == "en-US-BrianMultilingualNeural"
+    assert config_casual.rate == "+0%"
+    assert config_casual.pitch == "+0Hz"
 
     config_soft = engine.get_persona_config(CommentaryPersona.SOFT)
-    assert config_soft.voice == "en-US-GuyNeural"
-    assert config_soft.rate == "-4%"
-    assert config_soft.pitch == "-2Hz"
+    assert config_soft.voice == "en-US-AndrewMultilingualNeural"
+    assert config_soft.rate == "-3%"
+    assert config_soft.pitch == "+0Hz"
 
     config_tactical = engine.get_persona_config(CommentaryPersona.TACTICAL)
-    assert config_tactical.voice == "en-US-AndrewNeural"
+    assert config_tactical.voice == "en-US-AndrewMultilingualNeural"
 
 
 def test_commentary_settings_defaults():
-    """Verify CommentarySettings are present in PipelineSettings with correct soft voice defaults."""
+    """Verify CommentarySettings are present in PipelineSettings with natural human voice defaults."""
     settings = get_settings()
     assert hasattr(settings, "commentary")
     assert settings.commentary.enabled is True
     assert settings.commentary.language == "hi"
     assert settings.commentary.persona == "casual"
-    assert settings.commentary.voice == "en-US-GuyNeural"
+    assert settings.commentary.voice == "en-US-BrianMultilingualNeural"
     assert settings.commentary.effective_voice == "en-IN-PrabhatNeural"
-    assert settings.commentary.effective_rate == "+12%"
-    assert settings.commentary.effective_pitch == "+22Hz"
-    assert settings.commentary.rate == "-3%"
-    assert settings.commentary.pitch == "-2Hz"
+    assert settings.commentary.effective_rate == "+2%"
+    assert settings.commentary.effective_pitch == "+0Hz"
+    assert settings.commentary.rate == "+0%"
+    assert settings.commentary.pitch == "+0Hz"
     assert settings.commentary.volume_boost_db == "+1dB"
     assert settings.commentary.include_bgm is True
     assert settings.commentary.bgm_volume_db == "-22dB"
@@ -347,5 +347,51 @@ def test_main_pipeline_respects_no_burn_in_subtitles(tmp_path, monkeypatch):
         # Verify render received subtitle_file=None (clean frame, no burned captions)
         called_sub_file = mock_render.call_args[1].get("subtitle_file")
         assert called_sub_file is None
+
+
+def test_word_boundary_parsing_and_exact_phrase_sync(tmp_path):
+    """Verify WordBoundary JSON-lines produce exact millisecond-locked caption phrases."""
+    import json
+    engine = CommentaryEngine(temp_dir=tmp_path)
+    meta_file = tmp_path / "cue.wb.jsonl"
+    # Simulate 6 words spoken with non-uniform natural pauses in 100ns ticks
+    wb_entries = [
+        {"type": "WordBoundary", "offset": 0, "duration": 3_000_000, "text": "Wait"},
+        {"type": "WordBoundary", "offset": 6_000_000, "duration": 2_000_000, "text": "a"},
+        {"type": "WordBoundary", "offset": 8_000_000, "duration": 4_000_000, "text": "second"},
+        {"type": "WordBoundary", "offset": 20_000_000, "duration": 5_000_000, "text": "zombies"},
+        {"type": "WordBoundary", "offset": 25_000_000, "duration": 4_000_000, "text": "right"},
+        {"type": "WordBoundary", "offset": 29_000_000, "duration": 5_000_000, "text": "here!"},
+    ]
+    meta_file.write_text("\n".join(json.dumps(e) for e in wb_entries), encoding="utf-8")
+
+    timings = engine._parse_word_boundaries(meta_file)
+    assert len(timings) == 6
+    assert timings[3]["offset"] == 2.0  # 20_000_000 ticks = 2.000s
+
+    cue = CommentaryCue(start_time=10.0, text="Wait a second zombies right here!", duration=3.5, word_timings=timings)
+    phrases = engine.chunk_cue_to_phrases(cue, max_words=3, max_chars=40)
+    assert len(phrases) == 2
+    assert phrases[0] == (10.0, 12.0, "Wait a second")
+    assert phrases[1][0] == 12.0
+    assert phrases[1][2] == "zombies right here!"
+
+
+def test_align_cues_deoverlaps_and_shift_timeline():
+    """Verify overlapping cues advance cleanly and intro/premiere offsets shift both cues & events."""
+    cues = [
+        CommentaryCue(start_time=2.0, text="First long line", duration=10.0),
+        CommentaryCue(start_time=8.0, text="Second line colliding", duration=4.0),
+    ]
+    events = [GameplayEvent(start_time=8.0, end_time=9.2, action_type="combat", description="Raid")]
+
+    CommentaryEngine.align_cues_to_audio_durations(cues, total_duration=60.0, min_gap=0.5)
+    assert cues[1].start_time == 12.5  # pushed cleanly past 2.0 + 10.0 + 0.5
+
+    CommentaryEngine.shift_cues_and_events(cues, events, offset_seconds=3.0)
+    assert cues[0].start_time == 5.0
+    assert cues[1].start_time == 15.5
+    assert events[0].start_time == 11.0
+    assert events[0].end_time == 12.2
 
 
