@@ -1,6 +1,6 @@
 {
   "series_name": "Last Day on Earth: Survival",
-  "current_episode": 163,
+  "current_episode": 164,
   "completed_episodes": [
     {
       "episode": 1,
@@ -1104,6 +1104,13 @@
       "video_id": "jFOzrrT7mEE",
       "youtube_url": "https://youtu.be/jFOzrrT7mEE",
       "job_id": "jFOzrrT7mEE"
+    },
+    {
+      "episode": 163,
+      "title": "Pine Zone Scavenge & Run! | LDoE #163",
+      "video_id": "SKZCsz9aliY",
+      "youtube_url": "https://youtu.be/SKZCsz9aliY",
+      "job_id": "SKZCsz9aliY"
     }
   ]
 }
