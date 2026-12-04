@@ -288,23 +288,23 @@ def main():
         (
             CommentaryPersona.ENERGETIC,
             "STYLE 1: ENERGETIC GAMER",
-            "Voice: Christopher | High Energy, Hype & Punchy",
-            "Style 1: Energetic Gamer, voiced by Christopher.",
-            "en-US-ChristopherNeural",
+            "Voice: Andrew Multilingual | Expressive, Lively & Punchy",
+            "Style 1: Energetic Gamer, voiced by Andrew Multilingual.",
+            "en-US-AndrewMultilingualNeural",
         ),
         (
             CommentaryPersona.CASUAL,
             "STYLE 2: CASUAL WALKTHROUGH",
-            "Voice: Guy | Warm, Natural & Conversational",
-            "Style 2: Casual Walkthrough, voiced by Guy.",
-            "en-US-GuyNeural",
+            "Voice: Brian Multilingual | Warm, Approachable & Natural",
+            "Style 2: Casual Walkthrough, voiced by Brian Multilingual.",
+            "en-US-BrianMultilingualNeural",
         ),
         (
             CommentaryPersona.TACTICAL,
             "STYLE 3: TACTICAL SURVIVAL GUIDE",
-            "Voice: Andrew | Strategic, Focused Tips & Mechanics",
-            "Style 3: Tactical Survival Guide, voiced by Andrew.",
-            "en-US-AndrewNeural",
+            "Voice: Andrew Multilingual | Grounded Tips & Mechanics",
+            "Style 3: Tactical Survival Guide, voiced by Andrew Multilingual.",
+            "en-US-AndrewMultilingualNeural",
         ),
     ]
 

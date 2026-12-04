@@ -23,23 +23,23 @@ from src.subtitles.event_analyzer import GameplayEvent
 
 
 def test_commentary_language_default_hinglish():
-    """Verify default commentary language is 'hi' (Hinglish) with Prabhat neural voice."""
+    """Verify default commentary language is 'hi' (Hinglish) with natural Prabhat voice."""
     with patch.dict(os.environ, {}, clear=True):
         settings = CommentarySettings()
         assert settings.language == "hi"
         assert settings.effective_voice == "en-IN-PrabhatNeural"
-        assert settings.effective_rate == "+12%"
-        assert settings.effective_pitch == "+22Hz"
+        assert settings.effective_rate == "+2%"
+        assert settings.effective_pitch == "+0Hz"
 
 
 def test_commentary_language_switch_to_english():
-    """Verify switching COMMENTARY_LANGUAGE to 'en' selects English voice and rate."""
+    """Verify switching COMMENTARY_LANGUAGE to 'en' selects Multilingual V2 English voice."""
     with patch.dict(os.environ, {"COMMENTARY_LANGUAGE": "en"}, clear=True):
         settings = CommentarySettings()
         assert settings.language == "en"
-        assert settings.effective_voice == "en-US-GuyNeural"
-        assert settings.effective_rate == "-3%"
-        assert settings.effective_pitch == "-2Hz"
+        assert settings.effective_voice == "en-US-BrianMultilingualNeural"
+        assert settings.effective_rate == "+0%"
+        assert settings.effective_pitch == "+0Hz"
 
 
 def test_commentary_voice_explicit_override_indian_voice():
@@ -59,22 +59,22 @@ def test_commentary_voice_explicit_override_english():
 
 
 def test_get_persona_config_hinglish():
-    """Verify get_persona_config returns Hinglish voice profile when language is 'hi'."""
+    """Verify get_persona_config returns Hinglish natural voice profile when language is 'hi'."""
     engine = CommentaryEngine(temp_dir=Path("temp/test_lang"))
     config = engine.get_persona_config(CommentaryPersona.CASUAL, language="hi")
     assert config.voice == "en-IN-PrabhatNeural"
-    assert config.rate == "+12%"
-    assert config.pitch == "+22Hz"
+    assert config.rate == "+2%"
+    assert config.pitch == "+0Hz"
     assert "Hinglish" in config.description
 
 
 def test_get_persona_config_english_fallback():
-    """Verify get_persona_config returns standard English profile when language is 'en'."""
+    """Verify get_persona_config returns natural V2 Multilingual English profile when language is 'en'."""
     engine = CommentaryEngine(temp_dir=Path("temp/test_lang"))
     config = engine.get_persona_config(CommentaryPersona.CASUAL, language="en")
-    assert config.voice == "en-US-GuyNeural"
-    assert config.rate == "-3%"
-    assert config.pitch == "-2Hz"
+    assert config.voice == "en-US-BrianMultilingualNeural"
+    assert config.rate == "+0%"
+    assert config.pitch == "+0Hz"
 
 
 @pytest.mark.parametrize("persona", [
@@ -172,7 +172,7 @@ def test_hinglish_event_cue_formatting():
 
 
 def test_regional_voice_map_has_english():
-    """Verify REGIONAL_VOICE_MAP includes English for reciprocal translation."""
+    """Verify REGIONAL_VOICE_MAP includes Multilingual V2 English for reciprocal translation."""
     assert "en" in REGIONAL_VOICE_MAP
-    assert REGIONAL_VOICE_MAP["en"]["voice"] == "en-US-GuyNeural"
+    assert REGIONAL_VOICE_MAP["en"]["voice"] == "en-US-BrianMultilingualNeural"
     assert "hi" in REGIONAL_VOICE_MAP

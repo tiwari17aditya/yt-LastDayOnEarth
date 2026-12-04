@@ -2,9 +2,9 @@
 """Generate sample videos comparing all three AI commentary personas for Last Day on Earth.
 
 Styles evaluated:
-  1. Energetic Gamer (en-US-ChristopherNeural)
-  2. Casual Walkthrough (en-US-GuyNeural)
-  3. Tactical Survival Guide (en-US-AndrewNeural)
+  1. Energetic Gamer (en-US-AndrewMultilingualNeural)
+  2. Casual Walkthrough (en-US-BrianMultilingualNeural)
+  3. Tactical Survival Guide (en-US-AndrewMultilingualNeural)
 
 Produces individual samples as well as a single, unified 3-part comparison video.
 """

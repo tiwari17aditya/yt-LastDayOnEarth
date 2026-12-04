@@ -8,15 +8,15 @@ INTRO_DIR = Path("assets/audio/intros")
 INTRO_DIR.mkdir(parents=True, exist_ok=True)
 
 VOICE = "en-IN-PrabhatNeural"
-RATE = "+12%"
-PITCH = "+22Hz"
+RATE = "+2%"
+PITCH = "+0Hz"
 
 INTRO_SCRIPTS = [
     {
         "filename": "intro_hinglish_variant_1.mp3",
         "voice": VOICE,
-        "rate": "+12%",
-        "pitch": "+22Hz",
+        "rate": "+2%",
+        "pitch": "+0Hz",
         "text": (
             "Yo survivors! Welcome back to Last Day on Earth. "
             "Aaj hum Bunker Alfa raid karenge aur Stark029 clan ke saath "
@@ -26,8 +26,8 @@ INTRO_SCRIPTS = [
     {
         "filename": "intro_hinglish_variant_2.mp3",
         "voice": VOICE,
-        "rate": "+12%",
-        "pitch": "+22Hz",
+        "rate": "+2%",
+        "pitch": "+0Hz",
         "text": (
             "Hey what is up survivors! Welcome to Last Day on Earth. "
             "Aaj ke survival mission me hum high-tier zones explore karenge "
@@ -37,8 +37,8 @@ INTRO_SCRIPTS = [
     {
         "filename": "intro_hinglish_variant_3.mp3",
         "voice": VOICE,
-        "rate": "+12%",
-        "pitch": "+22Hz",
+        "rate": "+2%",
+        "pitch": "+0Hz",
         "text": (
             "Welcome back survivors to Last Day on Earth! "
             "Aaj ka episode full intense hone wala hai. Ready ho jao aur "
@@ -47,20 +47,20 @@ INTRO_SCRIPTS = [
     },
     {
         "filename": "intro_english_variant_1.mp3",
-        "voice": "en-US-GuyNeural",
-        "rate": "-3%",
-        "pitch": "-2Hz",
+        "voice": "en-US-BrianMultilingualNeural",
+        "rate": "+0%",
+        "pitch": "+0Hz",
         "text": (
             "Yo survivors! Welcome back to Last Day on Earth. "
-            "Today we are raiding Bunker Alfa and securing top-tier loot "
+            "Today we're raiding Bunker Alfa and securing top-tier loot "
             "with Clan Stark029. Let's get right into the action!"
         )
     },
     {
         "filename": "intro_english_variant_2.mp3",
-        "voice": "en-US-GuyNeural",
-        "rate": "-3%",
-        "pitch": "-2Hz",
+        "voice": "en-US-AndrewMultilingualNeural",
+        "rate": "+0%",
+        "pitch": "+0Hz",
         "text": (
             "Hey what's up survivors! Welcome back to another episode "
             "of Last Day on Earth with Clan Stark029. Let's gear up and survive together!"
@@ -80,10 +80,11 @@ async def generate_and_master(item):
     comm = edge_tts.Communicate(item["text"], voice=item["voice"], rate=rate, pitch=pitch)
     await comm.save(str(temp_file))
 
-    # Master to broadcast standard -17.0 LUFS with crisp gaming EQ
+    # Master to broadcast standard -17.0 LUFS with natural human vocal warmth & crispness
     af = (
-        "highpass=f=80,"
-        "equalizer=f=3200:width_type=o:w=1.0:g=2.2,"
+        "highpass=f=85,lowpass=f=13500,"
+        "equalizer=f=190:t=q:w=1.1:g=1.5,"
+        "equalizer=f=4500:t=q:w=1.2:g=1.2,"
         "loudnorm=I=-17.0:TP=-1.0:LRA=5.0"
     )
     cmd = [

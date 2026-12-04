@@ -251,6 +251,40 @@ def test_shorts_captions_ass_and_privacy_sanitization(tmp_path):
     assert "SURVIVOR" in content
 
 
+def test_shorts_captions_use_exact_word_boundary_timings(tmp_path):
+    """Verify Shorts ASS captions align strictly to WordBoundary offsets when provided."""
+    from src.audio.commentary_engine import CommentaryCue
+    gen = ShortsGenerator(output_dir=tmp_path)
+    ass_out = tmp_path / "synced_short_caps.ass"
+    cue = CommentaryCue(
+        start_time=44.0,
+        text="Hold on zombies closing in fast right now",
+        duration=5.0,
+        word_timings=[
+            {"text": "Hold", "offset": 0.0, "duration": 0.3},
+            {"text": "on", "offset": 0.4, "duration": 0.2},
+            {"text": "zombies", "offset": 1.2, "duration": 0.5},  # lands at 45.2s -> 0.2s in Short starting at 45.0s
+            {"text": "closing", "offset": 1.8, "duration": 0.4},
+            {"text": "in", "offset": 2.3, "duration": 0.2},
+            {"text": "fast", "offset": 2.6, "duration": 0.4},
+            {"text": "right", "offset": 3.2, "duration": 0.3},
+            {"text": "now", "offset": 3.6, "duration": 0.5},
+        ],
+    )
+    res = gen.create_shorts_captions_ass(
+        output_ass_path=ass_out,
+        start_time=45.0,
+        duration=20.0,
+        caption_cues=[cue],
+        crop_mode="fit",
+    )
+    assert res is not None and res.exists()
+    content = res.read_text(encoding="utf-8")
+    # Second chunk starts at 44.0 + 2.6 = 46.6s -> 1.60s into Short!
+    assert "0:00:01.60" in content
+    assert "FAST RIGHT NOW" in content
+
+
 def test_shorts_zoom_mode_real_ffmpeg_no_stretch(tmp_path):
     """Render a zoom-crop 1s Short with captions and confirm SAR 1:1 & DAR 9:16."""
     import shutil

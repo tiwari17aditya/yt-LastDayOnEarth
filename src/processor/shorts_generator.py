@@ -293,24 +293,43 @@ class ShortsGenerator:
                 chunks.append(" ".join(cur))
             return chunks
 
-        # 1. Extract spoken commentary cues overlapping [start_time, end_window]
+        # 1. Extract spoken commentary phrases overlapping [start_time, end_window]
+        # Uses exact WordBoundary timings via CommentaryEngine.chunk_cue_to_phrases when present.
         if caption_cues:
+            from src.audio.commentary_engine import CommentaryEngine
             for cue in caption_cues:
                 c_start = float(getattr(cue, "start_time", 0.0))
-                c_dur = float(getattr(cue, "duration", 3.5) or 3.5)
+                c_dur = float(getattr(cue, "duration", 0.0) or 0.0)
+                if c_dur <= 0:
+                    c_dur = max(3.0, len(getattr(cue, "text", "").split()) * 0.38)
                 c_end = c_start + c_dur
                 if c_end <= start_time or c_start >= end_window:
                     continue
-                rel_s = max(0.0, c_start - start_time)
-                rel_e = min(duration, c_end - start_time)
-                if rel_e - rel_s < 0.6:
-                    continue
-                cleaned = _clean_phrase(getattr(cue, "text", ""))
-                chunks = _chunk_phrase(cleaned)
-                if chunks:
-                    slice_d = (rel_e - rel_s) / len(chunks)
-                    for idx, ch in enumerate(chunks):
-                        entries.append((round(rel_s + idx * slice_d, 2), round(rel_s + (idx + 1) * slice_d, 2), ch))
+
+                w_timings = getattr(cue, "word_timings", None) or []
+                if w_timings:
+                    raw_phrases = CommentaryEngine.chunk_cue_to_phrases(cue, max_words=5, max_chars=30)
+                    for abs_s, abs_e, raw_txt in raw_phrases:
+                        rel_s = max(0.0, abs_s - start_time)
+                        rel_e = min(duration, abs_e - start_time)
+                        if rel_e - rel_s >= 0.25:
+                            clean_txt = _clean_phrase(raw_txt)
+                            if clean_txt:
+                                entries.append((round(rel_s, 3), round(rel_e, 3), clean_txt))
+                else:
+                    rel_s = max(0.0, c_start - start_time)
+                    rel_e = min(duration, c_end - start_time)
+                    if rel_e - rel_s < 0.6:
+                        continue
+                    cleaned = _clean_phrase(getattr(cue, "text", ""))
+                    chunks = _chunk_phrase(cleaned)
+                    if chunks:
+                        total_chars = max(1, sum(len(ch) for ch in chunks))
+                        cursor = rel_s
+                        for ch in chunks:
+                            slice_d = (rel_e - rel_s) * (len(ch) / float(total_chars))
+                            entries.append((round(cursor, 3), round(cursor + slice_d, 3), ch))
+                            cursor += slice_d
 
         # 2. Fallback to event highlights + punchy narrative hooks if commentary cues weren't active in window
         if not entries:
@@ -355,7 +374,7 @@ class ShortsGenerator:
             "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, "
             "Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, "
             "Alignment, MarginL, MarginR, MarginV, Encoding\n",
-            f"Style: ShortsCap,Arial,44,&H0000EAFF,&H00FFFFFF,&H00000000,&H99000000,-1,0,0,0,100,100,0,0,1,3,2,2,80,210,{margin_v},1\n\n",
+            f"Style: ShortsCap,Arial,44,&H0000EAFF,&H00FFFFFF,&H00000000,&H99000000,-1,0,0,0,100,100,0,0,1,3,2,2,110,150,{margin_v},1\n\n",
             "[Events]\n",
             "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n",
         ]
