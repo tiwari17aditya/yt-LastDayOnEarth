@@ -445,8 +445,8 @@
       "title": "Survival Frontier Day 162 | LDoE #162",
       "scheduled_publish_time_utc": "2026-12-04T09:30:00Z",
       "scheduled_publish_time_ist": "04 Dec 2026, 03:00 PM IST",
-      "privacy_status": "private",
-      "status": "SCHEDULED",
+      "privacy_status": "public",
+      "status": "PUBLISHED",
       "youtube_url": "https://youtu.be/jFOzrrT7mEE",
       "enqueued_at_utc": "2026-12-03T07:21:22Z"
     },
@@ -456,8 +456,8 @@
       "title": "LAST DAY ON EARTH - Ep #162 | LDoE Survival #Shorts",
       "scheduled_publish_time_utc": "2026-12-04T17:30:00Z",
       "scheduled_publish_time_ist": "04 Dec 2026, 11:00 PM IST",
-      "privacy_status": "private",
-      "status": "SCHEDULED",
+      "privacy_status": "public",
+      "status": "PUBLISHED",
       "youtube_url": "https://youtu.be/WbzVappd3IY",
       "enqueued_at_utc": "2026-12-03T07:21:54Z"
     },
@@ -493,7 +493,40 @@
       "status": "SCHEDULED",
       "youtube_url": "https://youtu.be/4rGkTMf-eaQ",
       "enqueued_at_utc": "2026-12-04T06:44:02Z"
+    },
+    {
+      "episode_number": 164,
+      "video_id": "x8Kl7b6Q-DA",
+      "title": "Survival Frontier Day 164 | LDoE #164",
+      "scheduled_publish_time_utc": "2026-12-06T05:30:00Z",
+      "scheduled_publish_time_ist": "06 Dec 2026, 11:00 AM IST",
+      "privacy_status": "private",
+      "status": "SCHEDULED",
+      "youtube_url": "https://youtu.be/x8Kl7b6Q-DA",
+      "enqueued_at_utc": "2026-12-04T20:09:57Z"
+    },
+    {
+      "episode_number": 164,
+      "video_id": "H7Tq3RTjT_s",
+      "title": "RED CRATE JACKPOT! - Ep #164 | LDoE Survival #Shorts",
+      "scheduled_publish_time_utc": "2026-12-06T13:30:00Z",
+      "scheduled_publish_time_ist": "06 Dec 2026, 07:00 PM IST",
+      "privacy_status": "private",
+      "status": "SCHEDULED",
+      "youtube_url": "https://youtu.be/H7Tq3RTjT_s",
+      "enqueued_at_utc": "2026-12-04T20:11:45Z"
+    },
+    {
+      "episode_number": 164,
+      "video_id": "4EA9JnRh8ic",
+      "title": "MYTHIC GEAR FOUND?! - Ep #164 | LDoE Survival #Shorts",
+      "scheduled_publish_time_utc": "2026-12-06T23:30:00Z",
+      "scheduled_publish_time_ist": "07 Dec 2026, 05:00 AM IST",
+      "privacy_status": "private",
+      "status": "SCHEDULED",
+      "youtube_url": "https://youtu.be/4EA9JnRh8ic",
+      "enqueued_at_utc": "2026-12-04T20:11:48Z"
     }
   ],
-  "last_updated_utc": "2026-12-04T06:44:02Z"
+  "last_updated_utc": "2026-12-04T20:11:48Z"
 }

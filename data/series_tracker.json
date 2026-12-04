@@ -1,6 +1,6 @@
 {
   "series_name": "Last Day on Earth: Survival",
-  "current_episode": 164,
+  "current_episode": 165,
   "completed_episodes": [
     {
       "episode": 1,
@@ -1111,6 +1111,13 @@
       "video_id": "SKZCsz9aliY",
       "youtube_url": "https://youtu.be/SKZCsz9aliY",
       "job_id": "SKZCsz9aliY"
+    },
+    {
+      "episode": 164,
+      "title": "Survival Frontier Day 164 | LDoE #164",
+      "video_id": "x8Kl7b6Q-DA",
+      "youtube_url": "https://youtu.be/x8Kl7b6Q-DA",
+      "job_id": "x8Kl7b6Q-DA"
     }
   ]
 }

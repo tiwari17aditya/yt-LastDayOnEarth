@@ -5718,5 +5718,93 @@
       },
       "md5_checksum": "2cee323b4797def3ea1124190545e221"
     }
+  },
+  {
+    "job_id": "job_20261204_201149",
+    "timestamp": "2026-12-04T20:11:49.818246+00:00",
+    "input_filename": "ScreenRecording_11-09-2026 11-58-26_1.mp4",
+    "output_filename": "ScreenRecording_11-09-2026_11-58-26_1_Processed_04122026.mp4",
+    "status": "SUCCESS",
+    "video_id": "x8Kl7b6Q-DA",
+    "youtube_url": "https://youtu.be/x8Kl7b6Q-DA",
+    "details": {
+      "video_id": "x8Kl7b6Q-DA",
+      "youtube_url": "https://youtu.be/x8Kl7b6Q-DA",
+      "scheduled_publish_time_utc": "2026-12-06T05:30:00Z",
+      "scheduled_publish_time_ist": "06 Dec 2026, 11:00 AM IST",
+      "privacy_status": "private",
+      "video_output": "output/ScreenRecording_11-09-2026_11-58-26_1_Processed_04122026.mp4",
+      "metadata_output": "output/ScreenRecording_11-09-2026_11-58-26_1_Processed_04122026_metadata.json",
+      "thumbnail_output": "output/ScreenRecording_11-09-2026_11-58-26_1_Processed_04122026_thumbnail.jpg",
+      "title_candidates": {
+        "action_hook": "Pine Zone Scavenge & Run! | LDoE #164",
+        "curiosity": "Can We Survive Pine Zone Scavenge & Run? | LDoE #164",
+        "walkthrough": "Day 164: Pine Zone Scavenge & Run | LDoE #164",
+        "search_guide": "Best Base Storage Layout Guide | LDoE #164"
+      },
+      "duration_seconds": 2729.855646,
+      "soundtrack_tracks": [
+        "Wallpaper",
+        "Local Forecast",
+        "Decisions",
+        "Local Forecast",
+        "Monkeys Spinning Monkeys",
+        "Shores of Avalon",
+        "Fretless",
+        "Wallpaper",
+        "Urban Gauntlet",
+        "Bossa Antigua",
+        "Pamgaea",
+        "Clean Soul",
+        "Clear Waters",
+        "Urban Gauntlet"
+      ],
+      "subtitles_burned": true,
+      "privacy_redacted": true,
+      "ads_removed_count": 0,
+      "ads_removed": [],
+      "companion_short": {
+        "path": "data/shorts/short_ep164_ScreenRecording_11-09-2026_11-58-26_1_Processed_04122026.mp4",
+        "youtube_url": "https://youtu.be/H7Tq3RTjT_s",
+        "video_id": "H7Tq3RTjT_s",
+        "viral_moment": {
+          "start_time": 606.6,
+          "duration": 35.0,
+          "headline": "RED CRATE JACKPOT!",
+          "subtitle": "BUNKER ALFA REWARDS",
+          "hook_type": "rare_loot",
+          "urgency_badge": "\ud83d\udd25 INSANE BUNKER DROP! \ud83d\udd25"
+        },
+        "all_shorts": [
+          {
+            "path": "data/shorts/short_ep164_ScreenRecording_11-09-2026_11-58-26_1_Processed_04122026.mp4",
+            "youtube_url": "https://youtu.be/H7Tq3RTjT_s",
+            "video_id": "H7Tq3RTjT_s",
+            "viral_moment": {
+              "start_time": 606.6,
+              "duration": 35.0,
+              "headline": "RED CRATE JACKPOT!",
+              "subtitle": "BUNKER ALFA REWARDS",
+              "hook_type": "rare_loot",
+              "urgency_badge": "\ud83d\udd25 INSANE BUNKER DROP! \ud83d\udd25"
+            }
+          },
+          {
+            "path": "data/shorts/short_ep164_clip2_ScreenRecording_11-09-2026_11-58-26_1_Processed_04122026.mp4",
+            "youtube_url": "https://youtu.be/4EA9JnRh8ic",
+            "video_id": "4EA9JnRh8ic",
+            "viral_moment": {
+              "start_time": 1819.9,
+              "duration": 35.0,
+              "headline": "MYTHIC GEAR FOUND?!",
+              "subtitle": "HIGH-TIER LOOT UNBOXING",
+              "hook_type": "rare_loot",
+              "urgency_badge": "\ud83d\udd25 TOP TIER DROP FOUND! \ud83d\udd25"
+            }
+          }
+        ]
+      },
+      "md5_checksum": "eea8a324964ee5444e8d43bb069a55b2"
+    }
   }
 ]
