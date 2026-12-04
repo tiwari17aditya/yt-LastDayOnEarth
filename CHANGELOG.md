@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.26.0] - 2026-12-04 (dev/human-voice-caption-sync)
+## [1.26.0] - 2026-12-05
 
 ### Fixed & Improved
 - **Millisecond-Accurate Voiceover <-> Caption Synchronization (`src/audio/commentary_engine.py`, `src/processor/shorts_generator.py`, `src/main.py`)**:

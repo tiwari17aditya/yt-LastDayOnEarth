@@ -90,10 +90,10 @@ The **Automated Last Day on Earth Video Pipeline** follows strict software engin
   - `AudioMixer`: Manages royalty-free music library selection, duration probing, and multi-track concatenation loops (`create_random_loop_sequence`).
   - `CommentaryEngine` (`src/audio/commentary_engine.py`):
     - Synthesizes dynamic, domain-grounded commentary dialogue across video durations using `edge-tts`.
-    - Personas: Casual (`en-US-GuyNeural`), Soft Walkthrough Companion (`CommentaryPersona.SOFT`), Energetic (`en-US-ChristopherNeural`), and Tactical (`en-US-AndrewNeural`).
-    - Regional & Hinglish Voice Profiles: Added calibrated regional Hinglish profile (`"hi"` -> `en-IN-PrabhatNeural` tuned with +22Hz pitch shift and +12% speed matching reference video acoustic specs), alongside German (`de`), Spanish (`es`), Russian (`ru`), and French (`fr`).
-    - Soft Voice Acoustics: Warm vocal EQ curve (`highpass=75,lowpass=7800,equalizer=3200Hz -2dB`), -16 LUFS loudness target, gentle -22dB BGM bed, and 3.5 sidechain ducking ratio.
-    - Synchronized Subtitles: Emits burned-in Full HD (`1920x1080`) ASS dialogue subtitles (`Style: Commentary`) and matching `.srt` closed caption files for spoken walkthrough narration.
+    - Personas: Casual (`en-US-BrianMultilingualNeural`), Soft Walkthrough Companion (`CommentaryPersona.SOFT` / `en-US-AndrewMultilingualNeural`), Energetic (`en-US-AndrewMultilingualNeural`), and Tactical (`en-US-AndrewMultilingualNeural`).
+    - Regional & Hinglish Voice Profiles: Natural un-warped regional Hinglish profile (`"hi"` -> `en-IN-PrabhatNeural` at `+2%` rate, `+0Hz` pitch) alongside German (`de`), Spanish (`es`), Russian (`ru`), French (`fr`), and English (`en` -> `en-US-BrianMultilingualNeural`).
+    - Studio-Air Human Vocal EQ: Crisp vocal warmth and breath clarity (`highpass=85,lowpass=13500,equalizer=190Hz +1.5dB,equalizer=4500Hz +1.2dB`), `-16 LUFS` loudness target, gentle `-22dB` BGM bed, and `3.5` sidechain ducking ratio.
+    - WordBoundary-Synced Subtitles & Timeline Alignment: Captures live `edge-tts` `WordBoundary` millisecond offsets during synthesis, de-overlaps measured cue durations (`align_cues_to_audio_durations`), emits phrase-locked `.ass`/`.srt` captions, and automatically shifts cues/events/SRTs (`shift_cues_and_events`) for Bumper Intro (`+3.0s`) and Premiere Slate (`+15.0s`) offsets.
     - Multi-Language Regional Dubs: Translates cues into German (`de`), Spanish (`es`), Russian (`ru`), and French (`fr`) using Gemini AI with gaming vocabulary fallback, synthesizing companion `.m4a` dubs and `.srt` caption files indexed via `multilingual_manifest.json`.
     - Fills timeline silence gaps during gameplay downtime/roaming with 36+ survival strategy and advancement topics (~25s interval).
     - Dynamic FFmpeg Sidechain Compression: Routes voice through `asplit=2` to trigger `sidechaincompress(threshold=0.02, ratio=3.5)` against ambient background music (`-22dB`), ducking it smoothly while keeping spoken voice at `-16 LUFS` broadcast level via `amix(normalize=0)`.
@@ -113,7 +113,7 @@ The **Automated Last Day on Earth Video Pipeline** follows strict software engin
 - **Components**:
   - `VideoProcessor`: Single-pass composite FFmpeg rendering pipeline synthesizing resolution normalization, blur filters, subtitle burning, background music ducking, and outro tail concatenation in a single filter graph, with fallback to two-pass stitching (`append_outro_tail`).
   - `IntroGenerator` (`src/processor/intro_generator.py`):
-    - Option A (Cinematic Bumper): Generates 3.5s bumper with dark vignette, series headers, verified Survivor Dossier card (`adistar656 | #9045 | Stark029`), and smooth 0.5s crossfade into gameplay. Intro audio is disabled by default (`INTRO_AUDIO_ENABLED=false`) to ensure the unified `CommentaryEngine` voice (`en-US-GuyNeural`) speaks without voice collisions or double intros.
+    - Option A (Cinematic Bumper): Generates 3.5s bumper with dark vignette, series headers, verified Survivor Dossier card (`adistar656 | #9045 | Stark029`), and smooth 0.5s crossfade into gameplay. Intro audio is disabled by default (`INTRO_AUDIO_ENABLED=false`) to ensure the unified `CommentaryEngine` voice speaks without voice collisions or double intros.
     - Option B (HUD Overlay): Dynamic tactical HUD header banner fading into gameplay with 0.8s alpha decay.
     - Cross-platform dynamic font loader automatically resolving fonts across Windows (`impact.ttf`, `arialbd.ttf`) and Linux (`liberation`, `dejavu`).
   - `ShortsGenerator` (`src/processor/shorts_generator.py`):
