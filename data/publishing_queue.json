@@ -467,8 +467,8 @@
       "title": "Pine Zone Scavenge & Run! | LDoE #163",
       "scheduled_publish_time_utc": "2026-12-05T05:30:00Z",
       "scheduled_publish_time_ist": "05 Dec 2026, 11:00 AM IST",
-      "privacy_status": "private",
-      "status": "SCHEDULED",
+      "privacy_status": "public",
+      "status": "PUBLISHED",
       "youtube_url": "https://youtu.be/SKZCsz9aliY",
       "enqueued_at_utc": "2026-12-04T06:42:30Z"
     },
@@ -478,8 +478,8 @@
       "title": "RED CRATE JACKPOT! - Ep #163 | LDoE Survival #Shorts",
       "scheduled_publish_time_utc": "2026-12-05T13:30:00Z",
       "scheduled_publish_time_ist": "05 Dec 2026, 07:00 PM IST",
-      "privacy_status": "private",
-      "status": "SCHEDULED",
+      "privacy_status": "public",
+      "status": "PUBLISHED",
       "youtube_url": "https://youtu.be/cP9GBxlVUd4",
       "enqueued_at_utc": "2026-12-04T06:43:59Z"
     },
@@ -526,7 +526,40 @@
       "status": "SCHEDULED",
       "youtube_url": "https://youtu.be/4EA9JnRh8ic",
       "enqueued_at_utc": "2026-12-04T20:11:48Z"
+    },
+    {
+      "episode_number": 165,
+      "video_id": "2zSEeCGAfoU",
+      "title": "Survival Frontier Day 165 | LDoE #165",
+      "scheduled_publish_time_utc": "2026-12-07T09:30:00Z",
+      "scheduled_publish_time_ist": "07 Dec 2026, 03:00 PM IST",
+      "privacy_status": "private",
+      "status": "SCHEDULED",
+      "youtube_url": "https://youtu.be/2zSEeCGAfoU",
+      "enqueued_at_utc": "2026-12-05T15:50:19Z"
+    },
+    {
+      "episode_number": 165,
+      "video_id": "oWckIOjFYg4",
+      "title": "RED CRATE JACKPOT! - Ep #165 | LDoE Survival #Shorts",
+      "scheduled_publish_time_utc": "2026-12-07T17:30:00Z",
+      "scheduled_publish_time_ist": "07 Dec 2026, 11:00 PM IST",
+      "privacy_status": "private",
+      "status": "SCHEDULED",
+      "youtube_url": "https://youtu.be/oWckIOjFYg4",
+      "enqueued_at_utc": "2026-12-05T15:51:46Z"
+    },
+    {
+      "episode_number": 165,
+      "video_id": "iLFRN4qop0Y",
+      "title": "SURVIVAL CLUTCH?! - Ep #165 | LDoE Survival #Shorts",
+      "scheduled_publish_time_utc": "2026-12-08T03:30:00Z",
+      "scheduled_publish_time_ist": "08 Dec 2026, 09:00 AM IST",
+      "privacy_status": "private",
+      "status": "SCHEDULED",
+      "youtube_url": "https://youtu.be/iLFRN4qop0Y",
+      "enqueued_at_utc": "2026-12-05T15:51:48Z"
     }
   ],
-  "last_updated_utc": "2026-12-04T20:11:48Z"
+  "last_updated_utc": "2026-12-05T15:51:48Z"
 }
