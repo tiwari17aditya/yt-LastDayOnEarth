@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.27.0] - 2026-12-07
+
+### Fixed & Hardened
+- **Privacy OCR Coverage, Cross-Platform CI Fallback & Pattern Hardening (`src/privacy/detector.py`, `.github/workflows/scheduled_pipeline.yml`, `tests/test_privacy_detector.py`)**:
+  - Raised default `PrivacyDetector.max_frames` from `120` to `900` so 45–60 minute episodes retain ~3-second sampling density without missing brief 5-second notification banners.
+  - Upgraded `_extract_scan_frames` to single-pass `ffmpeg -skip_frame nokey` with OpenCV frame deduplication (`_deduplicate_frames`) and input-seeking fallback.
+  - Chunked Windows Native OCR (`windows_ocr.ps1`) into 80-frame sub-batches in `_run_ocr_batch` to prevent 120s subprocess timeouts on long videos, and added `pytesseract` fallback backed by `tesseract-ocr` in `.github/workflows/scheduled_pipeline.yml` for Ubuntu CI runners.
+  - Expanded `SENSITIVE_PATTERNS` to capture `+91 160-...` missed-call numbers and UPI/trading/fintech alerts (`muhurat trading`, `trading starts soon`, `gpay`, `phonepe`, `paytm`, `groww`, `zerodha`, `upstox`) without false-triggering on in-game LDoE Store `INR` prices.
+- **Privacy & Profile Exposure Controls (`src/config.py`, `src/main.py`, `src/publisher/youtube_client.py`, `.env.example`)**:
+  - Added `EXPOSE_PLAYER_PROFILE`, `PRIVACY_SCAN_ENABLED`, and `PRIVACY_REDACT_PLAYER_PROFILE` settings governing intro dossier cards, descriptions, pinned comments, and optional top-left HUD redaction.
+- **Long-Video Ad Detection & Weekly Report Accuracy (`src/privacy/ad_detector.py`, `src/notifications/report_generator.py`)**:
+  - Scaled `AdDetector` keyframe sampling budgets for long-form episodes (up to `90` Gemini / `180` heuristic frames) and added fintech/store ad keywords (`groww`, `demat`, `mutual fund`, `significant risk`, `claim your bonus`, `get it on google play`).
+  - Updated `WeeklyReportGenerator` and `history.json` telemetry (`privacy_scanned`, `privacy_redacted`, `privacy_redactions_count`) to distinguish privacy scans completed from videos where PII was actually blurred.
+  - Added comprehensive unit test suite in [`tests/test_privacy_detector.py`](file:///d:/youtube-projects/LastDayOnEarth/tests/test_privacy_detector.py) (`161/161` tests passing).
+
 ## [1.26.0] - 2026-12-05
 
 ### Fixed & Improved

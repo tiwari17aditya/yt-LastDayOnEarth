@@ -192,6 +192,15 @@ class ProcessingSettings(BaseModel):
     ldoe_clan_name: str = Field(
         default_factory=lambda: os.getenv("LDOE_CLAN_NAME", "Stark029")
     )
+    expose_player_profile: bool = Field(
+        default_factory=lambda: os.getenv("EXPOSE_PLAYER_PROFILE", "true").lower() == "true"
+    )
+    privacy_scan_enabled: bool = Field(
+        default_factory=lambda: os.getenv("PRIVACY_SCAN_ENABLED", "true").lower() == "true"
+    )
+    privacy_redact_player_profile: bool = Field(
+        default_factory=lambda: os.getenv("PRIVACY_REDACT_PLAYER_PROFILE", "false").lower() == "true"
+    )
     intro_style: str = Field(
         default_factory=lambda: os.getenv("INTRO_STYLE", "bumper")
     )

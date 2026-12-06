@@ -155,7 +155,14 @@ def run_pipeline(
         )
 
     # Initialize subsystems
-    privacy_guard = PrivacyDetector()
+    privacy_guard = PrivacyDetector(
+        redact_player_profile=getattr(settings.processing, "privacy_redact_player_profile", False),
+        player_identifiers=[
+            getattr(settings.processing, "ldoe_player_name", "adistar656"),
+            getattr(settings.processing, "ldoe_player_id", "#9045"),
+            getattr(settings.processing, "ldoe_clan_name", "Stark029"),
+        ],
+    )
     ad_detector = AdDetector(
         gemini_api_key=settings.gemini.api_key or "",
         gemini_model=settings.gemini.model,
@@ -324,24 +331,29 @@ def run_pipeline(
 
         # Step 1: Privacy Protection (Redacting sensitive popups, preserving username & chat)
         blur_filter = None
-        try:
-            logger.info("Step 1/6: Scanning for sensitive personal data")
-            bboxes = privacy_guard.scan_video(working_video_path)
-            blur_filter = privacy_guard.generate_ffmpeg_blur_filter(bboxes)
-            logger.info(f"Generated privacy filter: {blur_filter}")
-        except Exception as pe:
-            logger.warning(
-                f"Privacy scan degraded: {pe}. Proceeding without frame blur.",
-                extra_data={
-                    "operation": "privacy_scan",
-                    "component": "PrivacyDetector",
-                    "file": str(working_video_path),
-                    "root_cause": str(pe),
-                    "recovery_action": "Check easyocr dependencies; continuing execution without redaction.",
-                    "status": "DEGRADED",
-                },
-            )
-            blur_filter = None
+        bboxes = []
+        privacy_scan_completed = False
+        if getattr(settings.processing, "privacy_scan_enabled", True):
+            try:
+                logger.info("Step 1/6: Scanning for sensitive personal data")
+                bboxes = privacy_guard.scan_video(working_video_path)
+                blur_filter = privacy_guard.generate_ffmpeg_blur_filter(bboxes) or None
+                privacy_scan_completed = True
+                logger.info(f"Generated privacy filter ({len(bboxes)} region(s)): {blur_filter or 'NONE'}")
+            except Exception as pe:
+                logger.warning(
+                    f"Privacy scan degraded: {pe}. Proceeding without frame blur.",
+                    extra_data={
+                        "operation": "privacy_scan",
+                        "component": "PrivacyDetector",
+                        "file": str(working_video_path),
+                        "root_cause": str(pe),
+                        "recovery_action": "Check OCR/FFmpeg dependencies; continuing execution without redaction.",
+                        "status": "DEGRADED",
+                    },
+                )
+                blur_filter = None
+                bboxes = []
 
         # Step 2: Gameplay Context & Subtitle Generation (Sleek 1-sec action cues)
         sub_path = None
@@ -632,21 +644,25 @@ def run_pipeline(
         timeline_shift_seconds = 0.0
 
         # Step 4.5: Apply Intro Bumper Card / HUD Overlay (if configured)
+        expose_profile = getattr(settings.processing, "expose_player_profile", True)
         intro_style = getattr(settings.processing, "intro_style", "bumper").lower()
         if intro_style != "none" and output_path.exists():
             staged_intro_path = output_path.parent / f"intro_{output_path.name}"
             try:
                 current_ep = title_mgr.get_current_episode()
                 intro_dur = getattr(settings.processing, "intro_duration", 3.5)
+                intro_player_name = getattr(settings.processing, "ldoe_player_name", "adistar656") if expose_profile else "Survivor"
+                intro_player_id = getattr(settings.processing, "ldoe_player_id", "#9045") if expose_profile else "HIDDEN"
+                intro_clan_name = getattr(settings.processing, "ldoe_clan_name", "Stark029") if expose_profile else "Private"
                 processor.apply_intro(
                     main_video=output_path,
                     output_video=staged_intro_path,
                     intro_style=intro_style,
                     intro_bg_image=getattr(settings.processing, "intro_bg_path", None),
                     episode_number=current_ep,
-                    player_name=getattr(settings.processing, "ldoe_player_name", "adistar656"),
-                    player_id=getattr(settings.processing, "ldoe_player_id", "#9045"),
-                    clan_name=getattr(settings.processing, "ldoe_clan_name", "Stark029"),
+                    player_name=intro_player_name,
+                    player_id=intro_player_id,
+                    clan_name=intro_clan_name,
                     duration=intro_dur,
                     preset=settings.processing.video_preset,
                     intro_audio_enabled=getattr(settings.processing, "intro_audio_enabled", False),
@@ -960,8 +976,6 @@ def run_pipeline(
                                                 video_id=short_video_id,
                                                 episode_number=ep_num_for_publishing,
                                                 events=events,
-                                                clan_name=getattr(settings.processing, "ldoe_clan_name", "Stark029"),
-                                                player_id=getattr(settings.processing, "ldoe_player_id", "#9045"),
                                                 playlist_url=youtube_url,
                                             )
                                     except Exception as pce:
@@ -1032,7 +1046,9 @@ def run_pipeline(
                     "duration_seconds": video_duration,
                     "soundtrack_tracks": [t["title"] for t in track_sequence],
                     "subtitles_burned": sub_path is not None,
-                    "privacy_redacted": blur_filter is not None,
+                    "privacy_scanned": privacy_scan_completed,
+                    "privacy_redacted": bool(blur_filter),
+                    "privacy_redactions_count": len(bboxes),
                     "ads_removed_count": len(detected_ads),
                     "ads_removed": [a.to_dict() for a in detected_ads],
                     "companion_short": companion_short_data,

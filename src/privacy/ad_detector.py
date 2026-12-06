@@ -60,9 +60,15 @@ class AdDetector:
         "play now",
         "play store",
         "google play",
+        "get it on google play",
         "app store",
         "advertisement",
         "playable",
+        "claim your bonus",
+        "significant risk",
+        "mutual fund",
+        "demat",
+        "groww",
     ]
 
     def __init__(
@@ -214,7 +220,8 @@ class AdDetector:
         except ImportError:
             raise RuntimeError("google-genai package not installed.")
 
-        keyframes = self.extract_keyframes(video_path, interval_seconds=self.sample_interval, max_frames=35)
+        target_frames = min(90, max(35, int(total_duration // 15)))
+        keyframes = self.extract_keyframes(video_path, interval_seconds=self.sample_interval, max_frames=target_frames)
         if not keyframes:
             return []
 
@@ -324,7 +331,8 @@ class AdDetector:
 
     def detect_ads_heuristically(self, video_path: Path, total_duration: float) -> List[AdSegment]:
         """Detects advertisements heuristically using OCR text matching and HUD signature checks."""
-        keyframes = self.extract_keyframes(video_path, interval_seconds=2.0, max_frames=60)
+        target_frames = min(180, max(60, int(total_duration // 12)))
+        keyframes = self.extract_keyframes(video_path, interval_seconds=2.0, max_frames=target_frames)
         if not keyframes:
             return []
 

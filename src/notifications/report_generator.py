@@ -58,7 +58,8 @@ class WeeklyReportGenerator:
         episodes = []
         total_duration_sec = 0.0
         subtitles_count = 0
-        privacy_count = 0
+        privacy_scans_count = 0
+        privacy_redacted_count = 0
 
         for r in weekly_records:
             details = r.get("details", {})
@@ -67,8 +68,12 @@ class WeeklyReportGenerator:
 
             if details.get("subtitles_burned"):
                 subtitles_count += 1
-            if details.get("privacy_redacted"):
-                privacy_count += 1
+            if details.get("privacy_scanned") or details.get("privacy_redacted"):
+                privacy_scans_count += 1
+            if details.get("privacy_redactions_count", 0) > 0 or (
+                details.get("privacy_scanned") and details.get("privacy_redacted")
+            ):
+                privacy_redacted_count += 1
 
             title_cands = details.get("title_candidates", {})
             title = (
@@ -127,7 +132,8 @@ class WeeklyReportGenerator:
                 "success_rate_percent": success_rate,
                 "total_duration_minutes": round(total_duration_sec / 60, 1),
                 "subtitles_burned_count": subtitles_count,
-                "privacy_redacted_count": privacy_count,
+                "privacy_scanned_count": privacy_scans_count,
+                "privacy_redacted_count": privacy_redacted_count,
             },
             "episodes": episodes,
             "errors": errors,
@@ -159,7 +165,8 @@ class WeeklyReportGenerator:
             f"- **Pipeline Success Rate**: `{pipe.get('success_rate_percent', 100.0)}%`",
             f"- **Total Footage Rendered**: `{pipe.get('total_duration_minutes', 0.0)} mins`",
             f"- **Subtitles Burned**: `{pipe.get('subtitles_burned_count', 0)}`",
-            f"- **Privacy Scans Completed**: `{pipe.get('privacy_redacted_count', 0)}`",
+            f"- **Privacy Scans Completed**: `{pipe.get('privacy_scanned_count', pipe.get('privacy_redacted_count', 0))}`",
+            f"- **Videos With PII Blurred**: `{pipe.get('privacy_redacted_count', 0)}`",
             "",
         ]
 
