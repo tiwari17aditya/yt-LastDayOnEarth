@@ -522,8 +522,8 @@
       "title": "MYTHIC GEAR FOUND?! - Ep #164 | LDoE Survival #Shorts",
       "scheduled_publish_time_utc": "2026-12-06T23:30:00Z",
       "scheduled_publish_time_ist": "07 Dec 2026, 05:00 AM IST",
-      "privacy_status": "private",
-      "status": "SCHEDULED",
+      "privacy_status": "public",
+      "status": "PUBLISHED",
       "youtube_url": "https://youtu.be/4EA9JnRh8ic",
       "enqueued_at_utc": "2026-12-04T20:11:48Z"
     },
@@ -533,8 +533,8 @@
       "title": "Survival Frontier Day 165 | LDoE #165",
       "scheduled_publish_time_utc": "2026-12-07T09:30:00Z",
       "scheduled_publish_time_ist": "07 Dec 2026, 03:00 PM IST",
-      "privacy_status": "private",
-      "status": "SCHEDULED",
+      "privacy_status": "public",
+      "status": "PUBLISHED",
       "youtube_url": "https://youtu.be/2zSEeCGAfoU",
       "enqueued_at_utc": "2026-12-05T15:50:19Z"
     },
@@ -592,7 +592,29 @@
       "status": "SCHEDULED",
       "youtube_url": "https://youtu.be/39ljmbfvCUw",
       "enqueued_at_utc": "2026-12-06T15:08:17Z"
+    },
+    {
+      "episode_number": 167,
+      "video_id": "Nu5_llJ-1cU",
+      "title": "Survival Frontier Day 167 | LDoE #167",
+      "scheduled_publish_time_utc": "2026-12-09T09:30:00Z",
+      "scheduled_publish_time_ist": "09 Dec 2026, 03:00 PM IST",
+      "privacy_status": "private",
+      "status": "SCHEDULED",
+      "youtube_url": "https://youtu.be/Nu5_llJ-1cU",
+      "enqueued_at_utc": "2026-12-07T17:31:00Z"
+    },
+    {
+      "episode_number": 167,
+      "video_id": "eJ-ioCM3KfE",
+      "title": "RED CRATE JACKPOT! - Ep #167 | LDoE Survival #Shorts",
+      "scheduled_publish_time_utc": "2026-12-09T17:30:00Z",
+      "scheduled_publish_time_ist": "09 Dec 2026, 11:00 PM IST",
+      "privacy_status": "private",
+      "status": "SCHEDULED",
+      "youtube_url": "https://youtu.be/eJ-ioCM3KfE",
+      "enqueued_at_utc": "2026-12-07T17:32:01Z"
     }
   ],
-  "last_updated_utc": "2026-12-06T15:08:17Z"
+  "last_updated_utc": "2026-12-07T17:32:01Z"
 }
