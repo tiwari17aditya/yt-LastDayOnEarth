@@ -6024,5 +6024,87 @@
       },
       "md5_checksum": "50f2390c1ce98df6d2d1b1124a6395a5"
     }
+  },
+  {
+    "job_id": "job_20261208_182753",
+    "timestamp": "2026-12-08T18:27:53.533182+00:00",
+    "input_filename": "ScreenRecording_11-09-2026 14-40-09_1.mp4",
+    "output_filename": "ScreenRecording_11-09-2026_14-40-09_1_Processed_08122026.mp4",
+    "status": "SUCCESS",
+    "video_id": "3iN2lDe12Hs",
+    "youtube_url": "https://youtu.be/3iN2lDe12Hs",
+    "details": {
+      "video_id": "3iN2lDe12Hs",
+      "youtube_url": "https://youtu.be/3iN2lDe12Hs",
+      "scheduled_publish_time_utc": "2026-12-10T09:30:00Z",
+      "scheduled_publish_time_ist": "10 Dec 2026, 03:00 PM IST",
+      "privacy_status": "private",
+      "video_output": "output/ScreenRecording_11-09-2026_14-40-09_1_Processed_08122026.mp4",
+      "metadata_output": "output/ScreenRecording_11-09-2026_14-40-09_1_Processed_08122026_metadata.json",
+      "thumbnail_output": "output/ScreenRecording_11-09-2026_14-40-09_1_Processed_08122026_thumbnail.jpg",
+      "title_candidates": {
+        "action_hook": "Sector Infiltration Run! | LDoE #168",
+        "curiosity": "Can We Survive Sector Infiltration Run? | LDoE #168",
+        "walkthrough": "Day 168: Sector Infiltration Run | LDoE #168",
+        "search_guide": "Best Base Storage Layout Guide | LDoE #168"
+      },
+      "duration_seconds": 1525.31288,
+      "soundtrack_tracks": [
+        "Clear Waters",
+        "Fretless",
+        "Constance",
+        "Clean Soul",
+        "Somewhere Sunny",
+        "Pamgaea",
+        "Carefree",
+        "Shores of Avalon"
+      ],
+      "subtitles_burned": true,
+      "privacy_redacted": true,
+      "ads_removed_count": 0,
+      "ads_removed": [],
+      "companion_short": {
+        "path": "data/shorts/short_ep168_ScreenRecording_11-09-2026_14-40-09_1_Processed_08122026.mp4",
+        "youtube_url": "https://youtu.be/7suo23ECIEc",
+        "video_id": "7suo23ECIEc",
+        "viral_moment": {
+          "start_time": 1017.9,
+          "duration": 35.0,
+          "headline": "RED CRATE JACKPOT!",
+          "subtitle": "BUNKER ALFA REWARDS",
+          "hook_type": "rare_loot",
+          "urgency_badge": "\ud83d\udd25 INSANE BUNKER DROP! \ud83d\udd25"
+        },
+        "all_shorts": [
+          {
+            "path": "data/shorts/short_ep168_ScreenRecording_11-09-2026_14-40-09_1_Processed_08122026.mp4",
+            "youtube_url": "https://youtu.be/7suo23ECIEc",
+            "video_id": "7suo23ECIEc",
+            "viral_moment": {
+              "start_time": 1017.9,
+              "duration": 35.0,
+              "headline": "RED CRATE JACKPOT!",
+              "subtitle": "BUNKER ALFA REWARDS",
+              "hook_type": "rare_loot",
+              "urgency_badge": "\ud83d\udd25 INSANE BUNKER DROP! \ud83d\udd25"
+            }
+          },
+          {
+            "path": "data/shorts/short_ep168_clip2_ScreenRecording_11-09-2026_14-40-09_1_Processed_08122026.mp4",
+            "youtube_url": "https://youtu.be/olMBnM37O0E",
+            "video_id": "olMBnM37O0E",
+            "viral_moment": {
+              "start_time": 1356.2,
+              "duration": 35.0,
+              "headline": "MYTHIC GEAR FOUND?!",
+              "subtitle": "HIGH-TIER LOOT UNBOXING",
+              "hook_type": "rare_loot",
+              "urgency_badge": "\ud83d\udd25 TOP TIER DROP FOUND! \ud83d\udd25"
+            }
+          }
+        ]
+      },
+      "md5_checksum": "a38cc128cbd89438475dd6725dfc9706"
+    }
   }
 ]
