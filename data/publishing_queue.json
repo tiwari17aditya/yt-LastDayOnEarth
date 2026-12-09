@@ -577,8 +577,8 @@
       "title": "SURVIVAL CLUTCH?! - Ep #166 | LDoE Survival #Shorts",
       "scheduled_publish_time_utc": "2026-12-08T17:30:00Z",
       "scheduled_publish_time_ist": "08 Dec 2026, 11:00 PM IST",
-      "privacy_status": "private",
-      "status": "SCHEDULED",
+      "privacy_status": "public",
+      "status": "PUBLISHED",
       "youtube_url": "https://youtu.be/56_fprmM4lE",
       "enqueued_at_utc": "2026-12-06T15:08:13Z"
     },
@@ -588,8 +588,8 @@
       "title": "WASTELAND SHOWDOWN! - Ep #166 | LDoE Survival #Shorts",
       "scheduled_publish_time_utc": "2026-12-09T03:30:00Z",
       "scheduled_publish_time_ist": "09 Dec 2026, 09:00 AM IST",
-      "privacy_status": "private",
-      "status": "SCHEDULED",
+      "privacy_status": "public",
+      "status": "PUBLISHED",
       "youtube_url": "https://youtu.be/39ljmbfvCUw",
       "enqueued_at_utc": "2026-12-06T15:08:17Z"
     },
@@ -599,8 +599,8 @@
       "title": "Survival Frontier Day 167 | LDoE #167",
       "scheduled_publish_time_utc": "2026-12-09T09:30:00Z",
       "scheduled_publish_time_ist": "09 Dec 2026, 03:00 PM IST",
-      "privacy_status": "private",
-      "status": "SCHEDULED",
+      "privacy_status": "public",
+      "status": "PUBLISHED",
       "youtube_url": "https://youtu.be/Nu5_llJ-1cU",
       "enqueued_at_utc": "2026-12-07T17:31:00Z"
     },
@@ -610,8 +610,8 @@
       "title": "RED CRATE JACKPOT! - Ep #167 | LDoE Survival #Shorts",
       "scheduled_publish_time_utc": "2026-12-09T17:30:00Z",
       "scheduled_publish_time_ist": "09 Dec 2026, 11:00 PM IST",
-      "privacy_status": "private",
-      "status": "SCHEDULED",
+      "privacy_status": "public",
+      "status": "PUBLISHED",
       "youtube_url": "https://youtu.be/eJ-ioCM3KfE",
       "enqueued_at_utc": "2026-12-07T17:32:01Z"
     },
@@ -647,7 +647,40 @@
       "status": "SCHEDULED",
       "youtube_url": "https://youtu.be/olMBnM37O0E",
       "enqueued_at_utc": "2026-12-08T18:27:52Z"
+    },
+    {
+      "episode_number": 169,
+      "video_id": "i39kvKUOULc",
+      "title": "Survival Frontier Day 169 | LDoE #169",
+      "scheduled_publish_time_utc": "2026-12-11T09:30:00Z",
+      "scheduled_publish_time_ist": "11 Dec 2026, 03:00 PM IST",
+      "privacy_status": "private",
+      "status": "SCHEDULED",
+      "youtube_url": "https://youtu.be/i39kvKUOULc",
+      "enqueued_at_utc": "2026-12-09T20:17:17Z"
+    },
+    {
+      "episode_number": 169,
+      "video_id": "sB9Wo699xRk",
+      "title": "RED CRATE JACKPOT! - Ep #169 | LDoE Survival #Shorts",
+      "scheduled_publish_time_utc": "2026-12-11T17:30:00Z",
+      "scheduled_publish_time_ist": "11 Dec 2026, 11:00 PM IST",
+      "privacy_status": "private",
+      "status": "SCHEDULED",
+      "youtube_url": "https://youtu.be/sB9Wo699xRk",
+      "enqueued_at_utc": "2026-12-09T20:19:14Z"
+    },
+    {
+      "episode_number": 169,
+      "video_id": "GMN6USv3i5U",
+      "title": "SURVIVAL CLUTCH?! - Ep #169 | LDoE Survival #Shorts",
+      "scheduled_publish_time_utc": "2026-12-12T03:30:00Z",
+      "scheduled_publish_time_ist": "12 Dec 2026, 09:00 AM IST",
+      "privacy_status": "private",
+      "status": "SCHEDULED",
+      "youtube_url": "https://youtu.be/GMN6USv3i5U",
+      "enqueued_at_utc": "2026-12-09T20:19:18Z"
     }
   ],
-  "last_updated_utc": "2026-12-08T18:27:52Z"
+  "last_updated_utc": "2026-12-09T20:19:18Z"
 }

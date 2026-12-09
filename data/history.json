@@ -6106,5 +6106,86 @@
       },
       "md5_checksum": "a38cc128cbd89438475dd6725dfc9706"
     }
+  },
+  {
+    "job_id": "job_20261209_201919",
+    "timestamp": "2026-12-09T20:19:19.341644+00:00",
+    "input_filename": "ScreenRecording_11-09-2026 16-57-20_1.mp4",
+    "output_filename": "ScreenRecording_11-09-2026_16-57-20_1_Processed_09122026.mp4",
+    "status": "SUCCESS",
+    "video_id": "i39kvKUOULc",
+    "youtube_url": "https://youtu.be/i39kvKUOULc",
+    "details": {
+      "video_id": "i39kvKUOULc",
+      "youtube_url": "https://youtu.be/i39kvKUOULc",
+      "scheduled_publish_time_utc": "2026-12-11T09:30:00Z",
+      "scheduled_publish_time_ist": "11 Dec 2026, 03:00 PM IST",
+      "privacy_status": "private",
+      "video_output": "output/ScreenRecording_11-09-2026_16-57-20_1_Processed_09122026.mp4",
+      "metadata_output": "output/ScreenRecording_11-09-2026_16-57-20_1_Processed_09122026_metadata.json",
+      "thumbnail_output": "output/ScreenRecording_11-09-2026_16-57-20_1_Processed_09122026_thumbnail.jpg",
+      "title_candidates": {
+        "action_hook": "Zombie Horde Defense! | LDoE #169",
+        "curiosity": "Can We Survive Zombie Horde Defense? | LDoE #169",
+        "walkthrough": "Day 169: Zombie Horde Defense | LDoE #169",
+        "search_guide": "Best Base Storage Layout Guide | LDoE #169"
+      },
+      "duration_seconds": 1060.304422,
+      "soundtrack_tracks": [
+        "Sneaky Snitch",
+        "Pamgaea",
+        "Urban Gauntlet",
+        "Volatile Reaction",
+        "Pamgaea",
+        "Volatile Reaction",
+        "Decisions"
+      ],
+      "subtitles_burned": true,
+      "privacy_redacted": true,
+      "ads_removed_count": 0,
+      "ads_removed": [],
+      "companion_short": {
+        "path": "data/shorts/short_ep169_ScreenRecording_11-09-2026_16-57-20_1_Processed_09122026.mp4",
+        "youtube_url": "https://youtu.be/sB9Wo699xRk",
+        "video_id": "sB9Wo699xRk",
+        "viral_moment": {
+          "start_time": 120.5,
+          "duration": 35.0,
+          "headline": "RED CRATE JACKPOT!",
+          "subtitle": "BUNKER ALFA REWARDS",
+          "hook_type": "rare_loot",
+          "urgency_badge": "\ud83d\udd25 INSANE BUNKER DROP! \ud83d\udd25"
+        },
+        "all_shorts": [
+          {
+            "path": "data/shorts/short_ep169_ScreenRecording_11-09-2026_16-57-20_1_Processed_09122026.mp4",
+            "youtube_url": "https://youtu.be/sB9Wo699xRk",
+            "video_id": "sB9Wo699xRk",
+            "viral_moment": {
+              "start_time": 120.5,
+              "duration": 35.0,
+              "headline": "RED CRATE JACKPOT!",
+              "subtitle": "BUNKER ALFA REWARDS",
+              "hook_type": "rare_loot",
+              "urgency_badge": "\ud83d\udd25 INSANE BUNKER DROP! \ud83d\udd25"
+            }
+          },
+          {
+            "path": "data/shorts/short_ep169_clip2_ScreenRecording_11-09-2026_16-57-20_1_Processed_09122026.mp4",
+            "youtube_url": "https://youtu.be/GMN6USv3i5U",
+            "video_id": "GMN6USv3i5U",
+            "viral_moment": {
+              "start_time": 590.4,
+              "duration": 35.0,
+              "headline": "SURVIVAL CLUTCH?!",
+              "subtitle": "INTENSE WASTELAND RUN",
+              "hook_type": "highlight",
+              "urgency_badge": "\ud83d\udea8 WAIT FOR IT... \ud83d\udea8"
+            }
+          }
+        ]
+      },
+      "md5_checksum": "973395584c0d3393e5456c09a23b7768"
+    }
   }
 ]
