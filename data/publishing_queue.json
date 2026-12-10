@@ -621,8 +621,8 @@
       "title": "Survival Frontier Day 168 | LDoE #168",
       "scheduled_publish_time_utc": "2026-12-10T09:30:00Z",
       "scheduled_publish_time_ist": "10 Dec 2026, 03:00 PM IST",
-      "privacy_status": "private",
-      "status": "SCHEDULED",
+      "privacy_status": "public",
+      "status": "PUBLISHED",
       "youtube_url": "https://youtu.be/3iN2lDe12Hs",
       "enqueued_at_utc": "2026-12-08T18:26:02Z"
     },
@@ -632,8 +632,8 @@
       "title": "RED CRATE JACKPOT! - Ep #168 | LDoE Survival #Shorts",
       "scheduled_publish_time_utc": "2026-12-10T17:30:00Z",
       "scheduled_publish_time_ist": "10 Dec 2026, 11:00 PM IST",
-      "privacy_status": "private",
-      "status": "SCHEDULED",
+      "privacy_status": "public",
+      "status": "PUBLISHED",
       "youtube_url": "https://youtu.be/7suo23ECIEc",
       "enqueued_at_utc": "2026-12-08T18:27:48Z"
     },
@@ -680,7 +680,40 @@
       "status": "SCHEDULED",
       "youtube_url": "https://youtu.be/GMN6USv3i5U",
       "enqueued_at_utc": "2026-12-09T20:19:18Z"
+    },
+    {
+      "episode_number": 170,
+      "video_id": "g07tOY5s0N0",
+      "title": "Survival Frontier Day 170 | LDoE #170",
+      "scheduled_publish_time_utc": "2026-12-12T05:30:00Z",
+      "scheduled_publish_time_ist": "12 Dec 2026, 11:00 AM IST",
+      "privacy_status": "private",
+      "status": "SCHEDULED",
+      "youtube_url": "https://youtu.be/g07tOY5s0N0",
+      "enqueued_at_utc": "2026-12-10T22:13:45Z"
+    },
+    {
+      "episode_number": 170,
+      "video_id": "Q3d6eYoLPOM",
+      "title": "SURVIVAL CLUTCH?! - Ep #170 | LDoE Survival #Shorts",
+      "scheduled_publish_time_utc": "2026-12-12T13:30:00Z",
+      "scheduled_publish_time_ist": "12 Dec 2026, 07:00 PM IST",
+      "privacy_status": "private",
+      "status": "SCHEDULED",
+      "youtube_url": "https://youtu.be/Q3d6eYoLPOM",
+      "enqueued_at_utc": "2026-12-10T22:15:50Z"
+    },
+    {
+      "episode_number": 170,
+      "video_id": "iSyDAa0vxD4",
+      "title": "WASTELAND SHOWDOWN! - Ep #170 | LDoE Survival #Shorts",
+      "scheduled_publish_time_utc": "2026-12-12T23:30:00Z",
+      "scheduled_publish_time_ist": "13 Dec 2026, 05:00 AM IST",
+      "privacy_status": "private",
+      "status": "SCHEDULED",
+      "youtube_url": "https://youtu.be/iSyDAa0vxD4",
+      "enqueued_at_utc": "2026-12-10T22:15:56Z"
     }
   ],
-  "last_updated_utc": "2026-12-09T20:19:18Z"
+  "last_updated_utc": "2026-12-10T22:15:56Z"
 }
