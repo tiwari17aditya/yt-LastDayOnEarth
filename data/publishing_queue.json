@@ -643,8 +643,8 @@
       "title": "MYTHIC GEAR FOUND?! - Ep #168 | LDoE Survival #Shorts",
       "scheduled_publish_time_utc": "2026-12-11T03:30:00Z",
       "scheduled_publish_time_ist": "11 Dec 2026, 09:00 AM IST",
-      "privacy_status": "private",
-      "status": "SCHEDULED",
+      "privacy_status": "public",
+      "status": "PUBLISHED",
       "youtube_url": "https://youtu.be/olMBnM37O0E",
       "enqueued_at_utc": "2026-12-08T18:27:52Z"
     },
@@ -654,8 +654,8 @@
       "title": "Survival Frontier Day 169 | LDoE #169",
       "scheduled_publish_time_utc": "2026-12-11T09:30:00Z",
       "scheduled_publish_time_ist": "11 Dec 2026, 03:00 PM IST",
-      "privacy_status": "private",
-      "status": "SCHEDULED",
+      "privacy_status": "public",
+      "status": "PUBLISHED",
       "youtube_url": "https://youtu.be/i39kvKUOULc",
       "enqueued_at_utc": "2026-12-09T20:17:17Z"
     },
@@ -665,8 +665,8 @@
       "title": "RED CRATE JACKPOT! - Ep #169 | LDoE Survival #Shorts",
       "scheduled_publish_time_utc": "2026-12-11T17:30:00Z",
       "scheduled_publish_time_ist": "11 Dec 2026, 11:00 PM IST",
-      "privacy_status": "private",
-      "status": "SCHEDULED",
+      "privacy_status": "public",
+      "status": "PUBLISHED",
       "youtube_url": "https://youtu.be/sB9Wo699xRk",
       "enqueued_at_utc": "2026-12-09T20:19:14Z"
     },
@@ -713,7 +713,40 @@
       "status": "SCHEDULED",
       "youtube_url": "https://youtu.be/iSyDAa0vxD4",
       "enqueued_at_utc": "2026-12-10T22:15:56Z"
+    },
+    {
+      "episode_number": 171,
+      "video_id": "f4G_DpWiS7s",
+      "title": "Blueprint Upgrades! | LDoE #171",
+      "scheduled_publish_time_utc": "2026-12-13T05:30:00Z",
+      "scheduled_publish_time_ist": "13 Dec 2026, 11:00 AM IST",
+      "privacy_status": "private",
+      "status": "SCHEDULED",
+      "youtube_url": "https://youtu.be/f4G_DpWiS7s",
+      "enqueued_at_utc": "2026-12-11T22:36:58Z"
+    },
+    {
+      "episode_number": 171,
+      "video_id": "rJI9DsU-iNM",
+      "title": "RED CRATE JACKPOT! - Ep #171 | LDoE Survival #Shorts",
+      "scheduled_publish_time_utc": "2026-12-13T13:30:00Z",
+      "scheduled_publish_time_ist": "13 Dec 2026, 07:00 PM IST",
+      "privacy_status": "private",
+      "status": "SCHEDULED",
+      "youtube_url": "https://youtu.be/rJI9DsU-iNM",
+      "enqueued_at_utc": "2026-12-11T22:38:31Z"
+    },
+    {
+      "episode_number": 171,
+      "video_id": "afgv0x4wL3Q",
+      "title": "MYTHIC GEAR FOUND?! - Ep #171 | LDoE Survival #Shorts",
+      "scheduled_publish_time_utc": "2026-12-13T23:30:00Z",
+      "scheduled_publish_time_ist": "14 Dec 2026, 05:00 AM IST",
+      "privacy_status": "private",
+      "status": "SCHEDULED",
+      "youtube_url": "https://youtu.be/afgv0x4wL3Q",
+      "enqueued_at_utc": "2026-12-11T22:38:34Z"
     }
   ],
-  "last_updated_utc": "2026-12-10T22:15:56Z"
+  "last_updated_utc": "2026-12-11T22:38:34Z"
 }

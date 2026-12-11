@@ -1,6 +1,6 @@
 {
   "series_name": "Last Day on Earth: Survival",
-  "current_episode": 171,
+  "current_episode": 172,
   "completed_episodes": [
     {
       "episode": 1,
@@ -1160,6 +1160,13 @@
       "video_id": "g07tOY5s0N0",
       "youtube_url": "https://youtu.be/g07tOY5s0N0",
       "job_id": "g07tOY5s0N0"
+    },
+    {
+      "episode": 171,
+      "title": "Blueprint Upgrades! | LDoE #171",
+      "video_id": "f4G_DpWiS7s",
+      "youtube_url": "https://youtu.be/f4G_DpWiS7s",
+      "job_id": "f4G_DpWiS7s"
     }
   ]
 }
