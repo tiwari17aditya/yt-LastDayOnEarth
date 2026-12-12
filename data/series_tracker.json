@@ -1,6 +1,6 @@
 {
   "series_name": "Last Day on Earth: Survival",
-  "current_episode": 172,
+  "current_episode": 173,
   "completed_episodes": [
     {
       "episode": 1,
@@ -1167,6 +1167,13 @@
       "video_id": "f4G_DpWiS7s",
       "youtube_url": "https://youtu.be/f4G_DpWiS7s",
       "job_id": "f4G_DpWiS7s"
+    },
+    {
+      "episode": 172,
+      "title": "Survival Frontier Day 172 | LDoE #172",
+      "video_id": "Fq6VPLvgh58",
+      "youtube_url": "https://youtu.be/Fq6VPLvgh58",
+      "job_id": "Fq6VPLvgh58"
     }
   ]
 }
