@@ -103,7 +103,7 @@ def main() -> int:
         return 0
 
     title_mgr = TitleManager(
-        tracker_file=settings.processing.series_tracker_file,
+        tracker_file=settings.youtube.series_tracker_file,
         episode_numbering=settings.youtube.episode_numbering,
     )
     ep_num = args.episode or title_mgr.get_current_episode()
@@ -132,7 +132,7 @@ def main() -> int:
         video_duration=duration,
         settings=settings,
         processor=VideoProcessor(output_dir=zs_cfg.output_dir),
-        audio_mixer=AudioMixer(audio_dir=settings.processing.audio_dir),
+        audio_mixer=AudioMixer(library_path=settings.processing.music_library_file),
         thumbnail_gen=ThumbnailGenerator(output_dir=zs_cfg.output_dir),
         publisher=publisher,
         queue_mgr=queue_mgr,

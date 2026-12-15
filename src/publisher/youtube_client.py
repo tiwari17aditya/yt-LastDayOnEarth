@@ -61,6 +61,11 @@ class VideoPublishMetadata:
                 }
                 for e in self.events
             ]
+        if self.caption_tracks:
+            d["caption_tracks"] = {
+                str(lang): [str(track_info[0]), str(track_info[1])]
+                for lang, track_info in self.caption_tracks.items()
+            }
         return d
 
 

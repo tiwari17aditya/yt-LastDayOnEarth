@@ -180,7 +180,7 @@ def process_zone_segments_for_episode(
                 source_video=source_video_path,
                 segment=seg,
                 output_path=raw_clip_path,
-                preset=settings.processing.video_preset,
+                preset="ultrafast",
             )
 
             # Generate fresh subtitles & audio mix for the isolated zone clip
@@ -192,28 +192,24 @@ def process_zone_segments_for_episode(
 
             seg_audio_track = None
             try:
-                tracks = audio_mixer.select_tracks(target_duration=seg.duration)
-                seg_audio_track = out_root / f"{clip_stem}_bgm.m4a"
-                audio_mixer.build_audio_track(
-                    tracks=tracks,
+                seg_bgm_path = out_root / f"{clip_stem}_bgm.m4a"
+                seg_audio_track, _ = audio_mixer.create_random_loop_sequence(
                     target_duration=seg.duration,
-                    output_path=seg_audio_track,
+                    output_path=seg_bgm_path,
                 )
             except Exception as audio_err:
                 logger.warning(f"Zone clip audio build degraded ({audio_err}); preserving source audio.")
                 seg_audio_track = None
 
-            processor.render_video(
+            processor.render(
                 input_video=raw_clip_path,
                 output_video=rendered_clip_path,
                 subtitle_file=seg_ass_path if getattr(settings.processing, "burn_in_subtitles", False) else None,
-                audio_file=seg_audio_track,
-                blur_filter=blur_filter,
-                mix_with_game_audio=True,
-                game_audio_volume=0.80,
-                music_volume=0.10,
+                music_file=seg_audio_track,
+                privacy_filter=blur_filter,
+                ducking_db=settings.processing.audio_ducking_db,
                 preset=settings.processing.video_preset,
-                threads=settings.processing.ffmpeg_threads,
+                mute_raw_audio=settings.processing.mute_raw_audio,
             )
             if raw_clip_path.exists():
                 raw_clip_path.unlink(missing_ok=True)
@@ -250,6 +246,10 @@ def process_zone_segments_for_episode(
                 publish_at=zone_publish_at,
                 caption_tracks=seg_captions,
             )
+            try:
+                publisher.export_metadata_json(zone_meta, out_root / f"{clip_stem}_metadata.json")
+            except Exception as eme:
+                logger.warning(f"Could not export zone metadata JSON for {clip_stem}: {eme}")
 
             zone_url = "N/A (Local execution)"
             zone_video_id = ""
