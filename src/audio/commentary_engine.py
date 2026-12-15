@@ -1020,10 +1020,13 @@ class CommentaryEngine:
                     boundary="WordBoundary",
                 )
                 try:
-                    await communicate.save(str(output_path), metadata_fname=str(meta_path))
+                    await asyncio.wait_for(
+                        communicate.save(str(output_path), metadata_fname=str(meta_path)),
+                        timeout=25.0,
+                    )
                 except TypeError:
                     # Compatibility fallback if a test mock overrides save() with single-arg signature
-                    await communicate.save(str(output_path))
+                    await asyncio.wait_for(communicate.save(str(output_path)), timeout=25.0)
 
                 cue.word_timings = self._parse_word_boundaries(meta_path)
                 dur = self._probe_audio_duration(output_path)
