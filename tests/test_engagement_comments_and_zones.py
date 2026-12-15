@@ -274,3 +274,28 @@ def test_zone_splitting_settings_defaults():
     assert s.zone_splitting.min_segment_seconds == 90.0
     assert s.zone_splitting.separate_shorts_playlists is True
     assert callable(run_pipeline)
+
+
+def test_zone_splitter_ocr_brackets_and_ios_noise_guard():
+    """Offline OCR classifier ignores iOS AirDrop popups and propagates re-entry brackets cleanly."""
+    pairs = [
+        (0.0, "Home WALLS Wooden walls assemble the drone"),
+        (60.0, "Wi-Fi Tiwari5G AirDrop Receiving Off Bluetooth Not Connected"),
+        (120.0, "Global Map Energy 73/200"),
+        (140.0, "Abandoned factory SNOWSTORM loading"),
+        (200.0, "INVENTORY USE SPLIT STORAGE TAKE ALL"),
+        (260.0, "f Energy CURRENT LOCATION: ABANDONED FACTORY ENTER"),
+        (275.0, "Floater Bloater AUTO tap to chat"),
+        (400.0, "Global Map TEMPERATURE Energy 59/200"),
+    ]
+    samples = ZoneSplitter.propagate_ocr_brackets(pairs)
+    splitter = ZoneSplitter(min_segment_seconds=60.0, merge_gap_seconds=25.0, boundary_pad_seconds=0.0)
+    segments = splitter.merge_and_filter_segments(
+        samples=samples,
+        duration=450.0,
+        source_label="local_ocr_scan",
+    )
+    assert len(segments) == 1
+    assert segments[0].zone_id == "abandoned_factory"
+    assert segments[0].start_time == 140.0
+    assert segments[0].end_time == 400.0

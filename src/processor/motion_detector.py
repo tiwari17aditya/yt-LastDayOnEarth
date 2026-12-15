@@ -180,20 +180,31 @@ class MotionDetector(BaseMotionDetector):
         video_path: Path,
         min_idle_duration: float,
         sample_fps: float = 2.0,
-    ) -> List[IdleSegment]:
+        keyframe_only: bool = False,
+    ) -> Optional[List[IdleSegment]]:
         """Fast native FFmpeg freezedetect engine with hardware-accelerated frame sampling."""
-        cmd = [
-            "ffmpeg",
-            "-nostdin",
+        cmd = ["ffmpeg", "-nostdin"]
+        if keyframe_only:
+            # Skip inter-frames so 60+ min 60fps streams scan ~10-14x faster
+            cmd.extend(["-skip_frame", "nokey"])
+        vf = (
+            f"scale=320:180,freezedetect=n=-45dB:d={min_idle_duration:.1f}"
+            if keyframe_only
+            else f"scale=320:180,fps={sample_fps:.1f},freezedetect=n=-45dB:d={min_idle_duration:.1f}"
+        )
+        cmd.extend([
             "-i", str(video_path),
             "-an",
-            "-vf", f"scale=320:180,fps={sample_fps:.1f},freezedetect=n=-45dB:d={min_idle_duration:.1f}",
+            "-vf", vf,
             "-map", "0:v:0",
             "-f", "null",
             "-",
-        ]
+        ])
         try:
             res = subprocess.run(cmd, capture_output=True, text=True, timeout=1800)
+            if res.returncode != 0:
+                logger.warning(f"FFmpeg freezedetect exited with code {res.returncode}")
+                return None
             output = res.stderr or ""
             idle_segments: List[IdleSegment] = []
 
@@ -216,7 +227,7 @@ class MotionDetector(BaseMotionDetector):
             return idle_segments
         except Exception as fe:
             logger.warning(f"FFmpeg freezedetect failed: {fe}")
-            return []
+            return None
 
     def detect_idle_segments(
         self,
@@ -234,7 +245,9 @@ class MotionDetector(BaseMotionDetector):
             f"(min_duration: {min_idle_duration}s, threshold: {motion_threshold})"
         )
 
-        detected_segments: List[IdleSegment] = []
+        duration = self.get_video_duration(video_path)
+        use_keyframe_only = duration > 600.0
+        detected_segments: Optional[List[IdleSegment]] = None
         # Attempt ultra-fast native FFmpeg freezedetect first
         try:
             sample_fps = max(1.0, round(1.0 / sample_interval, 1)) if sample_interval > 0 else 2.0
@@ -242,13 +255,14 @@ class MotionDetector(BaseMotionDetector):
                 video_path=video_path,
                 min_idle_duration=min_idle_duration,
                 sample_fps=sample_fps,
+                keyframe_only=use_keyframe_only,
             )
         except Exception as fe:
             logger.warning(f"FFmpeg freezedetect error: {fe}. Falling back to sequential OpenCV.")
-            detected_segments = []
+            detected_segments = None
 
-        # Fallback to sequential OpenCV if FFmpeg produced no results or failed
-        if not detected_segments:
+        # Fallback to sequential OpenCV if FFmpeg errored OR found nothing on short clips
+        if detected_segments is None or (not detected_segments and not use_keyframe_only):
             try:
                 detected_segments = self._detect_with_opencv(
                     video_path=video_path,
@@ -258,6 +272,7 @@ class MotionDetector(BaseMotionDetector):
                 )
             except Exception as oe:
                 logger.warning(f"OpenCV motion detection error: {oe}")
+                detected_segments = detected_segments or []
 
         # Merge segments separated by tiny gaps (< 1.0s)
         if not detected_segments:

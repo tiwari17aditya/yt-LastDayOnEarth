@@ -149,6 +149,24 @@ ZONE_REGISTRY: Tuple[ZoneDefinition, ...] = (
         priority=2,
     ),
     ZoneDefinition(
+        zone_id="abandoned_factory",
+        zone_name="Abandoned Factory",
+        category="fixed",
+        playlist_title="Last Day on Earth: Survival — Abandoned Factory",
+        shorts_playlist_title="Last Day on Earth: Survival — Abandoned Factory Shorts",
+        keywords=("abandoned factory",),
+        priority=2,
+    ),
+    ZoneDefinition(
+        zone_id="transport_hub",
+        zone_name="Transport Hub",
+        category="fixed",
+        playlist_title="Last Day on Earth: Survival — Transport Hub",
+        shorts_playlist_title="Last Day on Earth: Survival — Transport Hub Shorts",
+        keywords=("transport hub", "armored transport", "freight terminal"),
+        priority=1,
+    ),
+    ZoneDefinition(
         zone_id="event_rest_stop",
         zone_name="Rest Stop",
         category="event",
@@ -231,6 +249,15 @@ ZONE_REGISTRY: Tuple[ZoneDefinition, ...] = (
             "shelter",
             "blueprint",
             "crafting planks",
+            "assemble the drone",
+            "docking station",
+            "recycler",
+            "campfire",
+            "chopper luggage",
+            "rooms limit",
+            "moulder",
+            "home walls",
+            "settlement",
         ),
         priority=99,
     ),
@@ -353,7 +380,7 @@ class ZoneSplitter(BaseZoneSegmenter):
         best_score = 0
         for z in ZONE_REGISTRY:
             for kw in z.keywords:
-                if kw in cleaned:
+                if re.search(rf"(?<![a-z0-9]){re.escape(kw)}(?![a-z0-9])", cleaned):
                     # Prefer longer/more specific phrase matches (e.g. "crooked creek" > "farm")
                     score = len(kw) + (20 if z.category in ("fixed", "event") else 5)
                     if score > best_score:
@@ -690,6 +717,268 @@ class ZoneSplitter(BaseZoneSegmenter):
 
         return segments
 
+    @staticmethod
+    def _clean_ocr_noise(raw_text: str) -> str:
+        """Strips iOS Control Center phrases and pinned quest log lines that appear on every HUD."""
+        txt = re.sub(r"\s+", " ", (raw_text or "").lower()).strip()
+        if any(p in txt for p in ("airdrop receiving off", "airdrop receiving on", "bluetooth not connected")):
+            txt = txt.replace("airdrop receiving off", "").replace("airdrop receiving on", "")
+        return txt
+
+    @classmethod
+    def classify_ocr_frame(cls, raw_text: str) -> Tuple[Optional[ZoneDefinition], bool]:
+        """Classifies a raw frame OCR string into `(ZoneDefinition | None, is_explicit_boundary)`.
+
+        Distinguishes Global Map (`Energy XX/200`), Home/Settlement crafting HUD, loading-screen
+        location banners (`Abandoned factory`, `Crooked Creek Farm`, etc.) from neutral inventory/combat frames.
+        """
+        txt = cls._clean_ocr_noise(raw_text)
+        if not txt:
+            return None, False
+
+        # Ignore mobile OS popups / full-screen ad screens so they never split an active zone run
+        if any(m in txt for m in ("app store", "google gemini", "game overlay", "wi-fi", "mobile data")):
+            return None, False
+
+        # Global map travel screen detection (handles OCR mangling '/200' -> '/20', '/20v', timer '6h 40m')
+        if "global map" in txt or (
+            "energy" in txt
+            and (
+                re.search(r"\b\d{1,3}/20\w*\b", txt)
+                or re.search(r"\b\d+h\s+\d+m\b", txt)
+                or "find the stolen caps" in txt
+                or "another day" in txt
+            )
+        ):
+            return ZONE_BY_ID["global_map"], True
+
+        # Loading screen explicitly naming Home or Settlement
+        if ("settlement" in txt and any(t in txt for t in ("acid", "spores", "infect", "temperature"))) or (
+            "home" in txt and any(t in txt for t in ("walls", "horde", "raiders"))
+        ):
+            return ZONE_BY_ID["home_base"], True
+
+        # Specific fixed/event loading banner or exclusive combat/location keywords
+        zdef = cls.classify_text_to_zone(txt)
+        if zdef is not None:
+            is_boundary = zdef.category == "excluded" or any(
+                tip in txt for tip in ("snowstorm", "temperature", "loading", "basement", "floor")
+            ) or zdef.category in ("fixed", "event")
+            return zdef, is_boundary
+
+        # Strong Home Base HUD markers (drone quest & base crafting/furniture)
+        if any(
+            h in txt
+            for h in (
+                "assemble the drone",
+                "melting",
+                "campfire",
+                "recycler",
+                "chopper luggage",
+                "cat tree",
+                "unknown box",
+                "military locker",
+            )
+        ):
+            return ZONE_BY_ID["home_base"], True
+
+        # Neutral combat / inventory frame (CHEST, INVENTORY, Floater Bloater, AUTO)
+        return None, False
+
+    @classmethod
+    def propagate_ocr_brackets(
+        cls,
+        frame_ocr_pairs: List[Tuple[float, str]],
+    ) -> List[TimelineSample]:
+        """Propagates zone labels across neutral combat/inventory frames inside map-bounded brackets."""
+        samples: List[TimelineSample] = []
+        active_zone: Optional[ZoneDefinition] = None
+        pending_enter_zone: Optional[ZoneDefinition] = None
+        last_boundary_idx = 0
+
+        for ts, raw_text in frame_ocr_pairs:
+            cleaned = cls._clean_ocr_noise(raw_text)
+            zdef, _ = cls.classify_ocr_frame(raw_text)
+
+            # On Global Map, record any zone mentioned with "CURRENT LOCATION: <ZONE> ... ENTER"
+            if zdef is not None and zdef.zone_id == "global_map":
+                if "current location" in cleaned and "enter" in cleaned:
+                    loc_part = cleaned.split("current location", 1)[1]
+                    entered = cls.classify_text_to_zone(loc_part)
+                    if entered and entered.category in ("fixed", "event", "resource"):
+                        pending_enter_zone = entered
+                elif "destination" in cleaned:
+                    pending_enter_zone = None
+            elif zdef is not None and zdef.category == "excluded":
+                pending_enter_zone = None
+
+            if zdef is not None:
+                if zdef.category in ("fixed", "event", "resource"):
+                    # Wait: if "Energy" / "Global Map" wasn't on screen yet (e.g. truncated HUD banner with CURRENT LOCATION + ENTER)
+                    if "current location" in cleaned and "enter" in cleaned:
+                        pending_enter_zone = zdef
+                    # Back-label neutral outside frames in current bracket if they were unclassified
+                    for k in range(last_boundary_idx, len(samples)):
+                        if samples[k].description == "__neutral__":
+                            samples[k] = TimelineSample(
+                                timestamp=samples[k].timestamp,
+                                zone_id=zdef.zone_id,
+                                zone_name=zdef.zone_name,
+                                category=zdef.category,
+                                confidence=0.75,
+                                description=f"{zdef.zone_name} (bracket)",
+                            )
+                    active_zone = zdef
+                else:
+                    # Global Map or Home Base terminates active outside-zone bracket
+                    active_zone = zdef
+                    last_boundary_idx = len(samples) + 1
+
+                samples.append(
+                    TimelineSample(
+                        timestamp=ts,
+                        zone_id=zdef.zone_id,
+                        zone_name=zdef.zone_name,
+                        category=zdef.category,
+                        confidence=0.90,
+                        description=raw_text[:80],
+                    )
+                )
+            else:
+                if active_zone is not None and active_zone.zone_id == "global_map" and pending_enter_zone is not None:
+                    active_zone = pending_enter_zone
+                    pending_enter_zone = None
+
+                if active_zone is not None and active_zone.category in ("fixed", "event", "resource"):
+                    samples.append(
+                        TimelineSample(
+                            timestamp=ts,
+                            zone_id=active_zone.zone_id,
+                            zone_name=active_zone.zone_name,
+                            category=active_zone.category,
+                            confidence=0.80,
+                            description=f"{active_zone.zone_name} active",
+                        )
+                    )
+                else:
+                    samples.append(
+                        TimelineSample(
+                            timestamp=ts,
+                            zone_id="home_base",
+                            zone_name="Home Base",
+                            category="excluded",
+                            confidence=0.50,
+                            description="__neutral__",
+                        )
+                    )
+        return samples
+
+    def _sample_zone_timeline_ocr(
+        self,
+        video_path: Path,
+        duration: float,
+        interval_sec: float = 20.0,
+    ) -> Optional[List[TimelineSample]]:
+        """Offline fast-seek FFmpeg + chunked OCR zone detector (zero Gemini API cost)."""
+        if not video_path.exists() or duration <= 0:
+            return None
+
+        import shutil
+        import uuid
+        from concurrent.futures import ThreadPoolExecutor
+        from src.privacy.ad_detector import AdDetector
+
+        scan_dir = video_path.parent / f".zone_ocr_{uuid.uuid4().hex[:8]}"
+        scan_dir.mkdir(parents=True, exist_ok=True)
+        try:
+            timestamps = []
+            cur_t = 0.0
+            while cur_t < duration:
+                timestamps.append(round(cur_t, 2))
+                cur_t += interval_sec
+
+            def _extract_and_ocr(ts_list: List[float], prefix: str) -> List[Tuple[float, str]]:
+                def _grab(idx_ts: Tuple[int, float]) -> Optional[Tuple[int, float, Path]]:
+                    idx, ts = idx_ts
+                    fp = scan_dir / f"{prefix}_{idx:05d}.jpg"
+                    cmd = [
+                        "ffmpeg",
+                        "-y",
+                        "-ss", f"{ts:.2f}",
+                        "-i", str(video_path),
+                        "-vframes", "1",
+                        "-vf", "scale=1280:-1",
+                        "-q:v", "4",
+                        str(fp),
+                    ]
+                    subprocess.run(cmd, capture_output=True, check=False, timeout=15)
+                    if fp.exists() and fp.stat().st_size > 500:
+                        return idx, ts, fp
+                    return None
+
+                with ThreadPoolExecutor(max_workers=6) as pool:
+                    extracted = [r for r in pool.map(_grab, enumerate(ts_list)) if r is not None]
+                if not extracted:
+                    return []
+
+                det = AdDetector()
+                frame_files = [fp for _, _, fp in extracted]
+                ocr_map: Dict[str, str] = {}
+                for i in range(0, len(frame_files), 20):
+                    chunk = frame_files[i:i + 20]
+                    ocr_map.update(det._run_windows_native_ocr(chunk))
+
+                if not ocr_map:
+                    try:
+                        import easyocr  # type: ignore
+                        reader = easyocr.Reader(["en"], gpu=False, verbose=False)
+                        for fp in frame_files:
+                            res = reader.readtext(str(fp), detail=0)
+                            ocr_map[str(fp.resolve())] = " ".join(res)
+                    except Exception:
+                        return []
+
+                return [
+                    (ts, ocr_map.get(str(fp.resolve()), "").strip())
+                    for _, ts, fp in extracted
+                ]
+
+            pairs = _extract_and_ocr(timestamps, "coarse")
+            if len(pairs) < 2:
+                return None
+
+            # Fine 2.5s refinement around any transition into/out of global_map or home_base
+            # so brief 2-4s loading banners ("Abandoned factory", "Crooked Creek Farm") are never missed.
+            refine_ts: List[float] = []
+            seen_ts = {ts for ts, _ in pairs}
+            prev_cls = None
+            for i, (ts, raw) in enumerate(pairs):
+                cur_z, _ = self.classify_ocr_frame(raw)
+                cur_id = cur_z.zone_id if cur_z else None
+                if i > 0 and prev_cls in ("global_map", "home_base") and cur_id != prev_cls:
+                    win_start = pairs[i - 1][0]
+                    win_end = ts
+                    t_cur = win_start + 2.5
+                    while t_cur < win_end:
+                        rt = round(t_cur, 2)
+                        if rt not in seen_ts:
+                            refine_ts.append(rt)
+                            seen_ts.add(rt)
+                        t_cur += 2.5
+                prev_cls = cur_id
+
+            if refine_ts:
+                fine_pairs = _extract_and_ocr(sorted(refine_ts), "fine")
+                pairs.extend(fine_pairs)
+                pairs.sort(key=lambda p: p[0])
+
+            return self.propagate_ocr_brackets(pairs)
+        except Exception as err:
+            logger.warning(f"Offline OCR zone timeline scan degraded ({err})")
+            return None
+        finally:
+            shutil.rmtree(scan_dir, ignore_errors=True)
+
     def detect_zone_segments(
         self,
         video_path: Path,
@@ -714,6 +1003,21 @@ class ZoneSplitter(BaseZoneSegmenter):
             if segments:
                 logger.info(
                     f"ZoneSplitter detected {len(segments)} standalone zone clip(s) via Gemini Vision",
+                    extra_data={"segments": [s.to_dict() for s in segments]},
+                )
+                return segments
+
+        ocr_samples = self._sample_zone_timeline_ocr(video_path, duration)
+        if ocr_samples:
+            segments = self.merge_and_filter_segments(
+                samples=ocr_samples,
+                duration=duration,
+                source_label="local_ocr_scan",
+                events=events,
+            )
+            if segments:
+                logger.info(
+                    f"ZoneSplitter detected {len(segments)} standalone zone clip(s) via local OCR scan",
                     extra_data={"segments": [s.to_dict() for s in segments]},
                 )
                 return segments
