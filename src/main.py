@@ -8,7 +8,7 @@ import sys
 import time
 from pathlib import Path
 from datetime import datetime, timedelta, timezone
-from typing import Optional
+from typing import Any, Dict, List, Optional
 
 from src.config import get_settings
 from src.logging_config import get_logger
@@ -103,6 +103,7 @@ class RenderResult(type(Path())):
     video_id: str = ""
     publish_at: Optional[str] = None
     scheduled_slot_ist: Optional[str] = None
+    zone_videos: List[Dict[str, Any]] = []
 
 
 def get_notifier(settings):
@@ -122,6 +123,231 @@ def get_notifier(settings):
         )
 
 
+def process_zone_segments_for_episode(
+    source_video_path: Path,
+    episode_number: Optional[int],
+    main_youtube_url: str,
+    events: List[Any],
+    video_duration: float,
+    settings: Any,
+    processor: Any,
+    audio_mixer: Any,
+    thumbnail_gen: Any,
+    publisher: Any,
+    queue_mgr: Any = None,
+    blur_filter: Optional[str] = None,
+    local_only: bool = True,
+    uploaded_to_youtube: bool = False,
+) -> List[Dict[str, Any]]:
+    """Extracts, packages, and optionally publishes standalone zone videos & zone Shorts."""
+    from src.processor.zone_splitter import ZoneSplitter
+    from src.subtitles.event_analyzer import SubtitleGenerator
+
+    zs_cfg = getattr(settings, "zone_splitting", None)
+    splitter = ZoneSplitter(
+        gemini_api_key=settings.gemini.api_key,
+        gemini_model=settings.gemini.model,
+        min_segment_seconds=getattr(zs_cfg, "min_segment_seconds", 90.0),
+        merge_gap_seconds=getattr(zs_cfg, "merge_gap_seconds", 20.0),
+        boundary_pad_seconds=getattr(zs_cfg, "boundary_pad_seconds", 2.0),
+        include_event_zones=getattr(zs_cfg, "include_event_zones", True),
+        include_resource_zones=getattr(zs_cfg, "include_resource_zones", False),
+        max_segments_per_video=getattr(zs_cfg, "max_zone_videos_per_episode", 3),
+    )
+
+    segments = splitter.detect_zone_segments(
+        video_path=source_video_path,
+        events=events,
+        video_duration=video_duration,
+    )
+    if not segments:
+        logger.info("ZoneSplitter found no standalone zone segments meeting threshold; skipping.")
+        return []
+
+    out_root = Path(getattr(zs_cfg, "output_dir", "data/zone_splits"))
+    out_root.mkdir(parents=True, exist_ok=True)
+    sub_engine = SubtitleGenerator(gemini_api_key=settings.gemini.api_key, model_name=settings.gemini.model)
+    results: List[Dict[str, Any]] = []
+
+    for idx, seg in enumerate(segments, start=1):
+        ep_tag = f"ep{episode_number:03d}" if episode_number else "ep"
+        clip_stem = f"{ep_tag}_{seg.zone_id}_{idx}"
+        raw_clip_path = out_root / f"{clip_stem}_raw.mp4"
+        rendered_clip_path = out_root / f"{clip_stem}_rendered.mp4"
+
+        try:
+            splitter.extract_zone_clip(
+                source_video=source_video_path,
+                segment=seg,
+                output_path=raw_clip_path,
+                preset=settings.processing.video_preset,
+            )
+
+            # Generate fresh subtitles & audio mix for the isolated zone clip
+            seg_ass_path = out_root / f"{clip_stem}.ass"
+            seg_srt_path = out_root / f"{clip_stem}.srt"
+            sub_engine.generate_subtitles(seg.events, seg_ass_path)
+            sub_engine.generate_srt(seg.events, seg_srt_path)
+            seg_captions = {"en": (seg_srt_path, "English (Gameplay Actions)")}
+
+            seg_audio_track = None
+            try:
+                tracks = audio_mixer.select_tracks(target_duration=seg.duration)
+                seg_audio_track = out_root / f"{clip_stem}_bgm.m4a"
+                audio_mixer.build_audio_track(
+                    tracks=tracks,
+                    target_duration=seg.duration,
+                    output_path=seg_audio_track,
+                )
+            except Exception as audio_err:
+                logger.warning(f"Zone clip audio build degraded ({audio_err}); preserving source audio.")
+                seg_audio_track = None
+
+            processor.render_video(
+                input_video=raw_clip_path,
+                output_video=rendered_clip_path,
+                subtitle_file=seg_ass_path if getattr(settings.processing, "burn_in_subtitles", False) else None,
+                audio_file=seg_audio_track,
+                blur_filter=blur_filter,
+                mix_with_game_audio=True,
+                game_audio_volume=0.80,
+                music_volume=0.10,
+                preset=settings.processing.video_preset,
+                threads=settings.processing.ffmpeg_threads,
+            )
+            if raw_clip_path.exists():
+                raw_clip_path.unlink(missing_ok=True)
+            if seg_audio_track and Path(seg_audio_track).exists():
+                Path(seg_audio_track).unlink(missing_ok=True)
+
+            # Generate dedicated zone thumbnail
+            zone_thumb_path = out_root / f"{clip_stem}_thumbnail.jpg"
+            try:
+                thumbnail_gen.generate_thumbnail(
+                    video_path=rendered_clip_path,
+                    output_path=zone_thumb_path,
+                    events=seg.events,
+                    duration=seg.duration,
+                    episode_number=episode_number,
+                )
+            except Exception as te:
+                logger.warning(f"Zone thumbnail generation degraded for {seg.zone_name}: {te}")
+                zone_thumb_path = None
+
+            zone_publish_at = None
+            zone_privacy = settings.youtube.privacy_status
+            if not local_only and queue_mgr and getattr(settings.youtube, "scheduled_publish", True):
+                slot_utc = queue_mgr.get_next_slot()
+                zone_publish_at = slot_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
+                zone_privacy = "private"
+
+            zone_meta = splitter.build_zone_metadata(
+                segment=seg,
+                episode_number=episode_number,
+                main_video_url=main_youtube_url,
+                thumbnail_path=zone_thumb_path,
+                privacy_status=zone_privacy,
+                publish_at=zone_publish_at,
+                caption_tracks=seg_captions,
+            )
+
+            zone_url = "N/A (Local execution)"
+            zone_video_id = ""
+            if not local_only and uploaded_to_youtube:
+                zone_url = publisher.upload_video(rendered_clip_path, zone_meta)
+                if zone_url and "youtu" in zone_url:
+                    cleaned_id = zone_url.rstrip("/").split("/")[-1].split("?v=")[-1]
+                    if cleaned_id and cleaned_id not in ("N/A (Local execution)", "mock_ldoe_video"):
+                        zone_video_id = cleaned_id
+
+            # Generate companion Short(s) for this standalone zone clip + route to zone Shorts playlist
+            zone_shorts: List[Dict[str, Any]] = []
+            shorts_cfg = getattr(settings, "shorts", None)
+            if (
+                getattr(zs_cfg, "generate_zone_shorts", True)
+                and shorts_cfg
+                and shorts_cfg.enabled
+                and seg.duration >= getattr(shorts_cfg, "min_video_duration_for_shorts", 60.0)
+                and rendered_clip_path.exists()
+            ):
+                from src.processor.shorts_generator import ShortsGenerator
+                shorts_gen = ShortsGenerator(output_dir=out_root / "shorts")
+                rendered_zone_shorts = shorts_gen.extract_and_render_companion_shorts(
+                    source_video_path=rendered_clip_path,
+                    video_duration=seg.duration,
+                    events=seg.events,
+                    episode_number=episode_number,
+                    duration=shorts_cfg.duration,
+                    max_clips=1,
+                    crop_mode=shorts_cfg.crop_mode,
+                    burn_captions=shorts_cfg.burn_captions,
+                )
+                for s_path, v_meta in rendered_zone_shorts:
+                    s_url = "N/A (Local execution)"
+                    s_vid = ""
+                    if not local_only and shorts_cfg.upload_shorts and uploaded_to_youtube:
+                        target_s_pl = (
+                            seg.shorts_playlist_title
+                            if getattr(zs_cfg, "separate_shorts_playlists", True)
+                            else shorts_cfg.playlist_title
+                        )
+                        delay = timedelta(hours=shorts_cfg.schedule_delay_hours)
+                        s_pub_at = None
+                        if zone_publish_at:
+                            s_pub_at = (datetime.fromisoformat(zone_publish_at.replace("Z", "+00:00")) + delay).strftime("%Y-%m-%dT%H:%M:%SZ")
+                        elif getattr(settings.youtube, "scheduled_publish", True):
+                            s_pub_at = (datetime.now(timezone.utc) + delay).strftime("%Y-%m-%dT%H:%M:%SZ")
+                        s_meta = shorts_gen.build_shorts_metadata(
+                            headline=v_meta.get("headline", seg.zone_name.upper()),
+                            subtitle=v_meta.get("subtitle", f"{seg.zone_name} Highlights"),
+                            episode_number=episode_number,
+                            main_video_url=zone_url if "http" in zone_url else main_youtube_url,
+                            playlist_url=target_s_pl,
+                            publish_at=s_pub_at,
+                            privacy_status=shorts_cfg.privacy_status,
+                            playlist_title=target_s_pl,
+                        )
+                        s_url = publisher.upload_video(s_path, s_meta)
+                        if s_url and "youtu" in s_url:
+                            s_vid = s_url.rstrip("/").split("/")[-1].split("?v=")[-1]
+                    zone_shorts.append({
+                        "path": str(s_path),
+                        "youtube_url": s_url,
+                        "video_id": s_vid,
+                        "playlist_title": (
+                            seg.shorts_playlist_title
+                            if getattr(zs_cfg, "separate_shorts_playlists", True)
+                            else (shorts_cfg.playlist_title if shorts_cfg else "")
+                        ),
+                    })
+
+            entry = {
+                **seg.to_dict(),
+                "rendered_path": str(rendered_clip_path),
+                "youtube_url": zone_url,
+                "video_id": zone_video_id,
+                "title": zone_meta.title,
+                "shorts": zone_shorts,
+            }
+            results.append(entry)
+            logger.info(
+                f"Zone cut '{seg.zone_name}' processed ({seg.duration:.1f}s) -> Playlist: '{seg.playlist_title}'"
+            )
+        except Exception as ze:
+            logger.warning(
+                f"Zone segment packaging degraded for '{seg.zone_name}': {ze}",
+                extra_data={
+                    "operation": "process_zone_segment",
+                    "component": "ZoneSplitter",
+                    "zone": seg.zone_name,
+                    "root_cause": str(ze),
+                    "status": "DEGRADED",
+                },
+            )
+
+    return results
+
+
 def run_pipeline(
     input_video_path: Path,
     local_only: bool = True,
@@ -129,6 +355,7 @@ def run_pipeline(
     delete_input: Optional[bool] = None,
     advance_tracker: bool = False,
     premiere: bool = False,
+    split_zones: Optional[bool] = None,
 ) -> RenderResult:
     """Executes the complete video processing workflow for a single video file."""
     settings = get_settings()
@@ -990,20 +1217,27 @@ def run_pipeline(
                                 cleaned_sid = short_youtube_url.rstrip("/").split("/")[-1].split("?v=")[-1]
                                 if cleaned_sid and cleaned_sid not in ("N/A (Local execution)", "mock_ldoe_video"):
                                     short_video_id = cleaned_sid
-                                    try:
-                                        if hasattr(publisher, "post_engagement_comment"):
-                                            publisher.post_engagement_comment(
-                                                video_id=short_video_id,
-                                                episode_number=ep_num_for_publishing,
-                                                events=events,
-                                                clan_name=getattr(settings.processing, "ldoe_clan_name", "Stark029"),
-                                                player_id=getattr(settings.processing, "ldoe_player_id", "#9045"),
-                                                playlist_url=youtube_url,
+                                    short_is_scheduled = bool(short_publish_at) or str(
+                                        shorts_settings.privacy_status
+                                    ).lower() in ("private", "scheduled")
+                                    already_commented = (
+                                        getattr(publisher, "last_comment_status", "") == "POSTED"
+                                    )
+                                    if not short_is_scheduled and not already_commented:
+                                        try:
+                                            if hasattr(publisher, "post_engagement_comment"):
+                                                publisher.post_engagement_comment(
+                                                    video_id=short_video_id,
+                                                    episode_number=ep_num_for_publishing,
+                                                    events=events,
+                                                    clan_name=getattr(settings.processing, "ldoe_clan_name", "Stark029"),
+                                                    player_id=getattr(settings.processing, "ldoe_player_id", "#9045"),
+                                                    playlist_url=youtube_url,
+                                                )
+                                        except Exception as pce:
+                                            logger.warning(
+                                                f"Could not post engagement comment on Short {short_video_id}: {pce}"
                                             )
-                                    except Exception as pce:
-                                        logger.warning(
-                                            f"Could not post engagement comment on Short {short_video_id}: {pce}"
-                                        )
 
                         all_shorts_meta.append({
                             "path": str(short_path),
@@ -1035,6 +1269,43 @@ def run_pipeline(
                         "file": str(output_path),
                         "root_cause": str(se),
                         "recovery_action": "Check FFmpeg filters or disk space. Main video is preserved.",
+                        "status": "DEGRADED",
+                    },
+                )
+
+        # Step 5.6: Optional Zone/Location Segmentation & Dedicated Zone Playlists
+        zone_videos_data: List[Dict[str, Any]] = []
+        should_split_zones = (
+            split_zones
+            if split_zones is not None
+            else getattr(getattr(settings, "zone_splitting", None), "enabled", False)
+        )
+        if should_split_zones and working_video_path.exists():
+            logger.info("Step 5.6/6: Detecting isolated location segments for dedicated Zone Playlists")
+            try:
+                zone_videos_data = process_zone_segments_for_episode(
+                    source_video_path=working_video_path,
+                    episode_number=ep_num_for_publishing,
+                    main_youtube_url=youtube_url,
+                    events=events,
+                    video_duration=video_duration,
+                    settings=settings,
+                    processor=processor,
+                    audio_mixer=audio_mixer,
+                    thumbnail_gen=thumbnail_gen,
+                    publisher=publisher,
+                    queue_mgr=queue_mgr,
+                    blur_filter=blur_filter,
+                    local_only=local_only,
+                    uploaded_to_youtube=uploaded_to_youtube,
+                )
+            except Exception as zpe:
+                logger.warning(
+                    f"Zone segmentation stage degraded: {zpe}. Main episode output preserved.",
+                    extra_data={
+                        "operation": "process_zone_segments_for_episode",
+                        "component": "ZoneSplitter",
+                        "root_cause": str(zpe),
                         "status": "DEGRADED",
                     },
                 )
@@ -1072,6 +1343,11 @@ def run_pipeline(
                     "ads_removed_count": len(detected_ads),
                     "ads_removed": [a.to_dict() for a in detected_ads],
                     "companion_short": companion_short_data,
+                    "engagement_comment_id": getattr(publisher, "last_comment_id", None) if uploaded_to_youtube else None,
+                    "engagement_comment_status": (
+                        getattr(publisher, "last_comment_status", "PENDING") if uploaded_to_youtube else "LOCAL"
+                    ),
+                    "zone_videos": zone_videos_data,
                 },
             )
         except Exception as he:
@@ -1145,6 +1421,7 @@ def run_pipeline(
         result.video_id = video_id
         result.publish_at = getattr(metadata, "publish_at", None)
         result.scheduled_slot_ist = scheduled_slot_ist_str
+        result.zone_videos = zone_videos_data
         return result
 
     except PipelineError as pe:
@@ -1207,12 +1484,38 @@ def run_drive_cron(dry_run: bool = False, limit: int = 1, upload: bool = True, f
             except Exception as oe:
                 logger.warning(f"Drive Output video retention cleanup skipped: {oe}")
 
-            # Step C: Sync publishing queue status to transition matured scheduled releases
+            # Step C: Sync publishing queue status and backfill deferred engagement comments
             try:
                 queue_mgr = PublishingQueueManager(queue_file=settings.youtube.publishing_queue_file)
-                queue_mgr.sync_queue_status()
+                yt_sync_service = None
+                yt_sync_client = None
+                if upload and not dry_run:
+                    try:
+                        yt_sync_client = YouTubeClient(
+                            client_secrets_file=settings.youtube.client_secrets_file,
+                            token_file=settings.youtube.token_file,
+                            playlist_title=settings.youtube.playlist_title,
+                            queue_manager=queue_mgr,
+                        )
+                        yt_sync_service = yt_sync_client.get_youtube_service()
+                    except Exception as yte:
+                        logger.debug(f"Could not initialize YouTube client for queue backfill: {yte}")
+
+                queue_mgr.sync_queue_status(youtube_service=yt_sync_service)
+                if yt_sync_client and yt_sync_service:
+                    backfill_summary = queue_mgr.backfill_pending_comments(
+                        yt_client=yt_sync_client,
+                        youtube_service=yt_sync_service,
+                        max_per_run=5,
+                    )
+                    if backfill_summary.get("posted") or backfill_summary.get("already_commented"):
+                        logger.info(
+                            f"Engagement comment backfill: posted={backfill_summary['posted']}, "
+                            f"already_present={backfill_summary['already_commented']}, "
+                            f"skipped={backfill_summary['skipped']}"
+                        )
             except Exception as qse:
-                logger.debug(f"Queue status sync encountered: {qse}")
+                logger.debug(f"Queue status sync/backfill encountered: {qse}")
 
             pending_videos = drive_client.list_pending_videos()
 
@@ -1407,6 +1710,7 @@ def main() -> None:
     process_parser.add_argument("--delete-input", dest="delete_input", action="store_true", default=None, help="Delete input video file after successful processing")
     process_parser.add_argument("--keep-input", dest="delete_input", action="store_false", help="Preserve input video file after processing")
     process_parser.add_argument("--premiere", action="store_true", help="Prepend a Premiere countdown slate for milestone/event episodes")
+    process_parser.add_argument("--split-zones", action="store_true", default=None, help="Segment fixed/event locations into standalone Zone Playlist videos")
 
     # Scheduled Google Drive CRON command
     cron_parser = subparsers.add_parser("drive-cron", help="Poll Google Drive for pending recordings and process")
@@ -1479,9 +1783,9 @@ def main() -> None:
             )
             for idx, vf in enumerate(video_files, start=1):
                 logger.info(f"[{idx}/{len(video_files)}] Processing serial video: {vf.name}")
-                run_pipeline(vf, local_only=local_flag, force=args.force, delete_input=args.delete_input, premiere=args.premiere)
+                run_pipeline(vf, local_only=local_flag, force=args.force, delete_input=args.delete_input, premiere=args.premiere, split_zones=args.split_zones)
         else:
-            run_pipeline(input_target, local_only=local_flag, force=args.force, delete_input=args.delete_input, premiere=args.premiere)
+            run_pipeline(input_target, local_only=local_flag, force=args.force, delete_input=args.delete_input, premiere=args.premiere, split_zones=args.split_zones)
     elif args.command == "drive-cron":
         upload_flag = not args.no_upload
         exit_code = run_drive_cron(dry_run=args.dry_run, limit=args.limit, upload=upload_flag, force=args.force)

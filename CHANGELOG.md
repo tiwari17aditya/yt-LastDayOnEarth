@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.27.0] - 2026-12-15
+
+### Fixed
+- **Creator Engagement Comment Auto-Posting & Scheduled Backfill (`src/publisher/youtube_client.py`, `src/publisher/queue_manager.py`, `src/main.py`, `scripts/post_engagement_comments.py`)**:
+  - Identified root cause of missing engagement comments on scheduled uploads: YouTube Data API v3 rejects `commentThreads().insert` on `private` scheduled (`publishAt`) videos right at upload time, while `PublishingQueueManager` had no deferred comment backfill once videos transitioned to `public`.
+  - Fixed a `TypeError` / signature mismatch on Companion Shorts engagement comments in [`src/main.py`](file:///d:/youtube-projects/LastDayOnEarth/src/main.py) where `clan_name` and `player_id` kwargs were passed without matching parameters or `youtube` service resolution.
+  - Added deferred engagement comment queuing (`comment_status`, `comment_id`, `playlist_url`, `comment_prompt`) on [`PublishingQueueItem`](file:///d:/youtube-projects/LastDayOnEarth/src/publisher/queue_manager.py) plus `has_creator_comment()` deduplication and `backfill_pending_comments()` executed automatically during `drive-cron` and via `python scripts/post_engagement_comments.py --backfill-queue`.
+
+### Added
+- **Modular Zone/Location Segmentation & Dedicated Zone Playlists (`src/processor/zone_splitter.py`, `src/config.py`, `src/main.py`, `scripts/split_zone_videos.py`)**:
+  - Added [`ZoneSplitter`](file:///d:/youtube-projects/LastDayOnEarth/src/processor/zone_splitter.py) implementing `BaseZoneSegmenter` to classify fixed locations (`Crooked Creek Farm`, `Blackport Police Station`, `Bunker Alfa`, `Bunker Bravo`, `Motel`, `Gas Station`, `Port & Sewers`) and event runs (`Rest Stop`, `Humanitarian Airdrop`, `Wasteland Event & Raid`) while strictly excluding `Home Base` and global map transit.
+  - Wired optional Step 5.6 packaging (`ENABLE_ZONE_SPLITTING` / `--split-zones`) to render standalone zone episodes with subtitles, music mixing, custom thumbnails, engagement comment tracking, dedicated Zone Playlists, and companion Shorts in separate `<Zone> Shorts` playlists without advancing the main series episode counter (`skip_episode_advance=True`).
+  - Added dry-run inspection & extraction CLI [`scripts/split_zone_videos.py`](file:///d:/youtube-projects/LastDayOnEarth/scripts/split_zone_videos.py).
+
 ## [1.26.1] - 2026-12-16
 
 ### Added

@@ -18,7 +18,6 @@ except Exception:
     IST = timezone(timedelta(hours=5, minutes=30))
 
 from src.logging_config import get_logger
-from src.exceptions import PublishingError
 
 logger = get_logger(component="PublishingQueueManager")
 
@@ -35,12 +34,28 @@ class PublishingQueueItem:
     status: str = "SCHEDULED"        # "SCHEDULED" or "PUBLISHED"
     youtube_url: str = ""
     enqueued_at_utc: str = ""
+    comment_id: Optional[str] = None
+    comment_status: str = "PENDING"  # "POSTED", "PENDING", "FAILED", "UNVERIFIED", "SKIPPED"
+    playlist_url: str = ""
+    comment_prompt: str = ""
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> "PublishingQueueItem":
+        status = str(data.get("status", "SCHEDULED"))
+        comment_id = data.get("comment_id")
+        raw_comment_status = data.get("comment_status")
+        if raw_comment_status:
+            comment_status = str(raw_comment_status)
+        elif comment_id:
+            comment_status = "POSTED"
+        elif status == "PUBLISHED":
+            comment_status = "UNVERIFIED"
+        else:
+            comment_status = "PENDING"
+
         return cls(
             episode_number=int(data.get("episode_number", 0)),
             video_id=str(data.get("video_id", "")),
@@ -48,9 +63,13 @@ class PublishingQueueItem:
             scheduled_publish_time_utc=str(data.get("scheduled_publish_time_utc", "")),
             scheduled_publish_time_ist=str(data.get("scheduled_publish_time_ist", "")),
             privacy_status=str(data.get("privacy_status", "private")),
-            status=str(data.get("status", "SCHEDULED")),
+            status=status,
             youtube_url=str(data.get("youtube_url", "")),
             enqueued_at_utc=str(data.get("enqueued_at_utc", "")),
+            comment_id=str(comment_id) if comment_id else None,
+            comment_status=comment_status,
+            playlist_url=str(data.get("playlist_url", "") or ""),
+            comment_prompt=str(data.get("comment_prompt", "") or ""),
         )
 
 
@@ -190,6 +209,10 @@ class PublishingQueueManager:
         publish_at_utc: datetime,
         youtube_url: str = "",
         privacy_status: str = "private",
+        comment_id: Optional[str] = None,
+        comment_status: Optional[str] = None,
+        playlist_url: str = "",
+        comment_prompt: str = "",
     ) -> PublishingQueueItem:
         """Enqueues a newly scheduled video in the persistent queue."""
         publish_at_utc = publish_at_utc if publish_at_utc.tzinfo else publish_at_utc.replace(tzinfo=timezone.utc)
@@ -201,6 +224,8 @@ class PublishingQueueManager:
         if not youtube_url and video_id:
             youtube_url = f"https://youtu.be/{video_id}"
 
+        resolved_comment_status = comment_status or ("POSTED" if comment_id else "PENDING")
+
         new_item = PublishingQueueItem(
             episode_number=episode_number,
             video_id=video_id,
@@ -211,6 +236,10 @@ class PublishingQueueManager:
             status="SCHEDULED",
             youtube_url=youtube_url,
             enqueued_at_utc=now_utc_str,
+            comment_id=comment_id,
+            comment_status=resolved_comment_status,
+            playlist_url=playlist_url or "",
+            comment_prompt=comment_prompt or "",
         )
 
         items = self.load_queue()
@@ -266,6 +295,129 @@ class PublishingQueueManager:
             self.save_queue(items)
 
         return items
+
+    def backfill_pending_comments(
+        self,
+        yt_client: Any,
+        youtube_service: Any,
+        default_playlist_url: Optional[str] = None,
+        max_per_run: int = 10,
+        lookback_days: int = 35,
+    ) -> Dict[str, Any]:
+        """Posts deferred creator engagement comments once scheduled videos go public.
+
+        Covers both items explicitly marked ``PENDING``/``FAILED`` and legacy ``UNVERIFIED``
+        published items within ``lookback_days`` after verifying no creator comment already exists.
+        """
+        summary: Dict[str, Any] = {
+            "checked": 0,
+            "posted": 0,
+            "already_commented": 0,
+            "skipped": 0,
+            "failed": 0,
+            "video_ids_posted": [],
+        }
+        if not yt_client or not youtube_service:
+            return summary
+
+        items = self.sync_queue_status(youtube_service=youtube_service)
+        now_utc = datetime.now(timezone.utc)
+        cutoff = now_utc - timedelta(days=lookback_days)
+        modified = False
+        processed = 0
+
+        # Prioritize explicit PENDING/FAILED newest-first, then recent UNVERIFIED items
+        def _sort_key(it: PublishingQueueItem) -> tuple[int, str]:
+            prio = 0 if it.comment_status in ("PENDING", "FAILED") else 1
+            return (prio, it.scheduled_publish_time_utc)
+
+        candidates = [
+            it for it in items
+            if it.status == "PUBLISHED"
+            and it.video_id
+            and it.comment_status in ("PENDING", "FAILED", "UNVERIFIED")
+        ]
+        # Newest pending/unverified first up to max_per_run
+        candidates.sort(
+            key=lambda x: (
+                0 if x.comment_status in ("PENDING", "FAILED") else 1,
+                x.scheduled_publish_time_utc or "",
+            ),
+            reverse=False,
+        )
+        pending_first = [c for c in candidates if c.comment_status in ("PENDING", "FAILED")]
+        unverified_rest = sorted(
+            [c for c in candidates if c.comment_status == "UNVERIFIED"],
+            key=lambda x: x.scheduled_publish_time_utc or "",
+            reverse=True,
+        )
+        ordered_candidates = pending_first + unverified_rest
+
+        for it in ordered_candidates:
+            if processed >= max_per_run:
+                break
+
+            if it.comment_status == "UNVERIFIED" and it.scheduled_publish_time_utc:
+                try:
+                    sched_dt = datetime.fromisoformat(it.scheduled_publish_time_utc.replace("Z", "+00:00"))
+                    if sched_dt < cutoff:
+                        continue
+                except Exception:
+                    pass
+
+            summary["checked"] += 1
+            processed += 1
+
+            # Verify live YouTube privacy status before commenting
+            try:
+                vresp = youtube_service.videos().list(id=it.video_id, part="status").execute()
+                vitems = vresp.get("items", [])
+                if not vitems:
+                    summary["skipped"] += 1
+                    continue
+                live_privacy = vitems[0].get("status", {}).get("privacyStatus", "")
+                if live_privacy == "private":
+                    it.status = "SCHEDULED"
+                    it.privacy_status = "private"
+                    modified = True
+                    summary["skipped"] += 1
+                    continue
+            except Exception as status_err:
+                logger.debug(f"Could not inspect live status for {it.video_id}: {status_err}")
+
+            # Check if creator/series comment already exists (prevents duplicates)
+            if hasattr(yt_client, "has_creator_comment"):
+                existing_cid = yt_client.has_creator_comment(youtube_service, it.video_id)
+                if existing_cid:
+                    it.comment_id = existing_cid
+                    it.comment_status = "POSTED"
+                    modified = True
+                    summary["already_commented"] += 1
+                    continue
+
+            pl_url = it.playlist_url or default_playlist_url
+            cid = yt_client.post_engagement_comment(
+                youtube=youtube_service,
+                video_id=it.video_id,
+                episode_number=it.episode_number,
+                playlist_url=pl_url,
+                custom_question=it.comment_prompt or None,
+            )
+            if cid:
+                it.comment_id = cid
+                it.comment_status = "POSTED"
+                modified = True
+                summary["posted"] += 1
+                summary["video_ids_posted"].append(it.video_id)
+            else:
+                it.comment_status = "FAILED"
+                modified = True
+                summary["failed"] += 1
+
+        if modified:
+            self.save_queue(items)
+
+        return summary
 
     def get_scheduled_videos(self) -> List[PublishingQueueItem]:
         """Returns all videos currently scheduled (not yet published)."""

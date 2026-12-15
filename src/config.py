@@ -376,6 +376,39 @@ class StitchSettings(BaseModel):
     )
 
 
+class ZoneSplittingSettings(BaseModel):
+    enabled: bool = Field(
+        default_factory=lambda: os.getenv("ENABLE_ZONE_SPLITTING", "false").lower() == "true"
+    )
+    output_dir: Path = Field(
+        default_factory=lambda: Path(os.getenv("ZONE_SPLITS_OUTPUT_DIR", "data/zone_splits"))
+    )
+    min_segment_seconds: float = Field(
+        default_factory=lambda: _safe_float(os.getenv("ZONE_MIN_SEGMENT_SECONDS"), 90.0)
+    )
+    merge_gap_seconds: float = Field(
+        default_factory=lambda: _safe_float(os.getenv("ZONE_MERGE_GAP_SECONDS"), 20.0)
+    )
+    boundary_pad_seconds: float = Field(
+        default_factory=lambda: _safe_float(os.getenv("ZONE_BOUNDARY_PAD_SECONDS"), 2.0)
+    )
+    include_event_zones: bool = Field(
+        default_factory=lambda: os.getenv("ZONE_INCLUDE_EVENTS", "true").lower() == "true"
+    )
+    include_resource_zones: bool = Field(
+        default_factory=lambda: os.getenv("ZONE_INCLUDE_RESOURCE_ZONES", "false").lower() == "true"
+    )
+    generate_zone_shorts: bool = Field(
+        default_factory=lambda: os.getenv("ZONE_GENERATE_SHORTS", "true").lower() == "true"
+    )
+    separate_shorts_playlists: bool = Field(
+        default_factory=lambda: os.getenv("ZONE_SEPARATE_SHORTS_PLAYLISTS", "true").lower() == "true"
+    )
+    max_zone_videos_per_episode: int = Field(
+        default_factory=lambda: _safe_int(os.getenv("MAX_ZONE_VIDEOS_PER_EPISODE"), 3)
+    )
+
+
 class PipelineSettings(BaseModel):
     environment: str = Field(default_factory=lambda: os.getenv("ENVIRONMENT", "development"))
     log_level: str = Field(default_factory=lambda: os.getenv("LOG_LEVEL", "INFO"))
@@ -390,6 +423,7 @@ class PipelineSettings(BaseModel):
     commentary: CommentarySettings = Field(default_factory=CommentarySettings)
     shorts: ShortsSettings = Field(default_factory=ShortsSettings)
     stitch: StitchSettings = Field(default_factory=StitchSettings)
+    zone_splitting: ZoneSplittingSettings = Field(default_factory=ZoneSplittingSettings)
 
 
 def get_settings() -> PipelineSettings:

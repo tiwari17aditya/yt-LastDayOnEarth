@@ -1,17 +1,17 @@
 """YouTube publishing client and AI metadata generator."""
 
-import os
 import json
+import os
 import re
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, asdict
-from datetime import datetime, timezone
+from datetime import datetime
 from pathlib import Path
 from typing import List, Dict, Any, Optional, Tuple
 from src.logging_config import get_logger
 from src.exceptions import PublishingError, QuotaExceededError
 
-from src.publisher.title_manager import TitleManager, TitlePackage
+from src.publisher.title_manager import TitleManager
 
 logger = get_logger(component="YouTubePublisher")
 
@@ -47,6 +47,8 @@ class VideoPublishMetadata:
     publish_at: Optional[str] = None  # RFC 3339 format (e.g., 2026-11-12T09:30:00Z) for YouTube scheduled release
     caption_tracks: Optional[Dict[str, Tuple[Path, str]]] = None  # lang -> (srt_path, track_name)
     playlist_title: Optional[str] = None
+    skip_episode_advance: bool = False
+    zone_name: Optional[str] = None
 
     def to_dict(self) -> Dict[str, Any]:
         d = asdict(self)
@@ -117,6 +119,10 @@ class YouTubeClient(BasePublisher):
         self.title_manager = title_manager or TitleManager()
         self.playlist_manager = PlaylistManager(series_playlist_title=self.playlist_title)
         self.queue_manager = queue_manager
+        self.last_comment_id: Optional[str] = None
+        self.last_comment_status: str = "PENDING"
+        self.last_playlist_id: Optional[str] = None
+        self.last_playlist_url: Optional[str] = None
         self.tag_generator = DynamicTagGenerator(
             gemini_api_key=gemini_api_key,
             gemini_model=gemini_model,
@@ -272,6 +278,12 @@ class YouTubeClient(BasePublisher):
         title = title or self.playlist_title
         is_shorts = "short" in title.lower()
         try:
+            is_generic_shorts_req = is_shorts and title.strip().lower() in (
+                "last day on earth: survival — shorts",
+                "last day on earth: survival - shorts",
+                "last day on earth shorts",
+                "ldoe shorts",
+            )
             # Check existing playlists on the channel
             req = youtube.playlists().list(part="snippet,status", mine=True, maxResults=50)
             while req:
@@ -281,10 +293,16 @@ class YouTubeClient(BasePublisher):
                     if item_title.strip().lower() == title.strip().lower():
                         logger.info(f"Found existing YouTube playlist: '{item_title}' (ID: {item['id']})")
                         return item["id"]
-                    # Flexible match for Shorts playlists (e.g. 'LDoE Shorts', 'LDOE shorts', 'Last Day on Earth Shorts')
-                    if is_shorts and "short" in item_title.lower():
+                    # Flexible match ONLY for the main generic Shorts playlist (never swallow zone-specific Shorts playlists)
+                    if is_generic_shorts_req and "short" in item_title.lower():
                         lower_it = item_title.lower()
-                        if "ldoe" in lower_it or "last day on earth" in lower_it:
+                        is_generic_item = lower_it.strip() in (
+                            "ldoe shorts",
+                            "last day on earth shorts",
+                            "last day on earth: survival — shorts",
+                            "last day on earth: survival - shorts",
+                        )
+                        if is_generic_item or (("ldoe" in lower_it or "last day on earth" in lower_it) and "—" not in lower_it):
                             logger.info(f"Found matching existing YouTube Shorts playlist: '{item_title}' (ID: {item['id']})")
                             return item["id"]
                 req = youtube.playlists().list_next(req, res)
@@ -293,10 +311,18 @@ class YouTubeClient(BasePublisher):
             if not description:
                 if is_shorts:
                     description = (
-                        "Official YouTube Shorts for Last Day on Earth: Survival! 🧟‍♂️⚡\n\n"
+                        f"Official YouTube Shorts for {title}! 🧟‍♂️⚡\n\n"
                         "Quick viral moments, rare loot crate unboxings, fail clips, and tactical survival tips.\n\n"
                         "🔔 Subscribe for daily LDoE Shorts and full walkthrough episodes!\n\n"
                         "#Shorts #LastDayOnEarth #LDoE #SurvivalGaming #ZombieSurvival #ShortsFeed"
+                    )
+                elif "—" in title or "-" in title:
+                    zone_label = title.split("—")[-1].split("-")[-1].strip()
+                    description = (
+                        f"Dedicated {zone_label} Playlist for Last Day on Earth: Survival! 🧟‍♂️🗺️\n\n"
+                        f"Focused walkthroughs, full clears, boss tactics, and high-value loot runs inside {zone_label}.\n\n"
+                        "🔔 Subscribe for daily survival guides and new episode drops!\n\n"
+                        "#LastDayOnEarth #LDoE #ZombieSurvival #SurvivalGame #LDoEGuide"
                     )
                 else:
                     description = (
@@ -350,49 +376,124 @@ class YouTubeClient(BasePublisher):
             episode_number=episode_number,
         )
 
+    def get_youtube_service(self) -> Any:
+        """Builds an authenticated YouTube Data API v3 service client."""
+        from src.google_auth import get_google_credentials
+        from googleapiclient.discovery import build
+
+        creds = get_google_credentials(
+            scopes=[
+                "https://www.googleapis.com/auth/youtube.upload",
+                "https://www.googleapis.com/auth/youtube.force-ssl",
+            ],
+            token_path=Path(self.token_file),
+            client_secrets_path=Path(self.client_secrets_file),
+        )
+        if not creds:
+            return None
+        return build("youtube", "v3", credentials=creds, cache_discovery=False)
+
+    @staticmethod
+    def build_engagement_question(
+        episode_number: Optional[int] = None,
+        events: Optional[List[Any]] = None,
+    ) -> str:
+        """Builds a context-aware high-engagement question tailored to episode gameplay."""
+        next_ep_str = f"Episode #{episode_number + 1}" if episode_number else "the next episode"
+        event_text = " ".join([getattr(ev, "description", "") for ev in (events or [])]).lower()
+
+        if any(k in event_text for k in ["chopper", "bike", "motorcycle"]):
+            return "Survivor progress check! 🏍️ What level is your Chopper right now, and what parts are you still hunting for?"
+        if any(k in event_text for k in ["farm", "crooked"]):
+            return "Crooked Creek Farm check! 🌾 Did you hit the blue/purple Barn loot or pull a Chopper part from the blue chest?"
+        if any(k in event_text for k in ["police", "blackport", "pd ", "arena"]):
+            return "Blackport PD Arena check! 🚔 How many waves do you usually clear for purple badges?"
+        if any(k in event_text for k in ["bunker", "alfa", "bravo"]):
+            return "Combat survey! ⚔️ What's your go-to budget weapon for clearing Bunker Alfa and the Farm? Melee or guns?"
+        if any(k in event_text for k in ["smelt", "furnace", "titanium", "steel", "iron"]):
+            return (
+                "The resource grind is real! ⛏️ How long did it take you guys "
+                "to farm your first stack of steel/titanium? Drop your stats below!"
+            )
+
+        ep_prompts = [
+            "Survivor survey! 🏍️ What level is your Chopper right now, and what engine parts are you still hunting for?",
+            "Combat question! ⚔️ What's your absolute favorite budget weapon for clearing the Spooky Farm and Bunker Alfa?",
+            "The grind is real! 🎒📦 How many red crates or bunker runs did it take you to find your first ATV transmission or engine part?",
+            f"Survivor checkpoint! 🧟‍♂️ What base upgrade or weapon craft should we tackle in {next_ep_str}?",
+            "Loot flex check! 🏆 What is the rarest single item you've pulled from a red zone run so far? Drop your stories below!",
+            "Defense audit! 🔨 How would you rate our base layout? What would you change before the zombie horde arrives?",
+        ]
+        idx = (episode_number or 1) % len(ep_prompts)
+        return ep_prompts[idx]
+
+    def has_creator_comment(self, youtube: Any, video_id: str) -> Optional[str]:
+        """Checks whether an engagement comment from this pipeline/creator already exists on ``video_id``."""
+        if not youtube or not video_id:
+            return None
+        try:
+            resp = youtube.commentThreads().list(
+                part="snippet",
+                videoId=video_id,
+                maxResults=25,
+            ).execute()
+            for thread in resp.get("items", []):
+                top_snip = (
+                    thread.get("snippet", {})
+                    .get("topLevelComment", {})
+                    .get("snippet", {})
+                )
+                txt = (top_snip.get("textOriginal") or top_snip.get("textDisplay") or "").lower()
+                if (
+                    "reading and responding to all fellow survivors" in txt
+                    or "watch the full series playlist:" in txt
+                    or "subscribe & turn on notifications for daily survival raids" in txt
+                ):
+                    return thread.get("id")
+        except Exception as err:
+            logger.debug(f"Could not inspect existing comments for {video_id}: {err}")
+        return None
+
     def post_engagement_comment(
         self,
-        youtube: Any,
-        video_id: str,
+        youtube: Any = None,
+        video_id: str = "",
         episode_number: Optional[int] = None,
         playlist_url: Optional[str] = None,
         custom_question: Optional[str] = None,
         events: Optional[List[Any]] = None,
+        clan_name: Optional[str] = None,
+        player_id: Optional[str] = None,
     ) -> Optional[str]:
-        """Post a high-engagement creator comment immediately after publish to drive algorithmic engagement."""
+        """Post a high-engagement creator comment on a public/unlisted YouTube video."""
         try:
-            if not custom_question:
-                next_ep_str = f"Episode #{episode_number + 1}" if episode_number else "the next episode"
-                event_text = " ".join([getattr(ev, "description", "") for ev in (events or [])]).lower()
+            if not video_id:
+                return None
+            if youtube is None:
+                youtube = self.get_youtube_service()
+            if youtube is None:
+                logger.warning(f"Cannot post engagement comment on {video_id}: YouTube service unavailable.")
+                self.last_comment_status = "FAILED"
+                return None
 
-                # Context-aware high-converting prompt selection
-                if any(k in event_text for k in ["chopper", "bike", "motorcycle"]):
-                    custom_question = "Survivor progress check! 🏍️ What level is your Chopper right now, and what parts are you still hunting for?"
-                elif any(k in event_text for k in ["bunker", "alfa", "bravo", "farm", "crooked"]):
-                    custom_question = "Combat survey! ⚔️ What's your go-to budget weapon for clearing Bunker Alfa and the Farm? Melee or guns?"
-                elif any(k in event_text for k in ["smelt", "furnace", "titanium", "steel", "iron"]):
-                    custom_question = "The resource grind is real! ⛏️ How long did it take you guys to farm your first stack of steel/titanium? Drop your stats below!"
-                else:
-                    # Rotational high-engagement prompts targeting community discussion & grind empathy
-                    ep_prompts = [
-                        "Survivor survey! 🏍️ What level is your Chopper right now, and what engine parts are you still hunting for?",
-                        "Combat question! ⚔️ What's your absolute favorite budget weapon for clearing the Spooky Farm and Bunker Alfa?",
-                        "The grind is real! 🎒📦 How many red crates or bunker runs did it take you to find your first ATV transmission or engine part?",
-                        f"Survivor checkpoint! 🧟‍♂️ What base upgrade or weapon craft should we tackle in {next_ep_str}?",
-                        "Loot flex check! 🏆 What is the rarest single item you've pulled from a red zone run so far? Drop your stories below!",
-                        "Defense audit! 🔨 How would you rate our base layout? What would you change before the zombie horde arrives?",
-                    ]
-                    idx = (episode_number or 1) % len(ep_prompts)
-                    custom_question = ep_prompts[idx]
+            if not custom_question:
+                custom_question = self.build_engagement_question(
+                    episode_number=episode_number,
+                    events=events,
+                )
 
             comment_lines = [
                 f"🔥 {custom_question}",
                 "",
                 "Let me know in the comments below — reading and responding to all fellow survivors!",
             ]
-            clan_name = os.getenv("LDOE_CLAN_NAME", "Stark029")
-            player_id = os.getenv("LDOE_PLAYER_ID", "#9045")
-            comment_lines.append(f"⚔️ Join our clan! Search Clan '{clan_name}' or Player ID '{player_id}' in Crater / Sector 7 to raid together!")
+            expose_profile = os.getenv("EXPOSE_PLAYER_PROFILE", "true").lower() == "true"
+            if expose_profile:
+                resolved_clan = clan_name or os.getenv("LDOE_CLAN_NAME", "Stark029")
+                resolved_pid = player_id or os.getenv("LDOE_PLAYER_ID", "#9045")
+                comment_lines.append(
+                    f"⚔️ Join our clan! Search Clan '{resolved_clan}' or Player ID '{resolved_pid}' in Crater / Sector 7 to raid together!"
+                )
             if playlist_url:
                 comment_lines.append(f"📺 Watch the Full Series Playlist: {playlist_url}")
             comment_lines.append("🔔 Don't forget to Subscribe & turn on notifications for daily survival raids!")
@@ -411,9 +512,12 @@ class YouTubeClient(BasePublisher):
             }
             resp = youtube.commentThreads().insert(part="snippet", body=body).execute()
             comment_id = resp.get("id")
+            self.last_comment_id = comment_id
+            self.last_comment_status = "POSTED" if comment_id else "FAILED"
             logger.info(f"Creator engagement comment posted successfully on video {video_id} (ID: {comment_id})")
             return comment_id
         except Exception as ce:
+            self.last_comment_status = "PENDING" if "commentsdisabled" in str(ce).lower() or "forbidden" in str(ce).lower() else "FAILED"
             logger.warning(f"Could not post engagement comment on video {video_id}: {ce}")
             return None
 
@@ -539,6 +643,12 @@ class YouTubeClient(BasePublisher):
                     recovery_action="Configure YouTube OAuth credentials in .env before initiating YouTube upload.",
                     file_path=str(video_path),
                 )
+
+            # Reset per-upload state trackers
+            self.last_comment_id = None
+            self.last_comment_status = "PENDING"
+            self.last_playlist_id = None
+            self.last_playlist_url = None
 
             youtube = build("youtube", "v3", credentials=creds, cache_discovery=False)
 
@@ -701,12 +811,13 @@ class YouTubeClient(BasePublisher):
                 if not thumb_uploaded:
                     logger.error(f"STRICT COMPLIANCE WARNING: Could not set custom thumbnail for video {video_id}")
 
-            # Advance series episode tracker upon successful publish (for main longform series)
+            # Advance series episode tracker upon successful publish (for main longform series only)
             is_short = (
                 (getattr(metadata, "playlist_title", None) and "short" in str(getattr(metadata, "playlist_title", "")).lower())
                 or "#shorts" in metadata.title.lower()
             )
-            if not is_short:
+            skip_advance = bool(getattr(metadata, "skip_episode_advance", False))
+            if not is_short and not skip_advance:
                 try:
                     self.title_manager.advance_episode(
                         title=metadata.title,
@@ -717,22 +828,8 @@ class YouTubeClient(BasePublisher):
                 except Exception as se:
                     logger.warning(f"Could not advance episode counter in series tracker: {se}")
             else:
-                logger.info(f"Skipping series episode counter advancement for Short: {metadata.title}")
-
-            # Record in publishing release queue if scheduled release is active
-            if getattr(metadata, "publish_at", None) and getattr(self, "queue_manager", None):
-                try:
-                    dt_val = datetime.fromisoformat(metadata.publish_at.replace("Z", "+00:00"))
-                    self.queue_manager.add_scheduled_video(
-                        video_id=video_id,
-                        title=metadata.title,
-                        episode_number=metadata.episode_number or (self.title_manager.get_current_episode() - 1),
-                        publish_at_utc=dt_val,
-                        youtube_url=youtube_url,
-                        privacy_status="private",
-                    )
-                except Exception as qe:
-                    logger.warning(f"Could not record scheduled video {video_id} in queue manager: {qe}")
+                reason = "Short" if is_short else f"zone cut ({getattr(metadata, 'zone_name', 'standalone')})"
+                logger.info(f"Skipping series episode counter advancement for {reason}: {metadata.title}")
 
             # Automatically ensure dedicated playlist exists and strictly add video to it
             playlist_id = None
@@ -765,6 +862,10 @@ class YouTubeClient(BasePublisher):
             except Exception as pe:
                 logger.error(f"STRICT COMPLIANCE ALERT: Playlist auto-assignment encountered error: {pe}")
 
+            playlist_url = f"https://www.youtube.com/playlist?list={playlist_id}" if playlist_id else None
+            self.last_playlist_id = playlist_id
+            self.last_playlist_url = playlist_url
+
             # Upload multi-language Closed Caption tracks (.srt) to YouTube player
             if getattr(metadata, "caption_tracks", None) or getattr(metadata, "events", None):
                 try:
@@ -777,18 +878,59 @@ class YouTubeClient(BasePublisher):
                 except Exception as cap_err:
                     logger.warning(f"Closed Captions upload skipped: {cap_err}")
 
-            # Post automated creator first comment with playlist link & discussion prompt
-            try:
-                playlist_url = f"https://www.youtube.com/playlist?list={playlist_id}" if playlist_id else None
-                self.post_engagement_comment(
-                    youtube=youtube,
-                    video_id=video_id,
-                    episode_number=metadata.episode_number,
-                    playlist_url=playlist_url,
-                    events=getattr(metadata, "events", None),
+            # Post automated creator engagement comment immediately ONLY if public/unlisted;
+            # For private/scheduled (publishAt) videos, YouTube blocks API comment insertion until
+            # the video transitions to public, so defer & backfill via PublishingQueueManager.
+            is_private_or_scheduled = (
+                bool(getattr(metadata, "publish_at", None))
+                or str(metadata.privacy_status).lower() == "private"
+            )
+            comment_prompt = self.build_engagement_question(
+                episode_number=metadata.episode_number,
+                events=getattr(metadata, "events", None),
+            )
+            if is_private_or_scheduled:
+                self.last_comment_id = None
+                self.last_comment_status = "PENDING"
+                logger.info(
+                    f"Video {video_id} uploaded as private/scheduled (publishAt={getattr(metadata, 'publish_at', None)}); "
+                    f"deferring creator engagement comment until video goes public.",
+                    extra_data={"video_id": video_id, "playlist_url": playlist_url},
                 )
-            except Exception as ce:
-                logger.warning(f"Creator engagement comment auto-posting skipped: {ce}")
+            else:
+                try:
+                    cid = self.post_engagement_comment(
+                        youtube=youtube,
+                        video_id=video_id,
+                        episode_number=metadata.episode_number,
+                        playlist_url=playlist_url,
+                        custom_question=comment_prompt,
+                        events=getattr(metadata, "events", None),
+                    )
+                    if not cid:
+                        self.last_comment_status = "PENDING"
+                except Exception as ce:
+                    self.last_comment_status = "PENDING"
+                    logger.warning(f"Creator engagement comment auto-posting deferred: {ce}")
+
+            # Record in publishing release queue with comment tracking for automatic backfill
+            if getattr(metadata, "publish_at", None) and getattr(self, "queue_manager", None):
+                try:
+                    dt_val = datetime.fromisoformat(metadata.publish_at.replace("Z", "+00:00"))
+                    self.queue_manager.add_scheduled_video(
+                        video_id=video_id,
+                        title=metadata.title,
+                        episode_number=metadata.episode_number or (self.title_manager.get_current_episode() - 1),
+                        publish_at_utc=dt_val,
+                        youtube_url=youtube_url,
+                        privacy_status="private",
+                        comment_id=self.last_comment_id,
+                        comment_status=self.last_comment_status,
+                        playlist_url=playlist_url or "",
+                        comment_prompt=comment_prompt,
+                    )
+                except Exception as qe:
+                    logger.warning(f"Could not record scheduled video {video_id} in queue manager: {qe}")
 
             return youtube_url
 
@@ -828,4 +970,3 @@ class YouTubeClient(BasePublisher):
                 return False
             # For non-quota errors (e.g. mock or transient network), don't block
             return True
-
