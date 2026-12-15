@@ -6508,5 +6508,95 @@
       },
       "md5_checksum": "b71bfac3d385cd4c6edecb60fd724287"
     }
+  },
+  {
+    "job_id": "job_20261215_010738",
+    "timestamp": "2026-12-15T01:07:38.361670+00:00",
+    "input_filename": "ScreenRecording_11-10-2026 22-58-59_1.mp4",
+    "output_filename": "ScreenRecording_11-10-2026_22-58-59_1_Processed_15122026.mp4",
+    "status": "SUCCESS",
+    "video_id": "4WzL5RHFiuI",
+    "youtube_url": "https://youtu.be/4WzL5RHFiuI",
+    "details": {
+      "video_id": "4WzL5RHFiuI",
+      "youtube_url": "https://youtu.be/4WzL5RHFiuI",
+      "scheduled_publish_time_utc": "2026-12-16T09:30:00Z",
+      "scheduled_publish_time_ist": "16 Dec 2026, 03:00 PM IST",
+      "privacy_status": "private",
+      "video_output": "output/ScreenRecording_11-10-2026_22-58-59_1_Processed_15122026.mp4",
+      "metadata_output": "output/ScreenRecording_11-10-2026_22-58-59_1_Processed_15122026_metadata.json",
+      "thumbnail_output": "output/ScreenRecording_11-10-2026_22-58-59_1_Processed_15122026_thumbnail.jpg",
+      "title_candidates": {
+        "action_hook": "Zombie Horde Defense! | LDoE #174",
+        "curiosity": "Can We Survive Zombie Horde Defense? | LDoE #174",
+        "walkthrough": "Day 174: Zombie Horde Defense | LDoE #174",
+        "search_guide": "Fastest Iron Smelting Guide | LDoE #174"
+      },
+      "duration_seconds": 3429.56966,
+      "soundtrack_tracks": [
+        "Groove Grove",
+        "Somewhere Sunny",
+        "Daily Beetle",
+        "Pamgaea",
+        "Clear Waters",
+        "Groove Grove",
+        "Clean Soul",
+        "Life of Riley",
+        "Wallpaper",
+        "Carefree",
+        "Fretless",
+        "Shores of Avalon",
+        "Sneaky Snitch",
+        "Groove Grove",
+        "Volatile Reaction",
+        "Fretless"
+      ],
+      "subtitles_burned": true,
+      "privacy_redacted": true,
+      "ads_removed_count": 0,
+      "ads_removed": [],
+      "companion_short": {
+        "path": "data/shorts/short_ep174_ScreenRecording_11-10-2026_22-58-59_1_Processed_15122026.mp4",
+        "youtube_url": "https://youtu.be/mbemJoXKZg8",
+        "video_id": "mbemJoXKZg8",
+        "viral_moment": {
+          "start_time": 383.7,
+          "duration": 35.0,
+          "headline": "RED CRATE JACKPOT!",
+          "subtitle": "BUNKER ALFA REWARDS",
+          "hook_type": "rare_loot",
+          "urgency_badge": "\ud83d\udd25 INSANE BUNKER DROP! \ud83d\udd25"
+        },
+        "all_shorts": [
+          {
+            "path": "data/shorts/short_ep174_ScreenRecording_11-10-2026_22-58-59_1_Processed_15122026.mp4",
+            "youtube_url": "https://youtu.be/mbemJoXKZg8",
+            "video_id": "mbemJoXKZg8",
+            "viral_moment": {
+              "start_time": 383.7,
+              "duration": 35.0,
+              "headline": "RED CRATE JACKPOT!",
+              "subtitle": "BUNKER ALFA REWARDS",
+              "hook_type": "rare_loot",
+              "urgency_badge": "\ud83d\udd25 INSANE BUNKER DROP! \ud83d\udd25"
+            }
+          },
+          {
+            "path": "data/shorts/short_ep174_clip2_ScreenRecording_11-10-2026_22-58-59_1_Processed_15122026.mp4",
+            "youtube_url": "https://youtu.be/QWR80ohmoFU",
+            "video_id": "QWR80ohmoFU",
+            "viral_moment": {
+              "start_time": 2287.4,
+              "duration": 35.0,
+              "headline": "MYTHIC GEAR FOUND?!",
+              "subtitle": "HIGH-TIER LOOT UNBOXING",
+              "hook_type": "rare_loot",
+              "urgency_badge": "\ud83d\udd25 TOP TIER DROP FOUND! \ud83d\udd25"
+            }
+          }
+        ]
+      },
+      "md5_checksum": "97f3cd9cbc35432432e34c8bd40cfadc"
+    }
   }
 ]
