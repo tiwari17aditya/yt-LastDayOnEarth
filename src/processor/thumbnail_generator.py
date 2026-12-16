@@ -387,11 +387,11 @@ class ThumbnailGenerator:
         ).lower()
 
         template_rules = [
+            (["bunker", "alfa", "bravo", "laboratory"], "bunker_template.jpg"),
             (["craft", "workbench", "smelt", "furnace", "blueprint", "workshop", "factory", "abandoned factory"], "workshop_template.jpg"),
             (["defense", "zombie", "horde", "attack", "kill", "swarm", "police", "blackport", "motel", "raid"], "defense_template.jpg"),
-            (["storage", "chest", "inventory", "sort", "crate", "loot", "farm", "crooked creek", "airdrop", "sewer", "port"], "storage_template.jpg"),
-            (["bunker", "alfa", "bravo", "laboratory"], "bunker_template.jpg"),
             (["chopper", "bike", "highway", "gas station", "rest stop"], "chopper_template.jpg"),
+            (["storage", "chest", "inventory", "sort", "crate", "loot", "farm", "crooked creek", "airdrop", "sewer", "port"], "storage_template.jpg"),
         ]
         for tdir in template_dirs:
             if not tdir.exists():

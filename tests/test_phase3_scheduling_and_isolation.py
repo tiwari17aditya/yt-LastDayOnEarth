@@ -201,3 +201,22 @@ def test_youtube_client_creates_public_playlist_for_scheduled_zone_and_isolates_
     )
     assert "MAIN_SH_1" in known_main_shorts
     assert "ZONE_SH_1" not in known_main_shorts
+
+
+def test_youtube_client_get_youtube_service_passes_valid_token_file_kwarg(tmp_path):
+    """Ensure get_youtube_service passes token_file (never invalid token_path kwarg) and quota check calls it."""
+    token_p = tmp_path / "token.json"
+    client = YouTubeClient(token_file=token_p)
+    mock_svc = MagicMock()
+    mock_svc.channels.return_value.list.return_value.execute.return_value = {"items": [{"id": "UC_TEST"}]}
+
+    with (
+        patch("src.google_auth.get_google_credentials", return_value=MagicMock()) as mock_creds,
+        patch("googleapiclient.discovery.build", return_value=mock_svc),
+    ):
+        svc = client.get_youtube_service()
+        assert svc is mock_svc
+        assert mock_creds.call_args.kwargs["token_file"] == token_p
+        assert "token_path" not in mock_creds.call_args.kwargs
+        assert client.check_quota_available() is True
+

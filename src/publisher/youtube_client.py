@@ -525,12 +525,15 @@ class YouTubeClient(BasePublisher):
                 "https://www.googleapis.com/auth/youtube.upload",
                 "https://www.googleapis.com/auth/youtube.force-ssl",
             ],
-            token_path=Path(self.token_file),
-            client_secrets_path=Path(self.client_secrets_file),
+            token_file=Path(self.token_file),
         )
         if not creds:
             return None
         return build("youtube", "v3", credentials=creds, cache_discovery=False)
+
+    def get_authenticated_service(self) -> Any:
+        """Backward-compatible alias returning authenticated YouTube Data API v3 client."""
+        return self.get_youtube_service()
 
     @staticmethod
     def build_engagement_question(
@@ -1106,7 +1109,7 @@ class YouTubeClient(BasePublisher):
         Returns True if quota is available, False if quota is exceeded.
         """
         try:
-            youtube = self.get_service()
+            youtube = self.get_youtube_service()
             if not youtube:
                 return True
             youtube.channels().list(mine=True, part="id").execute()
