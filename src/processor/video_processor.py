@@ -331,6 +331,7 @@ class VideoProcessor:
         preset: str = "veryfast",
         intro_audio_enabled: bool = False,
         intro_audio_language: str = "en",
+        use_prebuilt_bumper_image: bool = False,
     ) -> Path:
         """Applies either a Cinematic Intro Bumper (Option A) or an In-Game HUD Overlay (Option B)."""
         from src.processor.intro_generator import IntroGenerator
@@ -365,11 +366,14 @@ class VideoProcessor:
                 logger.warning(f"Intro cover art background not found at {bg_path}; falling back to raw video.")
                 return main_video
 
-            bumper_filters = generator.build_bumper_filters(
-                episode_num=episode_number,
-                episode_title=episode_title,
-            )
-            vf_bumper = ",".join(bumper_filters)
+            if use_prebuilt_bumper_image:
+                vf_bumper = "scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,fps=60"
+            else:
+                bumper_filters = generator.build_bumper_filters(
+                    episode_num=episode_number,
+                    episode_title=episode_title,
+                )
+                vf_bumper = ",".join(bumper_filters)
             fade_offset = max(1.0, duration - 0.5)
 
             if audio_file and Path(audio_file).exists():

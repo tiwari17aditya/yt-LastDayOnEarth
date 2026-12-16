@@ -1,9 +1,11 @@
 """Automated high-CTR thumbnail generation from video gameplay keyframes."""
 
+import os
+import shutil
 import subprocess
 from pathlib import Path
 from typing import Optional, List, Any
-from PIL import Image, ImageDraw, ImageFont, ImageEnhance
+from PIL import Image, ImageDraw, ImageFont
 from src.logging_config import get_logger
 from src.exceptions import VideoProcessingError
 
@@ -13,9 +15,20 @@ logger = get_logger(component="ThumbnailGenerator")
 class ThumbnailGenerator:
     """Extracts high-impact gameplay frames, enhances colors, and adds clean branding badges."""
 
-    def __init__(self, output_dir: Path = Path("output")) -> None:
+    def __init__(
+        self,
+        output_dir: Path = Path("output"),
+        stitch_min_episode: Optional[int] = None,
+    ) -> None:
         self.output_dir = output_dir
         self.output_dir.mkdir(parents=True, exist_ok=True)
+        if stitch_min_episode is not None:
+            self.stitch_min_episode = int(stitch_min_episode)
+        else:
+            try:
+                self.stitch_min_episode = int(os.getenv("STITCH_THUMBNAIL_MIN_EPISODE", "167"))
+            except ValueError:
+                self.stitch_min_episode = 167
 
     def select_best_timestamp(self, events: Optional[List[Any]] = None, duration: float = 180.0) -> float:
         """Picks optimal timestamp featuring prominent gameplay action rather than loading screens or menus."""
@@ -181,7 +194,6 @@ class ThumbnailGenerator:
                                     pass
                     return ImageFont.load_default()
 
-
                 font_brand = load_font(["segoeuib.ttf", "arialbd.ttf"], int(height * 0.030))
                 font_ep = load_font(["impact.ttf", "arialbd.ttf"], int(height * 0.052))
                 font_hook = load_font(["impact.ttf", "arialbd.ttf"], int(height * 0.072))
@@ -323,31 +335,54 @@ class ThumbnailGenerator:
                 episode_number=episode_number,
             )
 
-        # 2. Check if a high-CTR cinematic thumbnail already exists for this episode
+        # 2. Check curated episode thumbnail:
+        #    - Preserve historical thumbnails up to episode < stitch_min_episode (e.g. <= 166) untouched.
+        #    - For future episodes (>= stitch_min_episode), prefer Stitch-rendered archive only,
+        #      bypassing stale legacy pre-baked episode_167+ placeholders so Stitch templates apply.
+        use_stitch_style = (episode_number is None) or (episode_number >= self.stitch_min_episode)
         if episode_number is not None:
-            candidate_dirs = [
-                Path("data/thumbnails"),
-                Path("assets/thumbnails"),
-                self.output_dir / "thumbnails",
-            ]
-            for cdir in candidate_dirs:
-                curated_file = cdir / f"episode_{episode_number:02d}.jpg"
-                if curated_file.exists():
-                    logger.info(f"Using curated cinematic thumbnail for Episode #{episode_number}: {curated_file}")
+            if not use_stitch_style:
+                candidate_dirs = [
+                    Path("data/thumbnails"),
+                    Path("assets/thumbnails"),
+                    self.output_dir / "thumbnails",
+                ]
+                for cdir in candidate_dirs:
+                    curated_file = cdir / f"episode_{episode_number:02d}.jpg"
+                    if curated_file.exists():
+                        logger.info(f"Using historical episode thumbnail for Episode #{episode_number}: {curated_file}")
+                        output_path.parent.mkdir(parents=True, exist_ok=True)
+                        shutil.copy2(curated_file, output_path)
+                        return output_path
+            else:
+                stitch_ep_cache = Path("data/thumbnails/stitch_episodes") / f"episode_{episode_number:02d}.jpg"
+                if stitch_ep_cache.exists():
+                    logger.info(f"Using Stitch-rendered thumbnail for Episode #{episode_number}: {stitch_ep_cache}")
                     output_path.parent.mkdir(parents=True, exist_ok=True)
-                    shutil.copy2(curated_file, output_path)
+                    shutil.copy2(stitch_ep_cache, output_path)
                     return output_path
 
-        # 3. Check for curated thematic scenario template background
-        template_applied = False
-        template_dirs = [
+        # 3. Check for thematic scenario template background
+        #    For future episodes (>= stitch_min_episode), prioritize Google Stitch templates first.
+        root_dir = Path(__file__).resolve().parent.parent.parent
+        legacy_template_dirs = [
             Path("data/thumbnails/templates"),
             Path("assets/thumbnails/templates"),
-            Path(__file__).resolve().parent.parent.parent / "data" / "thumbnails" / "templates",
+            root_dir / "data" / "thumbnails" / "templates",
         ]
+        stitch_template_dirs = [
+            Path("data/thumbnails/stitch_templates"),
+            Path("assets/design/stitch_templates"),
+            root_dir / "data" / "thumbnails" / "stitch_templates",
+        ]
+        template_dirs = (
+            stitch_template_dirs + legacy_template_dirs
+            if use_stitch_style
+            else legacy_template_dirs
+        )
         chosen_template = None
         event_text = " ".join([getattr(ev, "description", "") for ev in (events or [])]).lower()
-        
+
         for tdir in template_dirs:
             if not tdir.exists():
                 continue
@@ -386,7 +421,6 @@ class ThumbnailGenerator:
             logger.info(f"Applying thematic scenario background template: {chosen_template.name}")
             output_path.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(chosen_template, output_path)
-            template_applied = True
         else:
             # Fallback to extracting enhanced 16:9 focus frame from video
             ts = timestamp if timestamp is not None else self.select_best_timestamp(events=events, duration=duration)
@@ -396,6 +430,12 @@ class ThumbnailGenerator:
         label = badge_text
         if not label and episode_number is not None:
             label = f"#{episode_number}"
+
+        archive_dir = (
+            Path("data/thumbnails/stitch_episodes")
+            if use_stitch_style
+            else Path("data/thumbnails")
+        )
 
         if branding_style == "grunge":
             try:
@@ -409,7 +449,7 @@ class ThumbnailGenerator:
                 )
                 logger.info(f"Applied cinematic grunge branding to {output_path.name}")
                 if episode_number is not None:
-                    archive_path = Path("data/thumbnails") / f"episode_{episode_number:02d}.jpg"
+                    archive_path = archive_dir / f"episode_{episode_number:02d}.jpg"
                     archive_path.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copy2(output_path, archive_path)
                     logger.info(f"Archived episode thumbnail to {archive_path}")
@@ -425,7 +465,7 @@ class ThumbnailGenerator:
             self.apply_badge_overlay(output_path, badge_text=label, hook_text=hook_text)
 
         if episode_number is not None:
-            archive_path = Path("data/thumbnails") / f"episode_{episode_number:02d}.jpg"
+            archive_path = archive_dir / f"episode_{episode_number:02d}.jpg"
             archive_path.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(output_path, archive_path)
             logger.info(f"Archived episode thumbnail to {archive_path}")
@@ -433,3 +473,28 @@ class ThumbnailGenerator:
         logger.info(f"Custom 16:9 YouTube thumbnail generated successfully at: {output_path}")
         return output_path
 
+    def generate_playlist_cover(
+        self,
+        playlist_title: str,
+        subtitle: str = "Official Survival Walkthroughs",
+        output_path: Optional[Path] = None,
+        stitch_client: Optional[Any] = None,
+    ) -> Path:
+        """Generates a 1280x720 YouTube playlist cover using Google Stitch or local fallback."""
+        from src.design.stitch_client import DesignAssetType, DesignSpec, StitchDesignClient
+
+        target = output_path or (self.output_dir / "playlist_cover.png")
+        client = stitch_client or StitchDesignClient()
+        res = client.generate_design(
+            DesignSpec(
+                asset_type=DesignAssetType.PLAYLIST_COVER,
+                title=playlist_title,
+                subtitle=subtitle,
+                expose_player_profile=False,
+            ),
+            output_dir=target.parent,
+            allow_local_fallback=True,
+        )
+        if res and res.image_path != target and res.image_path.exists():
+            shutil.copy2(res.image_path, target)
+        return target

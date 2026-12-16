@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.26.1] - 2026-12-16
+
+### Added
+- **Google Stitch Design Engine & Future-Episode Thumbnail Enhancement (`src/design/stitch_client.py`, `data/thumbnails/stitch_templates/`, `src/processor/thumbnail_generator.py`, `src/processor/video_processor.py`, `src/config.py`, `src/main.py`)**:
+  - Added [`StitchDesignClient`](file:///d:/youtube-projects/LastDayOnEarth/src/design/stitch_client.py) (`STITCH_ENABLED`, `STITCH_API_KEY`, MCP JSON-RPC `https://stitch.googleapis.com/mcp`) with Pillow local fallback and 6 pre-generated `1280x720` LDoE templates (`base`, `bunker`, `chopper`, `defense`, `storage`, `workshop`) under [`data/thumbnails/stitch_templates/`](file:///d:/youtube-projects/LastDayOnEarth/data/thumbnails/stitch_templates).
+  - Configured [`ThumbnailGenerator`](file:///d:/youtube-projects/LastDayOnEarth/src/processor/thumbnail_generator.py) with `STITCH_THUMBNAIL_MIN_EPISODE=167` so historical curated thumbnails (`#1`–`#166`) remain untouched, while future episodes (`>= #167`) automatically use Google Stitch templates (`0` runtime Stitch credits) + cinematic grunge branding archived in `data/thumbnails/stitch_episodes/`.
+  - Added optional Google Stitch intro card rendering (`use_prebuilt_bumper_image`) and playlist cover generator (`generate_playlist_cover`), plus unit coverage in [`tests/test_stitch_design.py`](file:///d:/youtube-projects/LastDayOnEarth/tests/test_stitch_design.py).
+
 ## [1.26.0] - 2026-12-05
 
 ### Fixed & Improved

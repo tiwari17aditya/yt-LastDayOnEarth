@@ -55,6 +55,8 @@ scratch/
 output/
 downloads/
 data/shorts/
+data/thumbnails/stitch_previews/
+data/zone_splits/
 data/samples/
 *.mp4
 *.mkv

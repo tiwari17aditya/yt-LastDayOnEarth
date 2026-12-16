@@ -176,7 +176,10 @@ def run_pipeline(
         anti_repetition_lookback=getattr(settings.youtube, "anti_repetition_lookback", 30),
         sync_youtube=settings.youtube.sync_episode_with_youtube,
     )
-    thumbnail_gen = ThumbnailGenerator(output_dir=settings.processing.output_dir)
+    thumbnail_gen = ThumbnailGenerator(
+        output_dir=settings.processing.output_dir,
+        stitch_min_episode=getattr(getattr(settings, "stitch", None), "thumbnail_min_episode", 167),
+    )
     queue_mgr = (
         PublishingQueueManager(queue_file=settings.youtube.publishing_queue_file)
         if getattr(settings.youtube, "scheduled_publish", True)
@@ -638,11 +641,43 @@ def run_pipeline(
             try:
                 current_ep = title_mgr.get_current_episode()
                 intro_dur = getattr(settings.processing, "intro_duration", 3.5)
+                intro_bg_image = getattr(settings.processing, "intro_bg_path", None)
+                use_prebuilt_bumper = False
+
+                stitch_cfg = getattr(settings, "stitch", None)
+                if stitch_cfg and getattr(stitch_cfg, "enabled", False) and intro_style == "bumper":
+                    try:
+                        from src.design.stitch_client import DesignAssetType, DesignSpec, StitchDesignClient
+
+                        stitch_client = StitchDesignClient(
+                            api_key=stitch_cfg.api_key,
+                            enabled=stitch_cfg.enabled,
+                            project_id=stitch_cfg.project_id,
+                            model_id=stitch_cfg.model_id,
+                            endpoint=stitch_cfg.endpoint,
+                            timeout_sec=stitch_cfg.timeout_sec,
+                        )
+                        design = stitch_client.generate_design(
+                            DesignSpec(
+                                asset_type=DesignAssetType.INTRO_CARD,
+                                title=getattr(title_mgr, "series_name", "Survival Frontier"),
+                                episode_number=current_ep,
+                                expose_player_profile=False,
+                            ),
+                            output_dir=stitch_cfg.output_dir,
+                            allow_local_fallback=False,
+                        )
+                        if design and design.image_path.exists():
+                            intro_bg_image = design.image_path
+                            use_prebuilt_bumper = True
+                    except Exception as se:
+                        logger.warning(f"Stitch intro card skipped; using default FFmpeg bumper: {se}")
+
                 processor.apply_intro(
                     main_video=output_path,
                     output_video=staged_intro_path,
                     intro_style=intro_style,
-                    intro_bg_image=getattr(settings.processing, "intro_bg_path", None),
+                    intro_bg_image=intro_bg_image,
                     episode_number=current_ep,
                     player_name=getattr(settings.processing, "ldoe_player_name", "adistar656"),
                     player_id=getattr(settings.processing, "ldoe_player_id", "#9045"),
@@ -651,6 +686,7 @@ def run_pipeline(
                     preset=settings.processing.video_preset,
                     intro_audio_enabled=getattr(settings.processing, "intro_audio_enabled", False),
                     intro_audio_language=getattr(settings.processing, "intro_audio_language", "en"),
+                    use_prebuilt_bumper_image=use_prebuilt_bumper,
                 )
                 if staged_intro_path.exists() and staged_intro_path.stat().st_size > 0:
                     shutil.move(str(staged_intro_path), str(output_path))

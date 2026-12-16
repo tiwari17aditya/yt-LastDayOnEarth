@@ -352,6 +352,30 @@ class ShortsSettings(BaseModel):
     )
 
 
+class StitchSettings(BaseModel):
+    enabled: bool = Field(
+        default_factory=lambda: os.getenv("STITCH_ENABLED", "false").lower() == "true"
+    )
+    api_key: str = Field(default_factory=lambda: os.getenv("STITCH_API_KEY", ""))
+    project_id: str = Field(default_factory=lambda: os.getenv("STITCH_PROJECT_ID", ""))
+    model_id: str = Field(default_factory=lambda: os.getenv("STITCH_MODEL_ID", ""))
+    endpoint: str = Field(
+        default_factory=lambda: os.getenv("STITCH_ENDPOINT", "https://stitch.googleapis.com/mcp")
+    )
+    timeout_sec: float = Field(
+        default_factory=lambda: _safe_float(os.getenv("STITCH_TIMEOUT_SEC"), 90.0)
+    )
+    output_dir: Path = Field(
+        default_factory=lambda: Path(os.getenv("STITCH_OUTPUT_DIR", "assets/design/stitch"))
+    )
+    thumbnail_min_episode: int = Field(
+        default_factory=lambda: _safe_int(os.getenv("STITCH_THUMBNAIL_MIN_EPISODE"), 167)
+    )
+    generate_per_episode: bool = Field(
+        default_factory=lambda: os.getenv("STITCH_GENERATE_PER_EPISODE", "false").lower() == "true"
+    )
+
+
 class PipelineSettings(BaseModel):
     environment: str = Field(default_factory=lambda: os.getenv("ENVIRONMENT", "development"))
     log_level: str = Field(default_factory=lambda: os.getenv("LOG_LEVEL", "INFO"))
@@ -365,6 +389,7 @@ class PipelineSettings(BaseModel):
     processing: ProcessingSettings = Field(default_factory=ProcessingSettings)
     commentary: CommentarySettings = Field(default_factory=CommentarySettings)
     shorts: ShortsSettings = Field(default_factory=ShortsSettings)
+    stitch: StitchSettings = Field(default_factory=StitchSettings)
 
 
 def get_settings() -> PipelineSettings:

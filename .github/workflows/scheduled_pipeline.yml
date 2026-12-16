@@ -94,6 +94,10 @@ jobs:
           VIDEO_PRESET: "veryfast"
           ENVIRONMENT: "production"
           LOG_LEVEL: "INFO"
+          STITCH_ENABLED: ${{ vars.STITCH_ENABLED || 'false' }}
+          STITCH_API_KEY: ${{ secrets.STITCH_API_KEY || '' }}
+          STITCH_THUMBNAIL_MIN_EPISODE: "167"
+          STITCH_GENERATE_PER_EPISODE: "false"
           ENABLE_VOICE_COMMENTARY: "true"
           COMMENTARY_LANGUAGE: "hi"
           COMMENTARY_PERSONA: "casual"

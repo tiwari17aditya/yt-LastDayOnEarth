@@ -149,6 +149,10 @@ python -m src.main queue-status --sync
 # Cinematic Animated Outro Tail with Smooth Fade-Out/In Transition
 python scripts/generate_animated_outro.py
 
+# Google Stitch AI Design Assets (Templates applied automatically to episodes >= #167)
+python scripts/generate_stitch_assets.py --asset all --episode 167 --dry-run
+python scripts/generate_stitch_assets.py --asset playlist_cover
+
 # Sync Static Video & Audio Assets with Google Drive
 python -m src.main sync-assets --download   # Pull missing assets from Drive
 python -m src.main sync-assets --upload     # Mirror local assets to Drive
