@@ -8,7 +8,7 @@ import sys
 import time
 from pathlib import Path
 from datetime import datetime, timedelta, timezone
-from typing import Optional
+from typing import Any, Dict, List, Optional
 
 from src.config import get_settings
 from src.logging_config import get_logger
@@ -103,6 +103,7 @@ class RenderResult(type(Path())):
     video_id: str = ""
     publish_at: Optional[str] = None
     scheduled_slot_ist: Optional[str] = None
+    zone_videos: List[Dict[str, Any]] = []
 
 
 def get_notifier(settings):
@@ -122,6 +123,44 @@ def get_notifier(settings):
         )
 
 
+def process_zone_segments_for_episode(
+    source_video_path: Path,
+    episode_number: Optional[int],
+    main_youtube_url: str,
+    events: List[Any],
+    video_duration: float,
+    settings: Any,
+    processor: Any,
+    audio_mixer: Any,
+    thumbnail_gen: Any,
+    publisher: Any,
+    queue_mgr: Any = None,
+    blur_filter: Optional[str] = None,
+    local_only: bool = True,
+    uploaded_to_youtube: bool = False,
+) -> List[Dict[str, Any]]:
+    """Delegate standalone zone packaging to modular ZonePackager implementation."""
+    from src.processor.zone_packager import ZonePackager
+
+    packager = ZonePackager()
+    return packager.package_segments(
+        source_video_path=source_video_path,
+        episode_number=episode_number,
+        main_youtube_url=main_youtube_url,
+        events=events,
+        video_duration=video_duration,
+        settings=settings,
+        processor=processor,
+        audio_mixer=audio_mixer,
+        thumbnail_gen=thumbnail_gen,
+        publisher=publisher,
+        queue_mgr=queue_mgr,
+        blur_filter=blur_filter,
+        local_only=local_only,
+        uploaded_to_youtube=uploaded_to_youtube,
+    )
+
+
 def run_pipeline(
     input_video_path: Path,
     local_only: bool = True,
@@ -129,6 +168,7 @@ def run_pipeline(
     delete_input: Optional[bool] = None,
     advance_tracker: bool = False,
     premiere: bool = False,
+    split_zones: Optional[bool] = None,
 ) -> RenderResult:
     """Executes the complete video processing workflow for a single video file."""
     settings = get_settings()
@@ -990,20 +1030,27 @@ def run_pipeline(
                                 cleaned_sid = short_youtube_url.rstrip("/").split("/")[-1].split("?v=")[-1]
                                 if cleaned_sid and cleaned_sid not in ("N/A (Local execution)", "mock_ldoe_video"):
                                     short_video_id = cleaned_sid
-                                    try:
-                                        if hasattr(publisher, "post_engagement_comment"):
-                                            publisher.post_engagement_comment(
-                                                video_id=short_video_id,
-                                                episode_number=ep_num_for_publishing,
-                                                events=events,
-                                                clan_name=getattr(settings.processing, "ldoe_clan_name", "Stark029"),
-                                                player_id=getattr(settings.processing, "ldoe_player_id", "#9045"),
-                                                playlist_url=youtube_url,
+                                    short_is_scheduled = bool(short_publish_at) or str(
+                                        shorts_settings.privacy_status
+                                    ).lower() in ("private", "scheduled")
+                                    already_commented = (
+                                        getattr(publisher, "last_comment_status", "") == "POSTED"
+                                    )
+                                    if not short_is_scheduled and not already_commented:
+                                        try:
+                                            if hasattr(publisher, "post_engagement_comment"):
+                                                publisher.post_engagement_comment(
+                                                    video_id=short_video_id,
+                                                    episode_number=ep_num_for_publishing,
+                                                    events=events,
+                                                    clan_name=getattr(settings.processing, "ldoe_clan_name", "Stark029"),
+                                                    player_id=getattr(settings.processing, "ldoe_player_id", "#9045"),
+                                                    playlist_url=youtube_url,
+                                                )
+                                        except Exception as pce:
+                                            logger.warning(
+                                                f"Could not post engagement comment on Short {short_video_id}: {pce}"
                                             )
-                                    except Exception as pce:
-                                        logger.warning(
-                                            f"Could not post engagement comment on Short {short_video_id}: {pce}"
-                                        )
 
                         all_shorts_meta.append({
                             "path": str(short_path),
@@ -1035,6 +1082,43 @@ def run_pipeline(
                         "file": str(output_path),
                         "root_cause": str(se),
                         "recovery_action": "Check FFmpeg filters or disk space. Main video is preserved.",
+                        "status": "DEGRADED",
+                    },
+                )
+
+        # Step 5.6: Optional Zone/Location Segmentation & Dedicated Zone Playlists
+        zone_videos_data: List[Dict[str, Any]] = []
+        should_split_zones = (
+            split_zones
+            if split_zones is not None
+            else getattr(getattr(settings, "zone_splitting", None), "enabled", False)
+        )
+        if should_split_zones and working_video_path.exists():
+            logger.info("Step 5.6/6: Detecting isolated location segments for dedicated Zone Playlists")
+            try:
+                zone_videos_data = process_zone_segments_for_episode(
+                    source_video_path=working_video_path,
+                    episode_number=ep_num_for_publishing,
+                    main_youtube_url=youtube_url,
+                    events=events,
+                    video_duration=video_duration,
+                    settings=settings,
+                    processor=processor,
+                    audio_mixer=audio_mixer,
+                    thumbnail_gen=thumbnail_gen,
+                    publisher=publisher,
+                    queue_mgr=queue_mgr,
+                    blur_filter=blur_filter,
+                    local_only=local_only,
+                    uploaded_to_youtube=uploaded_to_youtube,
+                )
+            except Exception as zpe:
+                logger.warning(
+                    f"Zone segmentation stage degraded: {zpe}. Main episode output preserved.",
+                    extra_data={
+                        "operation": "process_zone_segments_for_episode",
+                        "component": "ZoneSplitter",
+                        "root_cause": str(zpe),
                         "status": "DEGRADED",
                     },
                 )
@@ -1072,6 +1156,11 @@ def run_pipeline(
                     "ads_removed_count": len(detected_ads),
                     "ads_removed": [a.to_dict() for a in detected_ads],
                     "companion_short": companion_short_data,
+                    "engagement_comment_id": getattr(publisher, "last_comment_id", None) if uploaded_to_youtube else None,
+                    "engagement_comment_status": (
+                        getattr(publisher, "last_comment_status", "PENDING") if uploaded_to_youtube else "LOCAL"
+                    ),
+                    "zone_videos": zone_videos_data,
                 },
             )
         except Exception as he:
@@ -1145,6 +1234,7 @@ def run_pipeline(
         result.video_id = video_id
         result.publish_at = getattr(metadata, "publish_at", None)
         result.scheduled_slot_ist = scheduled_slot_ist_str
+        result.zone_videos = zone_videos_data
         return result
 
     except PipelineError as pe:
@@ -1207,12 +1297,38 @@ def run_drive_cron(dry_run: bool = False, limit: int = 1, upload: bool = True, f
             except Exception as oe:
                 logger.warning(f"Drive Output video retention cleanup skipped: {oe}")
 
-            # Step C: Sync publishing queue status to transition matured scheduled releases
+            # Step C: Sync publishing queue status and backfill deferred engagement comments
             try:
                 queue_mgr = PublishingQueueManager(queue_file=settings.youtube.publishing_queue_file)
-                queue_mgr.sync_queue_status()
+                yt_sync_service = None
+                yt_sync_client = None
+                if upload and not dry_run:
+                    try:
+                        yt_sync_client = YouTubeClient(
+                            client_secrets_file=settings.youtube.client_secrets_file,
+                            token_file=settings.youtube.token_file,
+                            playlist_title=settings.youtube.playlist_title,
+                            queue_manager=queue_mgr,
+                        )
+                        yt_sync_service = yt_sync_client.get_youtube_service()
+                    except Exception as yte:
+                        logger.debug(f"Could not initialize YouTube client for queue backfill: {yte}")
+
+                queue_mgr.sync_queue_status(youtube_service=yt_sync_service)
+                if yt_sync_client and yt_sync_service:
+                    backfill_summary = queue_mgr.backfill_pending_comments(
+                        yt_client=yt_sync_client,
+                        youtube_service=yt_sync_service,
+                        max_per_run=5,
+                    )
+                    if backfill_summary.get("posted") or backfill_summary.get("already_commented"):
+                        logger.info(
+                            f"Engagement comment backfill: posted={backfill_summary['posted']}, "
+                            f"already_present={backfill_summary['already_commented']}, "
+                            f"skipped={backfill_summary['skipped']}"
+                        )
             except Exception as qse:
-                logger.debug(f"Queue status sync encountered: {qse}")
+                logger.debug(f"Queue status sync/backfill encountered: {qse}")
 
             pending_videos = drive_client.list_pending_videos()
 
@@ -1407,6 +1523,7 @@ def main() -> None:
     process_parser.add_argument("--delete-input", dest="delete_input", action="store_true", default=None, help="Delete input video file after successful processing")
     process_parser.add_argument("--keep-input", dest="delete_input", action="store_false", help="Preserve input video file after processing")
     process_parser.add_argument("--premiere", action="store_true", help="Prepend a Premiere countdown slate for milestone/event episodes")
+    process_parser.add_argument("--split-zones", action="store_true", default=None, help="Segment fixed/event locations into standalone Zone Playlist videos")
 
     # Scheduled Google Drive CRON command
     cron_parser = subparsers.add_parser("drive-cron", help="Poll Google Drive for pending recordings and process")
@@ -1414,6 +1531,17 @@ def main() -> None:
     cron_parser.add_argument("--limit", type=_safe_int_arg, default=1, help="Max videos to process in this run (default: 1)")
     cron_parser.add_argument("--no-upload", action="store_true", help="Do not upload to YouTube")
     cron_parser.add_argument("--force", action="store_true", help="Force processing even if duplicate is detected")
+
+    # Dedicated Zone/Location Splitter CRON command (isolated from main drive-cron)
+    zone_cron_parser = subparsers.add_parser("zone-cron", help="Poll dedicated Drive ZoneInput (or file ID) and extract zone cuts")
+    zone_cron_parser.add_argument("--dry-run", action="store_true", help="Inspect Drive ZoneInput without downloading or rendering")
+    zone_cron_parser.add_argument("--limit", type=_safe_int_arg, default=1, help="Max source recordings to process per run")
+    zone_cron_parser.add_argument("--upload", action="store_true", help="Enable YouTube upload for extracted zone videos")
+    zone_cron_parser.add_argument("--force", action="store_true", help="Process even if present in zone_history.json")
+    zone_cron_parser.add_argument("--file-id", type=str, default=None, help="Optional explicit Google Drive file ID to process")
+    zone_cron_parser.add_argument("--min-seconds", type=float, default=None, help="Override minimum zone segment duration (seconds)")
+    zone_cron_parser.add_argument("--max-zones", type=_safe_int_arg, default=None, help="Override max zone clips per recording")
+    zone_cron_parser.add_argument("--no-trim-idle", action="store_true", help="Skip idle/static screen trimming before splitting")
 
     # Continuous Watcher Daemon command
     watch_parser = subparsers.add_parser("watch", help="Run continuous background daemon watching Drive Input")
@@ -1479,12 +1607,26 @@ def main() -> None:
             )
             for idx, vf in enumerate(video_files, start=1):
                 logger.info(f"[{idx}/{len(video_files)}] Processing serial video: {vf.name}")
-                run_pipeline(vf, local_only=local_flag, force=args.force, delete_input=args.delete_input, premiere=args.premiere)
+                run_pipeline(vf, local_only=local_flag, force=args.force, delete_input=args.delete_input, premiere=args.premiere, split_zones=args.split_zones)
         else:
-            run_pipeline(input_target, local_only=local_flag, force=args.force, delete_input=args.delete_input, premiere=args.premiere)
+            run_pipeline(input_target, local_only=local_flag, force=args.force, delete_input=args.delete_input, premiere=args.premiere, split_zones=args.split_zones)
     elif args.command == "drive-cron":
         upload_flag = not args.no_upload
         exit_code = run_drive_cron(dry_run=args.dry_run, limit=args.limit, upload=upload_flag, force=args.force)
+        sys.exit(exit_code)
+    elif args.command == "zone-cron":
+        from src.processor.zone_runner import ZoneCronRunner
+        runner = ZoneCronRunner()
+        exit_code = runner.run(
+            dry_run=args.dry_run,
+            limit=args.limit,
+            upload=bool(args.upload),
+            force=args.force,
+            drive_file_id=args.file_id.strip() if args.file_id else None,
+            min_seconds=args.min_seconds,
+            max_zones=args.max_zones,
+            trim_idle=not args.no_trim_idle,
+        )
         sys.exit(exit_code)
     elif args.command == "watch":
         upload_flag = not args.no_upload

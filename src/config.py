@@ -35,6 +35,8 @@ class GoogleDriveSettings(BaseModel):
     project_folder_name: str = Field(default_factory=lambda: os.getenv("GDRIVE_PROJECT_FOLDER_NAME", "LastDayOnEarth"))
     input_folder_name: str = Field(default_factory=lambda: os.getenv("GDRIVE_INPUT_FOLDER_NAME", "Input"))
     processed_folder_name: str = Field(default_factory=lambda: os.getenv("GDRIVE_PROCESSED_FOLDER_NAME", "Processed"))
+    zone_input_folder_name: str = Field(default_factory=lambda: os.getenv("GDRIVE_ZONE_INPUT_FOLDER_NAME", "ZoneInput"))
+    zone_processed_folder_name: str = Field(default_factory=lambda: os.getenv("GDRIVE_ZONE_PROCESSED_FOLDER_NAME", "ZoneProcessed"))
     output_folder_name: str = Field(default_factory=lambda: os.getenv("GDRIVE_OUTPUT_FOLDER_NAME", "Output"))
     output_retention_days: int = Field(default_factory=lambda: _safe_int(os.getenv("GDRIVE_OUTPUT_RETENTION_DAYS"), 7))
     client_id: Optional[str] = Field(default_factory=lambda: os.getenv("GCP_CLIENT_ID"))
@@ -216,6 +218,9 @@ class ProcessingSettings(BaseModel):
     idle_motion_threshold: float = Field(
         default_factory=lambda: _safe_float(os.getenv("IDLE_MOTION_THRESHOLD"), 0.015)
     )
+    motion_fast_stream_copy: bool = Field(
+        default_factory=lambda: os.getenv("MOTION_FAST_STREAM_COPY", "true").lower() == "true"
+    )
     burn_in_subtitles: bool = Field(
         default_factory=lambda: os.getenv("BURN_IN_SUBTITLES", "false").lower() == "true"
     )
@@ -376,6 +381,48 @@ class StitchSettings(BaseModel):
     )
 
 
+class ZoneSplittingSettings(BaseModel):
+    enabled: bool = Field(
+        default_factory=lambda: os.getenv("ENABLE_ZONE_SPLITTING", "false").lower() == "true"
+    )
+    output_dir: Path = Field(
+        default_factory=lambda: Path(os.getenv("ZONE_SPLITS_OUTPUT_DIR", "data/zone_splits"))
+    )
+    min_segment_seconds: float = Field(
+        default_factory=lambda: _safe_float(os.getenv("ZONE_MIN_SEGMENT_SECONDS"), 90.0)
+    )
+    merge_gap_seconds: float = Field(
+        default_factory=lambda: _safe_float(os.getenv("ZONE_MERGE_GAP_SECONDS"), 20.0)
+    )
+    boundary_pad_seconds: float = Field(
+        default_factory=lambda: _safe_float(os.getenv("ZONE_BOUNDARY_PAD_SECONDS"), 2.0)
+    )
+    include_event_zones: bool = Field(
+        default_factory=lambda: os.getenv("ZONE_INCLUDE_EVENTS", "true").lower() == "true"
+    )
+    include_resource_zones: bool = Field(
+        default_factory=lambda: os.getenv("ZONE_INCLUDE_RESOURCE_ZONES", "false").lower() == "true"
+    )
+    generate_zone_shorts: bool = Field(
+        default_factory=lambda: os.getenv("ZONE_GENERATE_SHORTS", "true").lower() == "true"
+    )
+    separate_shorts_playlists: bool = Field(
+        default_factory=lambda: os.getenv("ZONE_SEPARATE_SHORTS_PLAYLISTS", "true").lower() == "true"
+    )
+    max_zone_videos_per_episode: int = Field(
+        default_factory=lambda: _safe_int(os.getenv("MAX_ZONE_VIDEOS_PER_EPISODE"), 3)
+    )
+    max_cloud_runtime_seconds: int = Field(
+        default_factory=lambda: _safe_int(os.getenv("ZONE_MAX_RUNTIME_SECONDS"), 14400)
+    )
+    zone_history_file: Path = Field(
+        default_factory=lambda: Path(os.getenv("ZONE_HISTORY_FILE", "data/zone_history.json"))
+    )
+    zone_lock_file: Path = Field(
+        default_factory=lambda: Path(os.getenv("ZONE_LOCK_FILE", "data/.zone_processing_lock.json"))
+    )
+
+
 class PipelineSettings(BaseModel):
     environment: str = Field(default_factory=lambda: os.getenv("ENVIRONMENT", "development"))
     log_level: str = Field(default_factory=lambda: os.getenv("LOG_LEVEL", "INFO"))
@@ -390,6 +437,7 @@ class PipelineSettings(BaseModel):
     commentary: CommentarySettings = Field(default_factory=CommentarySettings)
     shorts: ShortsSettings = Field(default_factory=ShortsSettings)
     stitch: StitchSettings = Field(default_factory=StitchSettings)
+    zone_splitting: ZoneSplittingSettings = Field(default_factory=ZoneSplittingSettings)
 
 
 def get_settings() -> PipelineSettings:

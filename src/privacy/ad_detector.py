@@ -10,6 +10,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from src.logging_config import get_logger
 from src.exceptions import PrivacyRedactionError
+from src.privacy.ocr_provider import BaseOCRProvider, UnifiedOCRProvider
 
 logger = get_logger(component="AdDetector")
 
@@ -78,6 +79,7 @@ class AdDetector:
         self.sample_interval = sample_interval
         self.min_ad_duration = min_ad_duration
         self.max_ad_duration = max_ad_duration
+        self.ocr_provider: BaseOCRProvider = UnifiedOCRProvider()
 
     def get_video_duration(self, video_path: Path) -> float:
         """Probes video duration in seconds via ffprobe."""
@@ -287,40 +289,10 @@ class AdDetector:
         return ad_list
 
     def _run_windows_native_ocr(self, frame_paths: List[Path]) -> Dict[str, str]:
-        """Runs Windows Native OCR (Windows.Media.Ocr) across given image files."""
-        import platform
-        if platform.system() != "Windows":
-            return {}
-
-        script_path = Path(__file__).parent / "windows_ocr.ps1"
-        if not script_path.exists():
-            return {}
-
-        with tempfile.NamedTemporaryFile("w", delete=False, suffix=".txt") as tf:
-            tf.write("\n".join(str(p.resolve()) for p in frame_paths))
-            tmp_in = tf.name
-
-        tmp_out = tmp_in + ".json"
-        cmd = [
-            "powershell",
-            "-ExecutionPolicy", "Bypass",
-            "-File", str(script_path),
-            "-FileList", tmp_in,
-            "-OutputFile", tmp_out,
-        ]
-
-        try:
-            subprocess.run(cmd, capture_output=True, check=True, timeout=30)
-            if Path(tmp_out).exists():
-                with open(tmp_out, "r", encoding="utf-8-sig") as f:
-                    return json.load(f)
-        except Exception as e:
-            logger.debug(f"Windows Native OCR execution error: {e}")
-        finally:
-            Path(tmp_in).unlink(missing_ok=True)
-            Path(tmp_out).unlink(missing_ok=True)
-
-        return {}
+        """Runs platform OCR across given image files via shared OCR provider."""
+        if isinstance(self.ocr_provider, UnifiedOCRProvider):
+            return self.ocr_provider._run_windows_native_ocr(frame_paths)
+        return self.ocr_provider.extract_text_batch(frame_paths)
 
     def detect_ads_heuristically(self, video_path: Path, total_duration: float) -> List[AdSegment]:
         """Detects advertisements heuristically using OCR text matching and HUD signature checks."""
@@ -341,19 +313,9 @@ class AdDetector:
                 frame_files.append(frame_file)
                 ts_by_file[str(frame_file.resolve())] = ts
 
-            # 1. Try Windows Native OCR
-            ocr_results = self._run_windows_native_ocr(frame_files)
-
-            # 2. Try EasyOCR fallback if Windows OCR returned nothing or not on Windows
+            ocr_results = self.ocr_provider.extract_text_batch(frame_files)
             if not ocr_results:
-                try:
-                    import easyocr  # type: ignore
-                    reader = easyocr.Reader(["en"], gpu=False, verbose=False)
-                    for f in frame_files:
-                        res = reader.readtext(str(f), detail=0)
-                        ocr_results[str(f.resolve())] = " ".join(res)
-                except Exception:
-                    pass
+                ocr_results = self._run_windows_native_ocr(frame_files)
 
             # Analyze OCR results
             for file_path_str, raw_text in ocr_results.items():

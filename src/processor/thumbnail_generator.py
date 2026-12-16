@@ -323,6 +323,7 @@ class ThumbnailGenerator:
         branding_style: str = "grunge",
         timestamp: Optional[float] = None,
         hook_text: Optional[str] = None,
+        zone_name: Optional[str] = None,
     ) -> Path:
         """Full orchestration: checks pre-generated episode art, or extracts 16:9 focus frame and applies branding."""
         import shutil
@@ -381,41 +382,32 @@ class ThumbnailGenerator:
             else legacy_template_dirs
         )
         chosen_template = None
-        event_text = " ".join([getattr(ev, "description", "") for ev in (events or [])]).lower()
+        event_text = " ".join(
+            [str(zone_name or "")] + [getattr(ev, "description", "") for ev in (events or [])]
+        ).lower()
 
+        template_rules = [
+            (["bunker", "alfa", "bravo", "laboratory"], "bunker_template.jpg"),
+            (["craft", "workbench", "smelt", "furnace", "blueprint", "workshop", "factory", "abandoned factory"], "workshop_template.jpg"),
+            (["defense", "zombie", "horde", "attack", "kill", "swarm", "police", "blackport", "motel", "raid"], "defense_template.jpg"),
+            (["chopper", "bike", "highway", "gas station", "rest stop"], "chopper_template.jpg"),
+            (["storage", "chest", "inventory", "sort", "crate", "loot", "farm", "crooked creek", "airdrop", "sewer", "port"], "storage_template.jpg"),
+        ]
         for tdir in template_dirs:
             if not tdir.exists():
                 continue
-            if any(k in event_text for k in ["craft", "workbench", "smelt", "furnace", "blueprint", "workshop"]):
-                cand = tdir / "workshop_template.jpg"
-                if cand.exists():
-                    chosen_template = cand
-                    break
-            elif any(k in event_text for k in ["defense", "zombie", "horde", "attack", "kill", "swarm"]):
-                cand = tdir / "defense_template.jpg"
-                if cand.exists():
-                    chosen_template = cand
-                    break
-            elif any(k in event_text for k in ["storage", "chest", "inventory", "sort", "crate", "loot"]):
-                cand = tdir / "storage_template.jpg"
-                if cand.exists():
-                    chosen_template = cand
-                    break
-            elif any(k in event_text for k in ["bunker", "alfa", "bravo", "raid"]):
-                cand = tdir / "bunker_template.jpg"
-                if cand.exists():
-                    chosen_template = cand
-                    break
-            elif any(k in event_text for k in ["chopper", "bike", "highway"]):
-                cand = tdir / "chopper_template.jpg"
-                if cand.exists():
-                    chosen_template = cand
-                    break
-            else:
+            for keywords, tpl_name in template_rules:
+                if any(k in event_text for k in keywords):
+                    cand = tdir / tpl_name
+                    if cand.exists():
+                        chosen_template = cand
+                        break
+            if chosen_template is None:
                 cand = tdir / "base_template.jpg"
                 if cand.exists():
                     chosen_template = cand
-                    break
+            if chosen_template is not None:
+                break
 
         if chosen_template and chosen_template.exists():
             logger.info(f"Applying thematic scenario background template: {chosen_template.name}")

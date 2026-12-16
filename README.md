@@ -91,6 +91,20 @@ The pipeline enforces a strict folder containment rule locked to `MyDrive -> you
 All published content is strictly segregated into dedicated, algorithmically optimized playlists:
 - **Main Series Walkthroughs**: `Last Day on Earth: Survival — Official Gameplay Series` (strictly long-form episodes in ascending order)
 - **YouTube Shorts**: `Last Day on Earth: Survival — Shorts` / `LDoE Shorts` (viral 9:16 vertical clips, rare crate unboxings, fail panic moments)
+- **Dedicated Zone / Location Playlists** *(Optional `ENABLE_ZONE_SPLITTING=true` / `--split-zones`)*: Standalone location cuts extracted from multi-zone recordings (excluding Home Base chores) routed to dedicated playlists (`Last Day on Earth: Survival — Crooked Creek Farm`, `... — Blackport Police Station`, `... — Bunker Alfa`, `... — Wasteland Events`) alongside `<Zone> Shorts` playlists.
+
+To preview or run standalone zone splits:
+```bash
+python scripts/split_zone_videos.py --video "input/recording.mp4" --dry-run
+python scripts/split_zone_videos.py --video "input/recording.mp4"   # includes fast HUD-cropped idle trim + single-pass zone renders
+python -m src.main process --input "recording.mp4" --split-zones
+python -m src.main zone-cron --dry-run                              # inspect dedicated Drive ZoneInput folder
+```
+
+To backfill deferred creator engagement comments on matured scheduled releases:
+```bash
+python scripts/post_engagement_comments.py --backfill-queue
+```
 
 To sync all historical and current Shorts into the dedicated Shorts playlist:
 ```bash

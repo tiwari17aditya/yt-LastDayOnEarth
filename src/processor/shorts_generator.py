@@ -730,6 +730,7 @@ class ShortsGenerator:
         publish_at: Optional[str] = None,
         privacy_status: str = "scheduled",
         playlist_title: Optional[str] = "Last Day on Earth: Survival — Shorts",
+        zone_name: Optional[str] = None,
     ) -> Any:
         """Constructs optimized YouTube Shorts publishing metadata with CTA links back to the full episode."""
         from src.publisher.youtube_client import VideoPublishMetadata
@@ -785,6 +786,8 @@ class ShortsGenerator:
             episode_number=episode_number,
             publish_at=publish_at,
             playlist_title=playlist_title,
+            skip_episode_advance=True,
+            zone_name=zone_name,
         )
 
     def extract_and_render_companion_short(

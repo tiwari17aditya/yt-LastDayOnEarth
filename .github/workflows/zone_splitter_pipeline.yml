@@ -1,0 +1,185 @@
+name: Dedicated Zone & Location Splitter Pipeline
+
+on:
+  # Staggered off-peak daily runs (07:30 AM & 11:30 PM IST) so they never overlap scheduled_pipeline.yml or weekly_report.yml
+  schedule:
+    - cron: '0 2,18 * * *'
+
+  # Manual trigger for dry-run inspection, targeted Drive file ID runs, or on-demand zone extraction
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run (Inspect Drive ZoneInput / file ID without rendering)'
+        required: false
+        type: boolean
+        default: false
+      upload:
+        description: 'Schedule & upload extracted zone videos + Shorts to YouTube (private + publishAt)'
+        required: false
+        type: boolean
+        default: true
+      drive_file_id:
+        description: 'Optional specific Google Drive file ID to process without touching Input/'
+        required: false
+        type: string
+        default: ''
+      limit:
+        description: 'Maximum source recordings to process in this run'
+        required: false
+        type: number
+        default: 1
+      min_seconds:
+        description: 'Minimum zone duration threshold in seconds (default: 90)'
+        required: false
+        type: string
+        default: '90'
+      max_zones:
+        description: 'Maximum standalone zone videos per source recording (default: 3)'
+        required: false
+        type: string
+        default: '3'
+      trim_idle:
+        description: 'Automatically detect & cut static/idle screens before splitting'
+        required: false
+        type: boolean
+        default: true
+
+# Independent concurrency group: completely isolated from main `ldoe-video-processing-pipeline`
+concurrency:
+  group: ldoe-zone-splitter-pipeline
+  cancel-in-progress: false
+
+jobs:
+  zone-split-and-render:
+    name: Split & Render Standalone Zone Videos
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install FFmpeg, Fonts & Tesseract OCR
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu fonts-liberation tesseract-ocr
+
+      - name: Install Python Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Ensure CC0 Soundtrack Library is Present
+        run: |
+          python -c "from pathlib import Path; files = list(Path('config/audio').glob('*.mp3')); assert len(files) >= 5, f'Found {len(files)} files'" || python scripts/generate_safe_ambient_theme.py
+
+      - name: Sync Static Assets from Google Drive
+        env:
+          GCP_CLIENT_ID: ${{ secrets.GCP_CLIENT_ID }}
+          GCP_CLIENT_SECRET: ${{ secrets.GCP_CLIENT_SECRET }}
+          GCP_REFRESH_TOKEN: ${{ secrets.GCP_REFRESH_TOKEN }}
+          GDRIVE_PARENT_FOLDER_NAME: "youtube-projects"
+          GDRIVE_PROJECT_FOLDER_NAME: "LastDayOnEarth"
+          GDRIVE_ASSETS_FOLDER_NAME: "Assets"
+        run: |
+          python -m src.main sync-assets --download || echo "Asset sync warning: using bundled local assets"
+
+      - name: Sync Latest Publishing Queue Before Scheduling
+        run: |
+          git pull --rebase origin ${{ github.ref_name }} || true
+
+      - name: Execute Scheduled Zone Splitter Cron
+        env:
+          GCP_CLIENT_ID: ${{ secrets.GCP_CLIENT_ID }}
+          GCP_CLIENT_SECRET: ${{ secrets.GCP_CLIENT_SECRET }}
+          GCP_REFRESH_TOKEN: ${{ secrets.GCP_REFRESH_TOKEN }}
+          GMAIL_SENDER: ${{ secrets.GMAIL_SENDER || 'addytiwari3@gmail.com' }}
+          NOTIFICATION_RECIPIENTS: ${{ secrets.NOTIFICATION_RECIPIENTS || 'addytiwari3@gmail.com' }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GDRIVE_PARENT_FOLDER_NAME: "youtube-projects"
+          GDRIVE_PROJECT_FOLDER_NAME: "LastDayOnEarth"
+          GDRIVE_ZONE_INPUT_FOLDER_NAME: "ZoneInput"
+          GDRIVE_ZONE_PROCESSED_FOLDER_NAME: "ZoneProcessed"
+          YOUTUBE_PRIVACY_STATUS: "private"
+          YOUTUBE_SCHEDULED_PUBLISH: "true"
+          ZONE_SEPARATE_SHORTS_PLAYLISTS: "true"
+          ENABLE_ZONE_SPLITTING: "true"
+          ZONE_HISTORY_FILE: "data/zone_history.json"
+          ZONE_LOCK_FILE: "data/.zone_processing_lock.json"
+          ZONE_MAX_RUNTIME_SECONDS: "12600"
+          MOTION_FAST_STREAM_COPY: "true"
+          REMOVE_IDLE_SEGMENTS: "true"
+          MIN_IDLE_DURATION: "15.0"
+          BURN_IN_SUBTITLES: "false"
+          VIDEO_PRESET: "veryfast"
+          STITCH_ENABLED: ${{ vars.STITCH_ENABLED || 'false' }}
+          STITCH_API_KEY: ${{ secrets.STITCH_API_KEY || '' }}
+          STITCH_THUMBNAIL_MIN_EPISODE: "167"
+          ENVIRONMENT: "production"
+          LOG_LEVEL: "INFO"
+        run: |
+          EXTRA_ARGS=""
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            EXTRA_ARGS="$EXTRA_ARGS --dry-run"
+          fi
+          if [ "${{ github.event.inputs.upload }}" != "false" ]; then
+            EXTRA_ARGS="$EXTRA_ARGS --upload"
+          fi
+          if [ -n "${{ github.event.inputs.drive_file_id }}" ]; then
+            EXTRA_ARGS="$EXTRA_ARGS --file-id ${{ github.event.inputs.drive_file_id }}"
+          fi
+          LIMIT="${{ github.event.inputs.limit }}"
+          if [ -z "$LIMIT" ] || [ "$LIMIT" = "null" ]; then
+            LIMIT="1"
+          else
+            LIMIT="${LIMIT%.*}"
+          fi
+          MIN_SEC="${{ github.event.inputs.min_seconds }}"
+          if [ -n "$MIN_SEC" ] && [ "$MIN_SEC" != "null" ]; then
+            EXTRA_ARGS="$EXTRA_ARGS --min-seconds $MIN_SEC"
+          fi
+          MAX_ZONES="${{ github.event.inputs.max_zones }}"
+          if [ -n "$MAX_ZONES" ] && [ "$MAX_ZONES" != "null" ]; then
+            EXTRA_ARGS="$EXTRA_ARGS --max-zones ${MAX_ZONES%.*}"
+          fi
+          if [ "${{ github.event.inputs.trim_idle }}" = "false" ]; then
+            EXTRA_ARGS="$EXTRA_ARGS --no-trim-idle"
+          fi
+
+          echo "Executing: python -m src.main zone-cron --limit $LIMIT $EXTRA_ARGS"
+          python -m src.main zone-cron --limit "$LIMIT" $EXTRA_ARGS
+
+      - name: Upload Rendered Zone Clips & Metadata Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zone-split-outputs-${{ github.run_number }}
+          path: |
+            data/zone_splits/*.mp4
+            data/zone_splits/*.jpg
+            data/zone_splits/*.json
+            data/zone_splits/*.srt
+            data/zone_splits/shorts/*.mp4
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Persist Isolated Zone History & Publishing Queue
+        if: always()
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/zone_history.json data/publishing_queue.json || true
+          if ! git diff --staged --quiet; then
+            git commit -m "chore(zones): persist zone history & scheduled queue [skip ci]"
+            git pull --rebase origin ${{ github.ref_name }} || true
+            git push origin HEAD || true
+          fi

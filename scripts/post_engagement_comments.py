@@ -32,6 +32,12 @@ def main():
     parser.add_argument("--video-id", type=str, help="Specific YouTube Video ID to comment on")
     parser.add_argument("--episode", type=int, help="Episode number (optional, will auto-detect if omitted)")
     parser.add_argument("--all-episodes", action="store_true", help="Post engagement comments to all published episodes in series tracker")
+    parser.add_argument(
+        "--backfill-queue",
+        action="store_true",
+        help="Sync publishing queue and backfill missing engagement comments on public videos",
+    )
+    parser.add_argument("--max-backfill", type=int, default=25, help="Max queued videos to inspect/backfill (default: 25)")
     parser.add_argument("--custom-text", type=str, help="Custom prompt or question text")
 
     args = parser.parse_args()
@@ -59,6 +65,22 @@ def main():
     # Determine playlist URL
     playlist_id = client.get_or_create_playlist(youtube)
     playlist_url = f"https://www.youtube.com/playlist?list={playlist_id}" if playlist_id else None
+
+    if args.backfill_queue:
+        from src.publisher.queue_manager import PublishingQueueManager
+        qm = PublishingQueueManager()
+        summary = qm.backfill_pending_comments(
+            yt_client=client,
+            youtube_service=youtube,
+            default_playlist_url=playlist_url,
+            max_per_run=args.max_backfill,
+        )
+        print(
+            f"Backfill summary: checked={summary['checked']}, posted={summary['posted']}, "
+            f"already_commented={summary['already_commented']}, skipped={summary['skipped']}, "
+            f"failed={summary['failed']}"
+        )
+        return
 
     targets = []
     if args.video_id:

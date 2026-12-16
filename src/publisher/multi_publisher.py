@@ -77,6 +77,10 @@ class MultiPlatformPublisher(BasePublisher):
             episode_number=episode_number,
         )
 
+    def generate_zone_metadata(self, *args: Any, **kwargs: Any) -> VideoPublishMetadata:
+        """Delegates zone-specific metadata generation cleanly to YouTubeClient."""
+        return self.youtube.generate_zone_metadata(*args, **kwargs)
+
     def export_metadata_json(self, metadata: VideoPublishMetadata, output_json_path: Path) -> Path:
         """Exports publishing metadata to a JSON file, delegating to the primary YouTube client."""
         if hasattr(self.youtube, "export_metadata_json"):
