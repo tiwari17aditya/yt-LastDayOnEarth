@@ -972,12 +972,15 @@ class YouTubeClient(BasePublisher):
 
             # Automatically ensure dedicated playlist exists and strictly add video to it
             playlist_id = None
+            target_playlist = getattr(metadata, "playlist_title", None) or self.playlist_title
             try:
-                target_playlist = getattr(metadata, "playlist_title", None) or self.playlist_title
+                # Scheduled videos start private until publishAt, but their parent playlist
+                # must remain discoverable/public so viewers can browse once releases go live.
+                playlist_privacy = "public" if getattr(metadata, "publish_at", None) else metadata.privacy_status
                 playlist_id = self.get_or_create_playlist(
                     youtube=youtube,
                     title=target_playlist,
-                    privacy_status=metadata.privacy_status,
+                    privacy_status=playlist_privacy,
                 )
                 if playlist_id:
                     added_to_pl = self.add_video_to_playlist(
@@ -1056,6 +1059,12 @@ class YouTubeClient(BasePublisher):
             if getattr(metadata, "publish_at", None) and getattr(self, "queue_manager", None):
                 try:
                     dt_val = datetime.fromisoformat(metadata.publish_at.replace("Z", "+00:00"))
+                    has_zone = bool(getattr(metadata, "zone_name", None))
+                    content_type = (
+                        "zone_short"
+                        if (is_short and has_zone)
+                        else ("short" if is_short else ("zone" if has_zone else "episode"))
+                    )
                     self.queue_manager.add_scheduled_video(
                         video_id=video_id,
                         title=metadata.title,
@@ -1067,6 +1076,8 @@ class YouTubeClient(BasePublisher):
                         comment_status=self.last_comment_status,
                         playlist_url=playlist_url or "",
                         comment_prompt=comment_prompt,
+                        content_type=content_type,
+                        playlist_title=target_playlist or "",
                     )
                 except Exception as qe:
                     logger.warning(f"Could not record scheduled video {video_id} in queue manager: {qe}")

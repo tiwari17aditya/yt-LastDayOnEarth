@@ -39,6 +39,8 @@ class PublishingQueueItem:
     comment_status: str = "PENDING"  # "POSTED", "PENDING", "FAILED", "UNVERIFIED", "SKIPPED"
     playlist_url: str = ""
     comment_prompt: str = ""
+    content_type: str = "episode"    # "episode", "zone", "zone_short", "short"
+    playlist_title: str = ""
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -71,6 +73,8 @@ class PublishingQueueItem:
             comment_status=comment_status,
             playlist_url=str(data.get("playlist_url", "") or ""),
             comment_prompt=str(data.get("comment_prompt", "") or ""),
+            content_type=str(data.get("content_type", "episode") or "episode"),
+            playlist_title=str(data.get("playlist_title", "") or ""),
         )
 
 
@@ -94,6 +98,8 @@ class BasePublishingQueue(ABC):
         comment_status: Optional[str] = None,
         playlist_url: str = "",
         comment_prompt: str = "",
+        content_type: str = "episode",
+        playlist_title: str = "",
     ) -> PublishingQueueItem:
         """Persist a newly scheduled upload in the publishing queue."""
 
@@ -253,6 +259,8 @@ class PublishingQueueManager(BasePublishingQueue):
         comment_status: Optional[str] = None,
         playlist_url: str = "",
         comment_prompt: str = "",
+        content_type: str = "episode",
+        playlist_title: str = "",
     ) -> PublishingQueueItem:
         """Enqueues a newly scheduled video in the persistent queue."""
         publish_at_utc = publish_at_utc if publish_at_utc.tzinfo else publish_at_utc.replace(tzinfo=timezone.utc)
@@ -280,6 +288,8 @@ class PublishingQueueManager(BasePublishingQueue):
             comment_status=resolved_comment_status,
             playlist_url=playlist_url or "",
             comment_prompt=comment_prompt or "",
+            content_type=content_type or "episode",
+            playlist_title=playlist_title or "",
         )
 
         items = self.load_queue()

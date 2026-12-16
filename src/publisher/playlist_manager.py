@@ -350,6 +350,10 @@ class PlaylistManager:
                 with open(queue_p, "r", encoding="utf-8") as f:
                     q_data = json.load(f)
                 for q_item in q_data.get("queue", []):
+                    # Zone companion Shorts belong exclusively to <Zone> Shorts playlists,
+                    # so keep them out of the main series generic Shorts sync sweep.
+                    if str(q_item.get("content_type", "")).lower() == "zone_short":
+                        continue
                     title = str(q_item.get("title", "")).lower()
                     if "#shorts" in title or "#short" in title or "shorts" in title:
                         _add(q_item.get("video_id"))

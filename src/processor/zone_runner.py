@@ -123,11 +123,52 @@ class ZoneCronRunner(BaseZoneCronRunner):
             return 0
 
         try:
+            if upload and not dry_run and not force:
+                from src.main import is_in_quota_cooldown
+
+                if is_in_quota_cooldown():
+                    logger.info("YouTube API daily quota cooldown active; skipping zone-cron uploads cleanly.")
+                    return 0
+
             drive_client = GoogleDriveClient(
                 input_folder_name=self.settings.drive.zone_input_folder_name,
                 processed_folder_name=self.settings.drive.zone_processed_folder_name,
             )
             drive_client.connect()
+
+            queue_mgr = (
+                PublishingQueueManager(queue_file=self.settings.youtube.publishing_queue_file)
+                if upload and getattr(self.settings.youtube, "scheduled_publish", True)
+                else None
+            )
+            if upload and not dry_run and queue_mgr:
+                try:
+                    yt_sync = YouTubeClient(
+                        client_secrets_file=self.settings.youtube.client_secrets_file,
+                        token_file=self.settings.youtube.token_file,
+                        playlist_title=self.settings.youtube.playlist_title,
+                        queue_manager=queue_mgr,
+                    )
+                    yt_sync_service = yt_sync.get_youtube_service()
+                    queue_mgr.sync_queue_status(youtube_service=yt_sync_service)
+                    if yt_sync_service:
+                        queue_mgr.backfill_pending_comments(
+                            yt_client=yt_sync,
+                            youtube_service=yt_sync_service,
+                            max_per_run=5,
+                        )
+                except Exception as sync_err:
+                    logger.warning(
+                        f"Zone queue status sync/backfill skipped cleanly ({sync_err})",
+                        extra_data={
+                            "operation": "zone_cron.sync_queue",
+                            "component": "ZoneCronRunner",
+                            "file": str(self.settings.youtube.publishing_queue_file),
+                            "root_cause": str(sync_err),
+                            "recovery_action": "proceed with cached local queue",
+                            "status": "degraded",
+                        },
+                    )
 
             tracker = HistoryTracker(history_file=zs_cfg.zone_history_file)
             targets = self._resolve_pending_targets(
@@ -157,11 +198,6 @@ class ZoneCronRunner(BaseZoneCronRunner):
             title_mgr = TitleManager(
                 tracker_file=self.settings.youtube.series_tracker_file,
                 episode_numbering=self.settings.youtube.episode_numbering,
-            )
-            queue_mgr = (
-                PublishingQueueManager(queue_file=self.settings.youtube.publishing_queue_file)
-                if upload and getattr(self.settings.youtube, "scheduled_publish", True)
-                else None
             )
             yt_client = YouTubeClient(
                 client_secrets_file=self.settings.youtube.client_secrets_file,
@@ -273,6 +309,9 @@ class ZoneCronRunner(BaseZoneCronRunner):
 
                 except Exception as err:
                     if isinstance(err, QuotaExceededError) or is_quota_exceeded_error(err):
+                        from src.main import set_quota_cooldown
+
+                        set_quota_cooldown()
                         logger.warning(
                             "YouTube quota exhausted during zone-cron; stopping cleanly.",
                             extra_data={

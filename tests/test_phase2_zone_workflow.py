@@ -33,15 +33,18 @@ def test_zone_splitter_workflow_yaml_isolated_from_main_pipeline():
     install_step = next(s for s in steps if "Install FFmpeg" in s["name"])
     assert "tesseract-ocr" in install_step["run"]
 
-    exec_step = next(s for s in steps if "Execute Isolated Zone Splitter Cron" in s["name"])
+    exec_step = next(s for s in steps if "Execute Scheduled Zone Splitter Cron" in s["name"])
     env = exec_step["env"]
     assert env["GDRIVE_ZONE_INPUT_FOLDER_NAME"] == "ZoneInput"
     assert env["ZONE_HISTORY_FILE"] == "data/zone_history.json"
     assert env["ZONE_LOCK_FILE"] == "data/.zone_processing_lock.json"
-    assert "--upload" not in exec_step["run"]  # Upload automation intentionally deferred to Phase 3
+    assert env["YOUTUBE_PRIVACY_STATUS"] == "private"
+    assert env["YOUTUBE_SCHEDULED_PUBLISH"] == "true"
+    assert "--upload" in exec_step["run"]
 
-    persist_step = next(s for s in steps if "Persist Isolated Zone Processing History" in s["name"])
+    persist_step = next(s for s in steps if "Persist Isolated Zone History & Publishing Queue" in s["name"])
     assert "data/zone_history.json" in persist_step["run"]
+    assert "data/publishing_queue.json" in persist_step["run"]
     assert "data/series_tracker.json" not in persist_step["run"]
 
 

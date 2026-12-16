@@ -15,6 +15,28 @@ from src.subtitles.event_analyzer import SubtitleGenerator
 
 logger = get_logger(component="ZonePackager")
 
+ZONE_BADGE_MAP: Dict[str, str] = {
+    "bunker_alfa": "ALFA",
+    "bunker_bravo": "BRAVO",
+    "crooked_creek_farm": "FARM",
+    "blackport_police_station": "PD WAVES",
+    "motel": "MOTEL",
+    "gas_station": "GAS STN",
+    "port_sewers": "SEWERS",
+    "abandoned_factory": "FACTORY",
+    "rest_stop": "REST STOP",
+    "humanitarian_airdrop": "AIRDROP",
+    "wasteland_event": "RAID",
+}
+
+
+def _zone_badge_label(zone_id: str, zone_name: str) -> str:
+    """Resolve compact uppercase splatter-badge text for a standalone zone thumbnail."""
+    if zone_id in ZONE_BADGE_MAP:
+        return ZONE_BADGE_MAP[zone_id]
+    cleaned = "".join(ch if ch.isalnum() or ch == " " else " " for ch in zone_name).strip().upper()
+    return (cleaned.split()[0] if cleaned else "ZONE")[:10]
+
 
 class BaseZonePackager(ABC):
     """Abstract interface for standalone zone segment rendering and publishing."""
@@ -94,6 +116,8 @@ class ZonePackager(BaseZonePackager):
 
         results: List[Dict[str, Any]] = []
         quota_exhausted = False
+        reserved_slots_utc: set[str] = set()
+        next_slot_ref: Optional[datetime] = None
 
         for idx, seg in enumerate(segments, start=1):
             elapsed = time.monotonic() - started_at
@@ -167,6 +191,8 @@ class ZonePackager(BaseZonePackager):
                         events=seg.events,
                         duration=seg.duration,
                         episode_number=None,
+                        badge_text=_zone_badge_label(seg.zone_id, seg.zone_name),
+                        zone_name=seg.zone_name,
                     )
                 except Exception as thumb_err:
                     logger.warning(
@@ -185,8 +211,15 @@ class ZonePackager(BaseZonePackager):
                 zone_publish_at = None
                 zone_privacy = settings.youtube.privacy_status
                 if not local_only and queue_mgr and getattr(settings.youtube, "scheduled_publish", True):
-                    slot_utc = queue_mgr.get_next_slot()
-                    zone_publish_at = slot_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
+                    slot_utc = queue_mgr.get_next_slot(reference_time=next_slot_ref) if next_slot_ref else queue_mgr.get_next_slot()
+                    candidate_str = slot_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
+                    while candidate_str in reserved_slots_utc:
+                        bump_ref = slot_utc + timedelta(minutes=1)
+                        slot_utc = queue_mgr.get_next_slot(reference_time=bump_ref)
+                        candidate_str = slot_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
+                    reserved_slots_utc.add(candidate_str)
+                    next_slot_ref = slot_utc + timedelta(minutes=1)
+                    zone_publish_at = candidate_str
                     zone_privacy = "private"
 
                 zone_meta = publisher.generate_zone_metadata(
@@ -349,8 +382,9 @@ class ZonePackager(BaseZonePackager):
                             main_video_url=zone_url if "http" in zone_url else main_youtube_url,
                             playlist_url=target_s_pl,
                             publish_at=s_pub_at,
-                            privacy_status=shorts_cfg.privacy_status,
+                            privacy_status="private" if s_pub_at else shorts_cfg.privacy_status,
                             playlist_title=target_s_pl,
+                            zone_name=seg.zone_name,
                         )
                         s_url = publisher.upload_video(s_path, s_meta)
                         if s_url and "youtu" in s_url:

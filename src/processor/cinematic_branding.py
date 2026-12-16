@@ -128,10 +128,16 @@ def draw_paint_splatter_badge(
         y2 = cy + int(math.sin(angle) * (start_d + len_d))
         draw.line([x1, y1, x2, y2], fill=(*color, 220), width=rng.randint(3, 7))
 
-    # Distressed white text with dark grunge drop shadow
-    font_num = _load_font(["impact.ttf", "arialbd.ttf", "segoeuib.ttf"], int(badge_h * 0.85))
+    # Distressed white text with dark grunge drop shadow (auto-fit multi-word zone badges)
+    font_size = int(badge_h * 0.85)
+    font_num = _load_font(["impact.ttf", "arialbd.ttf", "segoeuib.ttf"], font_size)
     tbox = draw.textbbox((0, 0), badge_text, font=font_num)
     tw, th = tbox[2] - tbox[0], tbox[3] - tbox[1]
+    while tw > int(badge_w * 0.94) and font_size > 26:
+        font_size = max(26, font_size - 8)
+        font_num = _load_font(["impact.ttf", "arialbd.ttf", "segoeuib.ttf"], font_size)
+        tbox = draw.textbbox((0, 0), badge_text, font=font_num)
+        tw, th = tbox[2] - tbox[0], tbox[3] - tbox[1]
     tx, ty = cx - tw // 2, cy - th // 2 - int(badge_h * 0.05)
 
     # Black distressed shadow
