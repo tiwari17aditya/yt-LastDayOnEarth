@@ -796,9 +796,32 @@ class ZoneSplitter(BaseZoneSegmenter):
         pending_enter_zone: Optional[ZoneDefinition] = None
         last_boundary_idx = 0
 
-        for ts, raw_text in frame_ocr_pairs:
+        for idx, (ts, raw_text) in enumerate(frame_ocr_pairs):
             cleaned = cls._clean_ocr_noise(raw_text)
             zdef, _ = cls.classify_ocr_frame(raw_text)
+
+            # Prevent single-frame stray OCR misreads (e.g. a prop/tooltip naming 'Motel')
+            # from splitting an already-active outside zone without banner or corroboration.
+            if (
+                active_zone is not None
+                and active_zone.category in ("fixed", "event", "resource")
+                and zdef is not None
+                and zdef.category in ("fixed", "event", "resource")
+                and zdef.zone_id != active_zone.zone_id
+            ):
+                explicit_entry = ("current location" in cleaned and "enter" in cleaned) or any(
+                    tok in cleaned for tok in ("loading", "snowstorm", "basement", "floor")
+                )
+                lookahead_matches = 0
+                for _, next_raw in frame_ocr_pairs[idx + 1:idx + 3]:
+                    nz, _ = cls.classify_ocr_frame(next_raw)
+                    if nz is not None and nz.zone_id == zdef.zone_id:
+                        lookahead_matches += 1
+                if not explicit_entry and lookahead_matches < 1:
+                    logger.debug(
+                        f"Ignoring isolated uncorroborated OCR zone hit '{zdef.zone_name}' at {ts:.1f}s inside '{active_zone.zone_name}'"
+                    )
+                    zdef = None
 
             # On Global Map, record any zone mentioned with "CURRENT LOCATION: <ZONE> ... ENTER"
             if zdef is not None and zdef.zone_id == "global_map":
@@ -886,10 +909,11 @@ class ZoneSplitter(BaseZoneSegmenter):
         import shutil
         import uuid
         from concurrent.futures import ThreadPoolExecutor
-        from src.privacy.ad_detector import AdDetector
+        from src.privacy.ocr_provider import UnifiedOCRProvider
 
         scan_dir = video_path.parent / f".zone_ocr_{uuid.uuid4().hex[:8]}"
         scan_dir.mkdir(parents=True, exist_ok=True)
+        ocr_provider = UnifiedOCRProvider()
         try:
             timestamps = []
             cur_t = 0.0
@@ -921,22 +945,10 @@ class ZoneSplitter(BaseZoneSegmenter):
                 if not extracted:
                     return []
 
-                det = AdDetector()
                 frame_files = [fp for _, _, fp in extracted]
-                ocr_map: Dict[str, str] = {}
-                for i in range(0, len(frame_files), 20):
-                    chunk = frame_files[i:i + 20]
-                    ocr_map.update(det._run_windows_native_ocr(chunk))
-
+                ocr_map = ocr_provider.extract_text_batch(frame_files)
                 if not ocr_map:
-                    try:
-                        import easyocr  # type: ignore
-                        reader = easyocr.Reader(["en"], gpu=False, verbose=False)
-                        for fp in frame_files:
-                            res = reader.readtext(str(fp), detail=0)
-                            ocr_map[str(fp.resolve())] = " ".join(res)
-                    except Exception:
-                        return []
+                    return []
 
                 return [
                     (ts, ocr_map.get(str(fp.resolve()), "").strip())
@@ -974,7 +986,17 @@ class ZoneSplitter(BaseZoneSegmenter):
 
             return self.propagate_ocr_brackets(pairs)
         except Exception as err:
-            logger.warning(f"Offline OCR zone timeline scan degraded ({err})")
+            logger.warning(
+                f"Offline OCR zone timeline scan degraded ({err})",
+                extra_data={
+                    "operation": "_sample_zone_timeline_ocr",
+                    "component": "ZoneSplitter",
+                    "file": str(video_path),
+                    "root_cause": str(err),
+                    "recovery_action": "fall back to keyword/event zone detection",
+                    "status": "degraded",
+                },
+            )
             return None
         finally:
             shutil.rmtree(scan_dir, ignore_errors=True)
@@ -1041,29 +1063,43 @@ class ZoneSplitter(BaseZoneSegmenter):
         segment: ZoneSegment,
         output_path: Path,
         preset: str = "veryfast",
+        stream_copy: bool = False,
     ) -> Path:
-        """Extracts frame-accurate standalone MP4 clip for a single ``ZoneSegment``."""
+        """Extracts a standalone MP4 clip for a single ``ZoneSegment``."""
         output_path.parent.mkdir(parents=True, exist_ok=True)
         seg_duration = max(1.0, segment.end_time - segment.start_time)
         cmd = [
             "ffmpeg",
             "-y",
+            "-nostdin",
             "-ss", f"{segment.start_time:.2f}",
-            "-i", str(source_video),
             "-t", f"{seg_duration:.2f}",
-            "-c:v", "libx264",
-            "-preset", preset,
-            "-crf", "20",
-            "-c:a", "aac",
-            "-b:a", "192k",
-            "-movflags", "+faststart",
-            str(output_path),
+            "-i", str(source_video),
         ]
+        if stream_copy:
+            cmd.extend(["-c", "copy", "-avoid_negative_ts", "make_zero", "-movflags", "+faststart", str(output_path)])
+        else:
+            cmd.extend([
+                "-c:v", "libx264",
+                "-preset", preset,
+                "-crf", "20",
+                "-c:a", "aac",
+                "-b:a", "192k",
+                "-movflags", "+faststart",
+                str(output_path),
+            ])
         try:
             subprocess.run(cmd, check=True, capture_output=True, text=True, timeout=600)
             logger.info(
                 f"Extracted {segment.zone_name} segment ({segment.start_time:.1f}s -> {segment.end_time:.1f}s) to {output_path.name}",
-                extra_data=segment.to_dict(),
+                extra_data={
+                    "operation": "extract_zone_clip",
+                    "component": "ZoneSplitter",
+                    "file": str(output_path),
+                    "stream_copy": stream_copy,
+                    "status": "success",
+                    **segment.to_dict(),
+                },
             )
             return output_path
         except Exception as err:
@@ -1076,88 +1112,19 @@ class ZoneSplitter(BaseZoneSegmenter):
             )
 
     @staticmethod
-    def build_zone_metadata(
+    def build_zone_metadata_spec(
         segment: ZoneSegment,
         episode_number: Optional[int] = None,
         main_video_url: Optional[str] = None,
-        thumbnail_path: Optional[Path] = None,
-        music_track: Optional[Any] = None,
-        privacy_status: str = "private",
-        publish_at: Optional[str] = None,
-        caption_tracks: Optional[Dict[str, Tuple[Path, str]]] = None,
-    ) -> Any:
-        """Builds dedicated VideoPublishMetadata tailored to an isolated LDoE Zone video."""
-        from src.publisher.youtube_client import VideoPublishMetadata
-
-        slug_tag = re.sub(r"[^A-Za-z0-9]", "", segment.zone_name)
-        ep_ref = f" (From Ep #{episode_number})" if episode_number else ""
-        title = f"{segment.zone_name} Full Clear & Loot Run! | LDoE Guide"
-        if episode_number:
-            candidate_with_ep = f"{segment.zone_name} Clear & Loot! | LDoE #{episode_number}"
-            if len(candidate_with_ep) <= 60:
-                title = candidate_with_ep
-
-        chapter_lines = []
-        has_zero = False
-        for ev in segment.events:
-            st = float(getattr(ev, "start_time", 0.0))
-            if st < 1.0:
-                has_zero = True
-                st = 0.0
-            mins = int(st // 60)
-            secs = int(st % 60)
-            chapter_lines.append(f"{mins:02d}:{secs:02d} 📍 {getattr(ev, 'description', segment.zone_name)}")
-        if not has_zero:
-            chapter_lines.insert(0, f"00:00 📍 Entering {segment.zone_name}")
-
-        desc_lines = [
-            f"Standalone {segment.zone_name} Guide & Walkthrough in Last Day on Earth: Survival! 🧟‍♂️🔥",
-            "",
-            (
-                f"Isolated {segment.zone_name} run{ep_ref} — zero filler, "
-                "focused strictly on location strategy, combat clear, and loot extraction."
-            ),
-            "",
-        ]
-        if main_video_url and "http" in main_video_url:
-            desc_lines.extend([f"📺 Watch the full survival episode here: {main_video_url}", ""])
-
-        desc_lines.extend(
-            [
-                "⏱️ TIMESTAMPS & CHAPTERS:",
-                *chapter_lines,
-                "",
-                "💬 Drop your best loot pull or wall-trick tips in the comments!",
-                "",
-                f"#LastDayOnEarth #LDoE #{slug_tag} #LDoEGuide #ZombieSurvival",
-            ]
-        )
-
-        tags = [
-            "Last Day on Earth",
-            "Last Day on Earth Survival",
-            "LDoE",
-            segment.zone_name,
-            f"LDoE {segment.zone_name}",
-            f"{segment.zone_name} guide",
-            f"{segment.zone_name} walkthrough",
-            "Last Day on Earth zone guide",
-            "Zombie Survival",
-        ]
-
-        return VideoPublishMetadata(
-            title=title,
-            description="\n".join(desc_lines),
-            tags=tags,
-            category_id="20",
-            privacy_status=privacy_status,
-            thumbnail_path=str(thumbnail_path) if thumbnail_path else None,
-            title_candidates={"action": title},
-            episode_number=episode_number,
-            events=segment.events,
-            publish_at=publish_at,
-            caption_tracks=caption_tracks,
-            playlist_title=segment.playlist_title,
-            skip_episode_advance=True,
-            zone_name=segment.zone_name,
-        )
+    ) -> Dict[str, Any]:
+        """Pure-domain summary specification for a standalone LDoE Zone segment (publisher-agnostic)."""
+        return {
+            "zone_id": segment.zone_id,
+            "zone_name": segment.zone_name,
+            "playlist_title": segment.playlist_title,
+            "shorts_playlist_title": segment.shorts_playlist_title,
+            "episode_number": episode_number,
+            "main_video_url": main_video_url or "",
+            "duration": segment.duration,
+            "skip_episode_advance": True,
+        }

@@ -7,6 +7,7 @@ video releases aligned with creator-specified Indian Standard Time (IST) rhythms
 """
 
 import json
+from abc import ABC, abstractmethod
 from dataclasses import dataclass, asdict
 from datetime import datetime, time, timedelta, timezone
 from pathlib import Path
@@ -73,7 +74,46 @@ class PublishingQueueItem:
         )
 
 
-class PublishingQueueManager:
+class BasePublishingQueue(ABC):
+    """Abstract interface for release scheduling and deferred engagement comment persistence."""
+
+    @abstractmethod
+    def get_next_slot(self, reference_time_utc: Optional[datetime] = None) -> datetime:
+        """Compute the next chronological release slot in UTC."""
+
+    @abstractmethod
+    def add_scheduled_video(
+        self,
+        video_id: str,
+        title: str,
+        episode_number: int,
+        publish_at_utc: datetime,
+        youtube_url: str = "",
+        privacy_status: str = "private",
+        comment_id: Optional[str] = None,
+        comment_status: Optional[str] = None,
+        playlist_url: str = "",
+        comment_prompt: str = "",
+    ) -> PublishingQueueItem:
+        """Persist a newly scheduled upload in the publishing queue."""
+
+    @abstractmethod
+    def sync_queue_status(self, youtube_service: Optional[Any] = None) -> List[PublishingQueueItem]:
+        """Synchronize scheduled vs published state for queued items."""
+
+    @abstractmethod
+    def backfill_pending_comments(
+        self,
+        yt_client: Any,
+        youtube_service: Any,
+        default_playlist_url: Optional[str] = None,
+        max_per_run: int = 10,
+        lookback_days: int = 35,
+    ) -> Dict[str, Any]:
+        """Post deferred engagement comments once scheduled uploads become public."""
+
+
+class PublishingQueueManager(BasePublishingQueue):
     """Manages the series release schedule queue and calculates publication slots."""
 
     DEFAULT_WEEKDAY_SLOTS = [time(15, 0), time(19, 0)]          # 3:00 PM, 7:00 PM IST
@@ -309,12 +349,16 @@ class PublishingQueueManager:
         Covers both items explicitly marked ``PENDING``/``FAILED`` and legacy ``UNVERIFIED``
         published items within ``lookback_days`` after verifying no creator comment already exists.
         """
+        from src.exceptions import QuotaExceededError
+        from src.publisher.youtube_client import is_quota_exceeded_error
+
         summary: Dict[str, Any] = {
             "checked": 0,
             "posted": 0,
             "already_commented": 0,
             "skipped": 0,
             "failed": 0,
+            "quota_exhausted": False,
             "video_ids_posted": [],
         }
         if not yt_client or not youtube_service:
@@ -326,26 +370,16 @@ class PublishingQueueManager:
         modified = False
         processed = 0
 
-        # Prioritize explicit PENDING/FAILED newest-first, then recent UNVERIFIED items
-        def _sort_key(it: PublishingQueueItem) -> tuple[int, str]:
-            prio = 0 if it.comment_status in ("PENDING", "FAILED") else 1
-            return (prio, it.scheduled_publish_time_utc)
-
         candidates = [
             it for it in items
             if it.status == "PUBLISHED"
             and it.video_id
             and it.comment_status in ("PENDING", "FAILED", "UNVERIFIED")
         ]
-        # Newest pending/unverified first up to max_per_run
-        candidates.sort(
-            key=lambda x: (
-                0 if x.comment_status in ("PENDING", "FAILED") else 1,
-                x.scheduled_publish_time_utc or "",
-            ),
-            reverse=False,
+        pending_first = sorted(
+            [c for c in candidates if c.comment_status in ("PENDING", "FAILED")],
+            key=lambda x: x.scheduled_publish_time_utc or "",
         )
-        pending_first = [c for c in candidates if c.comment_status in ("PENDING", "FAILED")]
         unverified_rest = sorted(
             [c for c in candidates if c.comment_status == "UNVERIFIED"],
             key=lambda x: x.scheduled_publish_time_utc or "",
@@ -383,26 +417,79 @@ class PublishingQueueManager:
                     summary["skipped"] += 1
                     continue
             except Exception as status_err:
-                logger.debug(f"Could not inspect live status for {it.video_id}: {status_err}")
+                if isinstance(status_err, QuotaExceededError) or is_quota_exceeded_error(status_err):
+                    summary["quota_exhausted"] = True
+                    logger.warning(
+                        f"YouTube quota exhausted while checking status for {it.video_id}",
+                        extra_data={
+                            "operation": "backfill_pending_comments",
+                            "component": "PublishingQueueManager",
+                            "file": str(self.queue_file),
+                            "root_cause": str(status_err),
+                            "recovery_action": "stop comment backfill cleanly until quota resets",
+                            "status": "quota_exhausted",
+                        },
+                    )
+                    break
+                logger.warning(
+                    f"Could not inspect live status for {it.video_id}: {status_err}",
+                    extra_data={
+                        "operation": "backfill_pending_comments",
+                        "component": "PublishingQueueManager",
+                        "file": str(self.queue_file),
+                        "root_cause": str(status_err),
+                        "recovery_action": "continue comment check with cached queue status",
+                        "status": "degraded",
+                    },
+                )
 
-            # Check if creator/series comment already exists (prevents duplicates)
-            if hasattr(yt_client, "has_creator_comment"):
-                existing_cid = yt_client.has_creator_comment(youtube_service, it.video_id)
-                if existing_cid:
-                    it.comment_id = existing_cid
-                    it.comment_status = "POSTED"
-                    modified = True
-                    summary["already_commented"] += 1
-                    continue
+            try:
+                # Check if creator/series comment already exists (prevents duplicates)
+                if hasattr(yt_client, "has_creator_comment"):
+                    existing_cid = yt_client.has_creator_comment(youtube_service, it.video_id)
+                    if existing_cid:
+                        it.comment_id = existing_cid
+                        it.comment_status = "POSTED"
+                        modified = True
+                        summary["already_commented"] += 1
+                        continue
 
-            pl_url = it.playlist_url or default_playlist_url
-            cid = yt_client.post_engagement_comment(
-                youtube=youtube_service,
-                video_id=it.video_id,
-                episode_number=it.episode_number,
-                playlist_url=pl_url,
-                custom_question=it.comment_prompt or None,
-            )
+                pl_url = it.playlist_url or default_playlist_url
+                cid = yt_client.post_engagement_comment(
+                    youtube=youtube_service,
+                    video_id=it.video_id,
+                    episode_number=it.episode_number,
+                    playlist_url=pl_url,
+                    custom_question=it.comment_prompt or None,
+                )
+            except Exception as comment_err:
+                if isinstance(comment_err, QuotaExceededError) or is_quota_exceeded_error(comment_err):
+                    summary["quota_exhausted"] = True
+                    logger.warning(
+                        f"YouTube quota exhausted while posting comment for {it.video_id}",
+                        extra_data={
+                            "operation": "post_engagement_comment",
+                            "component": "PublishingQueueManager",
+                            "file": str(self.queue_file),
+                            "root_cause": str(comment_err),
+                            "recovery_action": "save queue progress and retry next run",
+                            "status": "quota_exhausted",
+                        },
+                    )
+                    break
+                cid = None
+                logger.warning(
+                    f"Engagement comment backfill exception for {it.video_id}: {comment_err}",
+                    extra_data={
+                        "operation": "post_engagement_comment",
+                        "component": "PublishingQueueManager",
+                        "file": str(self.queue_file),
+                        "root_cause": str(comment_err),
+                        "recovery_action": "mark comment status FAILED for retry",
+                        "status": "failed",
+                    },
+                )
+
             if cid:
                 it.comment_id = cid
                 it.comment_status = "POSTED"

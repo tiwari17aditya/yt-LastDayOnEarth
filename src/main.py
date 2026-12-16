@@ -139,213 +139,26 @@ def process_zone_segments_for_episode(
     local_only: bool = True,
     uploaded_to_youtube: bool = False,
 ) -> List[Dict[str, Any]]:
-    """Extracts, packages, and optionally publishes standalone zone videos & zone Shorts."""
-    from src.processor.zone_splitter import ZoneSplitter
-    from src.subtitles.event_analyzer import SubtitleGenerator
+    """Delegate standalone zone packaging to modular ZonePackager implementation."""
+    from src.processor.zone_packager import ZonePackager
 
-    zs_cfg = getattr(settings, "zone_splitting", None)
-    splitter = ZoneSplitter(
-        gemini_api_key=settings.gemini.api_key,
-        gemini_model=settings.gemini.model,
-        min_segment_seconds=getattr(zs_cfg, "min_segment_seconds", 90.0),
-        merge_gap_seconds=getattr(zs_cfg, "merge_gap_seconds", 20.0),
-        boundary_pad_seconds=getattr(zs_cfg, "boundary_pad_seconds", 2.0),
-        include_event_zones=getattr(zs_cfg, "include_event_zones", True),
-        include_resource_zones=getattr(zs_cfg, "include_resource_zones", False),
-        max_segments_per_video=getattr(zs_cfg, "max_zone_videos_per_episode", 3),
-    )
-
-    segments = splitter.detect_zone_segments(
-        video_path=source_video_path,
+    packager = ZonePackager()
+    return packager.package_segments(
+        source_video_path=source_video_path,
+        episode_number=episode_number,
+        main_youtube_url=main_youtube_url,
         events=events,
         video_duration=video_duration,
+        settings=settings,
+        processor=processor,
+        audio_mixer=audio_mixer,
+        thumbnail_gen=thumbnail_gen,
+        publisher=publisher,
+        queue_mgr=queue_mgr,
+        blur_filter=blur_filter,
+        local_only=local_only,
+        uploaded_to_youtube=uploaded_to_youtube,
     )
-    if not segments:
-        logger.info("ZoneSplitter found no standalone zone segments meeting threshold; skipping.")
-        return []
-
-    out_root = Path(getattr(zs_cfg, "output_dir", "data/zone_splits"))
-    out_root.mkdir(parents=True, exist_ok=True)
-    sub_engine = SubtitleGenerator(gemini_api_key=settings.gemini.api_key, model_name=settings.gemini.model)
-    results: List[Dict[str, Any]] = []
-
-    for idx, seg in enumerate(segments, start=1):
-        ep_tag = f"ep{episode_number:03d}" if episode_number else "ep"
-        clip_stem = f"{ep_tag}_{seg.zone_id}_{idx}"
-        raw_clip_path = out_root / f"{clip_stem}_raw.mp4"
-        rendered_clip_path = out_root / f"{clip_stem}_rendered.mp4"
-
-        try:
-            splitter.extract_zone_clip(
-                source_video=source_video_path,
-                segment=seg,
-                output_path=raw_clip_path,
-                preset="ultrafast",
-            )
-
-            # Generate fresh subtitles & audio mix for the isolated zone clip
-            seg_ass_path = out_root / f"{clip_stem}.ass"
-            seg_srt_path = out_root / f"{clip_stem}.srt"
-            sub_engine.generate_subtitles(seg.events, seg_ass_path)
-            sub_engine.generate_srt(seg.events, seg_srt_path)
-            seg_captions = {"en": (seg_srt_path, "English (Gameplay Actions)")}
-
-            seg_audio_track = None
-            try:
-                seg_bgm_path = out_root / f"{clip_stem}_bgm.m4a"
-                seg_audio_track, _ = audio_mixer.create_random_loop_sequence(
-                    target_duration=seg.duration,
-                    output_path=seg_bgm_path,
-                )
-            except Exception as audio_err:
-                logger.warning(f"Zone clip audio build degraded ({audio_err}); preserving source audio.")
-                seg_audio_track = None
-
-            processor.render(
-                input_video=raw_clip_path,
-                output_video=rendered_clip_path,
-                subtitle_file=seg_ass_path if getattr(settings.processing, "burn_in_subtitles", False) else None,
-                music_file=seg_audio_track,
-                privacy_filter=blur_filter,
-                ducking_db=settings.processing.audio_ducking_db,
-                preset=settings.processing.video_preset,
-                mute_raw_audio=settings.processing.mute_raw_audio,
-            )
-            if raw_clip_path.exists():
-                raw_clip_path.unlink(missing_ok=True)
-            if seg_audio_track and Path(seg_audio_track).exists():
-                Path(seg_audio_track).unlink(missing_ok=True)
-
-            # Generate dedicated zone thumbnail
-            zone_thumb_path = out_root / f"{clip_stem}_thumbnail.jpg"
-            try:
-                thumbnail_gen.generate_thumbnail(
-                    video_path=rendered_clip_path,
-                    output_path=zone_thumb_path,
-                    events=seg.events,
-                    duration=seg.duration,
-                    episode_number=episode_number,
-                )
-            except Exception as te:
-                logger.warning(f"Zone thumbnail generation degraded for {seg.zone_name}: {te}")
-                zone_thumb_path = None
-
-            zone_publish_at = None
-            zone_privacy = settings.youtube.privacy_status
-            if not local_only and queue_mgr and getattr(settings.youtube, "scheduled_publish", True):
-                slot_utc = queue_mgr.get_next_slot()
-                zone_publish_at = slot_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
-                zone_privacy = "private"
-
-            zone_meta = splitter.build_zone_metadata(
-                segment=seg,
-                episode_number=episode_number,
-                main_video_url=main_youtube_url,
-                thumbnail_path=zone_thumb_path,
-                privacy_status=zone_privacy,
-                publish_at=zone_publish_at,
-                caption_tracks=seg_captions,
-            )
-            try:
-                publisher.export_metadata_json(zone_meta, out_root / f"{clip_stem}_metadata.json")
-            except Exception as eme:
-                logger.warning(f"Could not export zone metadata JSON for {clip_stem}: {eme}")
-
-            zone_url = "N/A (Local execution)"
-            zone_video_id = ""
-            if not local_only and uploaded_to_youtube:
-                zone_url = publisher.upload_video(rendered_clip_path, zone_meta)
-                if zone_url and "youtu" in zone_url:
-                    cleaned_id = zone_url.rstrip("/").split("/")[-1].split("?v=")[-1]
-                    if cleaned_id and cleaned_id not in ("N/A (Local execution)", "mock_ldoe_video"):
-                        zone_video_id = cleaned_id
-
-            # Generate companion Short(s) for this standalone zone clip + route to zone Shorts playlist
-            zone_shorts: List[Dict[str, Any]] = []
-            shorts_cfg = getattr(settings, "shorts", None)
-            if (
-                getattr(zs_cfg, "generate_zone_shorts", True)
-                and shorts_cfg
-                and shorts_cfg.enabled
-                and seg.duration >= getattr(shorts_cfg, "min_video_duration_for_shorts", 60.0)
-                and rendered_clip_path.exists()
-            ):
-                from src.processor.shorts_generator import ShortsGenerator
-                shorts_gen = ShortsGenerator(output_dir=out_root / "shorts")
-                rendered_zone_shorts = shorts_gen.extract_and_render_companion_shorts(
-                    source_video_path=rendered_clip_path,
-                    video_duration=seg.duration,
-                    events=seg.events,
-                    episode_number=episode_number,
-                    duration=shorts_cfg.duration,
-                    max_clips=1,
-                    crop_mode=shorts_cfg.crop_mode,
-                    burn_captions=shorts_cfg.burn_captions,
-                )
-                for s_path, v_meta in rendered_zone_shorts:
-                    s_url = "N/A (Local execution)"
-                    s_vid = ""
-                    if not local_only and shorts_cfg.upload_shorts and uploaded_to_youtube:
-                        target_s_pl = (
-                            seg.shorts_playlist_title
-                            if getattr(zs_cfg, "separate_shorts_playlists", True)
-                            else shorts_cfg.playlist_title
-                        )
-                        delay = timedelta(hours=shorts_cfg.schedule_delay_hours)
-                        s_pub_at = None
-                        if zone_publish_at:
-                            s_pub_at = (datetime.fromisoformat(zone_publish_at.replace("Z", "+00:00")) + delay).strftime("%Y-%m-%dT%H:%M:%SZ")
-                        elif getattr(settings.youtube, "scheduled_publish", True):
-                            s_pub_at = (datetime.now(timezone.utc) + delay).strftime("%Y-%m-%dT%H:%M:%SZ")
-                        s_meta = shorts_gen.build_shorts_metadata(
-                            headline=v_meta.get("headline", seg.zone_name.upper()),
-                            subtitle=v_meta.get("subtitle", f"{seg.zone_name} Highlights"),
-                            episode_number=episode_number,
-                            main_video_url=zone_url if "http" in zone_url else main_youtube_url,
-                            playlist_url=target_s_pl,
-                            publish_at=s_pub_at,
-                            privacy_status=shorts_cfg.privacy_status,
-                            playlist_title=target_s_pl,
-                        )
-                        s_url = publisher.upload_video(s_path, s_meta)
-                        if s_url and "youtu" in s_url:
-                            s_vid = s_url.rstrip("/").split("/")[-1].split("?v=")[-1]
-                    zone_shorts.append({
-                        "path": str(s_path),
-                        "youtube_url": s_url,
-                        "video_id": s_vid,
-                        "playlist_title": (
-                            seg.shorts_playlist_title
-                            if getattr(zs_cfg, "separate_shorts_playlists", True)
-                            else (shorts_cfg.playlist_title if shorts_cfg else "")
-                        ),
-                    })
-
-            entry = {
-                **seg.to_dict(),
-                "rendered_path": str(rendered_clip_path),
-                "youtube_url": zone_url,
-                "video_id": zone_video_id,
-                "title": zone_meta.title,
-                "shorts": zone_shorts,
-            }
-            results.append(entry)
-            logger.info(
-                f"Zone cut '{seg.zone_name}' processed ({seg.duration:.1f}s) -> Playlist: '{seg.playlist_title}'"
-            )
-        except Exception as ze:
-            logger.warning(
-                f"Zone segment packaging degraded for '{seg.zone_name}': {ze}",
-                extra_data={
-                    "operation": "process_zone_segment",
-                    "component": "ZoneSplitter",
-                    "zone": seg.zone_name,
-                    "root_cause": str(ze),
-                    "status": "DEGRADED",
-                },
-            )
-
-    return results
 
 
 def run_pipeline(

@@ -96,6 +96,7 @@ All published content is strictly segregated into dedicated, algorithmically opt
 To preview or run standalone zone splits:
 ```bash
 python scripts/split_zone_videos.py --video "input/recording.mp4" --dry-run
+python scripts/split_zone_videos.py --video "input/recording.mp4"   # includes fast HUD-cropped idle trim + single-pass zone renders
 python -m src.main process --input "recording.mp4" --split-zones
 ```
 

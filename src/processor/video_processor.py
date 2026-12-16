@@ -2,9 +2,10 @@
 
 import re
 import subprocess
+import tempfile
 from datetime import datetime
 from pathlib import Path
-from typing import Optional, List
+from typing import Any, Dict, List, Optional
 from src.logging_config import get_logger
 from src.exceptions import VideoProcessingError
 
@@ -71,9 +72,16 @@ class VideoProcessor:
         mute_raw_audio: bool = False,
         like_prompt_png: Optional[Path] = None,
         like_prompt_enable: Optional[str] = None,
+        start_time: Optional[float] = None,
+        duration: Optional[float] = None,
     ) -> List[str]:
         """Assembles robust FFmpeg command for composite rendering in a single pass."""
-        cmd = ["ffmpeg", "-y", "-nostdin", "-i", str(input_video)]
+        cmd = ["ffmpeg", "-y", "-nostdin"]
+        if start_time is not None and start_time > 0:
+            cmd.extend(["-ss", f"{start_time:.2f}"])
+        if duration is not None and duration > 0:
+            cmd.extend(["-t", f"{duration:.2f}"])
+        cmd.extend(["-i", str(input_video)])
 
         next_idx = 1
         has_music = music_file is not None and Path(music_file).exists()
@@ -120,7 +128,7 @@ class VideoProcessor:
             video_filters.append(f"subtitles='{escaped_sub}'")
 
         if has_outro:
-            main_dur = self.get_duration(input_video)
+            main_dur = float(duration) if (duration is not None and duration > 0) else self.get_duration(input_video)
             fade_dur = min(fade_duration, max(0.2, main_dur / 2.0)) if main_dur > 0 else 0.7
             fade_start = max(0.0, main_dur - fade_dur) if main_dur > 0 else 0.0
 
@@ -315,6 +323,215 @@ class VideoProcessor:
 
         return output_video
 
+    def _probe_stream_profile(self, video_path: Path) -> Dict[str, Any]:
+        """Inspect video/audio stream codec & dimensions plus first keyframe after 5s."""
+        import json as _json
+
+        info: Dict[str, Any] = {}
+        try:
+            res = subprocess.run(
+                [
+                    "ffprobe",
+                    "-v",
+                    "error",
+                    "-show_entries",
+                    "stream=codec_type,codec_name,width,height,r_frame_rate,pix_fmt,sample_rate,channels",
+                    "-show_entries",
+                    "format=duration",
+                    "-of",
+                    "json",
+                    str(video_path),
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+                timeout=20,
+            )
+            if res.returncode == 0 and res.stdout.strip():
+                data = _json.loads(res.stdout)
+                info["duration"] = float((data.get("format") or {}).get("duration") or 0.0)
+                for st in data.get("streams") or []:
+                    if st.get("codec_type") == "video" and "video" not in info:
+                        info["video"] = st
+                    elif st.get("codec_type") == "audio" and "audio" not in info:
+                        info["audio"] = st
+        except Exception as exc:
+            logger.debug(f"Stream profile probe skipped for {video_path.name}: {exc}")
+        return info
+
+    def _find_keyframe_after(self, video_path: Path, min_seconds: float = 5.0, max_scan: float = 20.0) -> Optional[float]:
+        """Find exact PTS timestamp of the first IDR/keyframe >= min_seconds for lossless splice."""
+        try:
+            res = subprocess.run(
+                [
+                    "ffprobe",
+                    "-v",
+                    "error",
+                    "-skip_frame",
+                    "nokey",
+                    "-select_streams",
+                    "v:0",
+                    "-read_intervals",
+                    f"0%+{max_scan:.1f}",
+                    "-show_entries",
+                    "frame=pts_time,best_effort_timestamp_time",
+                    "-of",
+                    "csv=p=0",
+                    str(video_path),
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+                timeout=25,
+            )
+            if res.returncode != 0:
+                return None
+            for line in res.stdout.splitlines():
+                for token in line.split(","):
+                    token = token.strip()
+                    if not token or token == "N/A":
+                        continue
+                    try:
+                        pts = float(token)
+                        if pts >= min_seconds:
+                            return pts
+                    except ValueError:
+                        continue
+        except Exception as exc:
+            logger.debug(f"Keyframe probe failed for {video_path.name}: {exc}")
+        return None
+
+    def _apply_bumper_splice_fast(
+        self,
+        main_video: Path,
+        output_video: Path,
+        bg_path: Path,
+        vf_bumper: str,
+        duration: float,
+        audio_file: Optional[Path],
+        preset: str,
+    ) -> Optional[Path]:
+        """Prepend intro bumper by re-encoding only [0..cut_ts] and stream-copying the tail."""
+        profile = self._probe_stream_profile(main_video)
+        total_dur = float(profile.get("duration") or 0.0)
+        v_st = profile.get("video") or {}
+        a_st = profile.get("audio") or {}
+        if (
+            total_dur <= 30.0
+            or v_st.get("codec_name") != "h264"
+            or v_st.get("width") != 1920
+            or v_st.get("height") != 1080
+            or a_st.get("codec_name") != "aac"
+        ):
+            return None
+
+        cut_ts = self._find_keyframe_after(main_video, min_seconds=max(5.0, duration + 1.5))
+        if cut_ts is None or cut_ts >= total_dur - 1.0:
+            return None
+
+        target_pix_fmt = str(v_st.get("pix_fmt") or "yuv420p")
+        fade_offset = max(1.0, duration - 0.5)
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            tmp_path = Path(tmp_dir)
+            head_ts = tmp_path / "head_bumper.ts"
+            tail_ts = tmp_path / "tail_copy.ts"
+            concat_txt = tmp_path / "concat.txt"
+
+            if audio_file and Path(audio_file).exists():
+                delay_ms = int(fade_offset * 1000)
+                fc = (
+                    f"[0:v]loop=loop=210:size=1:start=0,{vf_bumper},format={target_pix_fmt},settb=AVTB,setpts=PTS-STARTPTS[vbumper];"
+                    f"[1:v]trim=start=0:end={cut_ts:.6f},fps=60,scale=1920:1080:force_original_aspect_ratio=decrease,"
+                    f"pad=1920:1080:(ow-iw)/2:(oh-ih)/2,setsar=1,format={target_pix_fmt},settb=AVTB,setpts=PTS-STARTPTS[vgame];"
+                    f"[vbumper][vgame]xfade=transition=fade:duration=0.5:offset={fade_offset:.2f},format={target_pix_fmt}[vout];"
+                    f"[1:a]atrim=start=0:end={cut_ts:.6f},asetpts=PTS-STARTPTS,adelay={delay_ms}|{delay_ms},volume=-4dB[agame_delayed];"
+                    f"[2:a]adelay=300|300,volume=1.0[avoice];"
+                    f"[agame_delayed][avoice]amix=inputs=2:duration=first:dropout_transition=2,"
+                    f"aformat=sample_rates=44100:channel_layouts=stereo[aout]"
+                )
+                head_cmd = [
+                    "ffmpeg", "-y", "-nostdin",
+                    "-loop", "1", "-t", f"{duration:.2f}", "-i", str(bg_path),
+                    "-i", str(main_video),
+                    "-i", str(audio_file),
+                    "-filter_complex", fc,
+                    "-map", "[vout]", "-map", "[aout]",
+                    "-c:v", "libx264", "-preset", preset, "-crf", "20", "-pix_fmt", target_pix_fmt,
+                    "-c:a", "aac", "-b:a", "192k",
+                    "-bsf:v", "h264_mp4toannexb", "-f", "mpegts",
+                    str(head_ts),
+                ]
+            else:
+                fc = (
+                    f"[0:v]loop=loop=210:size=1:start=0,{vf_bumper},format={target_pix_fmt},settb=AVTB,setpts=PTS-STARTPTS[vbumper];"
+                    f"[1:v]trim=start=0:end={cut_ts:.6f},fps=60,scale=1920:1080:force_original_aspect_ratio=decrease,"
+                    f"pad=1920:1080:(ow-iw)/2:(oh-ih)/2,setsar=1,format={target_pix_fmt},settb=AVTB,setpts=PTS-STARTPTS[vgame];"
+                    f"[vbumper][vgame]xfade=transition=fade:duration=0.5:offset={fade_offset:.2f},format={target_pix_fmt}[vout];"
+                    f"[1:a]atrim=start=0:end={cut_ts:.6f},asetpts=PTS-STARTPTS,"
+                    f"adelay={int(fade_offset * 1000)}|{int(fade_offset * 1000)},"
+                    f"aformat=sample_rates=44100:channel_layouts=stereo[aout]"
+                )
+                head_cmd = [
+                    "ffmpeg", "-y", "-nostdin",
+                    "-loop", "1", "-t", f"{duration:.2f}", "-i", str(bg_path),
+                    "-i", str(main_video),
+                    "-filter_complex", fc,
+                    "-map", "[vout]", "-map", "[aout]",
+                    "-c:v", "libx264", "-preset", preset, "-crf", "20", "-pix_fmt", target_pix_fmt,
+                    "-c:a", "aac", "-b:a", "192k",
+                    "-bsf:v", "h264_mp4toannexb", "-f", "mpegts",
+                    str(head_ts),
+                ]
+
+            head_res = subprocess.run(head_cmd, capture_output=True, text=True, check=False, stdin=subprocess.DEVNULL)
+            if head_res.returncode != 0 or not head_ts.exists():
+                logger.warning(
+                    "Fast bumper head splice failed; falling back to full intro encode",
+                    extra_data={
+                        "operation": "apply_bumper_splice_fast.head",
+                        "component": "VideoProcessor",
+                        "file": str(main_video),
+                        "root_cause": (head_res.stderr or "")[-250:],
+                        "recovery_action": "fallback to full xfade encode",
+                        "status": "degraded",
+                    },
+                )
+                return None
+
+            tail_cmd = [
+                "ffmpeg", "-y", "-nostdin",
+                "-ss", f"{cut_ts:.6f}",
+                "-i", str(main_video),
+                "-c", "copy",
+                "-bsf:v", "h264_mp4toannexb",
+                "-f", "mpegts",
+                str(tail_ts),
+            ]
+            tail_res = subprocess.run(tail_cmd, capture_output=True, text=True, check=False, stdin=subprocess.DEVNULL)
+            if tail_res.returncode != 0 or not tail_ts.exists():
+                return None
+
+            concat_txt.write_text(
+                f"file '{head_ts.resolve().as_posix()}'\nfile '{tail_ts.resolve().as_posix()}'\n",
+                encoding="utf-8",
+            )
+            concat_cmd = [
+                "ffmpeg", "-y", "-nostdin",
+                "-f", "concat", "-safe", "0",
+                "-i", str(concat_txt),
+                "-c", "copy",
+                "-bsf:a", "aac_adtstoasc",
+                "-movflags", "+faststart",
+                str(output_video),
+            ]
+            concat_res = subprocess.run(concat_cmd, capture_output=True, text=True, check=False, stdin=subprocess.DEVNULL)
+            if concat_res.returncode == 0 and output_video.exists() and output_video.stat().st_size > 0:
+                logger.info(
+                    f"Applied keyframe-aligned fast splice bumper at t={cut_ts:.2f}s -> {output_video.name}"
+                )
+                return output_video
+        return None
+
     def apply_intro(
         self,
         main_video: Path,
@@ -332,6 +549,7 @@ class VideoProcessor:
         intro_audio_enabled: bool = False,
         intro_audio_language: str = "en",
         use_prebuilt_bumper_image: bool = False,
+        fast_splice: bool = True,
     ) -> Path:
         """Applies either a Cinematic Intro Bumper (Option A) or an In-Game HUD Overlay (Option B)."""
         from src.processor.intro_generator import IntroGenerator
@@ -374,6 +592,20 @@ class VideoProcessor:
                     episode_title=episode_title,
                 )
                 vf_bumper = ",".join(bumper_filters)
+
+            if fast_splice and main_video.exists() and main_video.stat().st_size >= 1024 * 1024:
+                spliced = self._apply_bumper_splice_fast(
+                    main_video=main_video,
+                    output_video=output_video,
+                    bg_path=bg_path,
+                    vf_bumper=vf_bumper,
+                    duration=duration,
+                    audio_file=audio_file,
+                    preset=preset,
+                )
+                if spliced is not None:
+                    return spliced
+
             fade_offset = max(1.0, duration - 0.5)
 
             if audio_file and Path(audio_file).exists():
@@ -484,6 +716,8 @@ class VideoProcessor:
         mute_raw_audio: bool = False,
         like_prompt_png: Optional[Path] = None,
         like_prompt_enable: Optional[str] = None,
+        start_time: Optional[float] = None,
+        duration: Optional[float] = None,
     ) -> Path:
         """Executes FFmpeg composite render with high-efficiency single-pass pipeline."""
         has_outro = outro_tail is not None and Path(outro_tail).exists()
@@ -501,6 +735,8 @@ class VideoProcessor:
             mute_raw_audio=mute_raw_audio,
             like_prompt_png=like_prompt_png,
             like_prompt_enable=like_prompt_enable,
+            start_time=start_time,
+            duration=duration,
         )
 
         logger.info(
@@ -531,6 +767,11 @@ class VideoProcessor:
                         ducking_db=ducking_db,
                         preset=preset,
                         outro_video=None,
+                        mute_raw_audio=mute_raw_audio,
+                        like_prompt_png=like_prompt_png,
+                        like_prompt_enable=like_prompt_enable,
+                        start_time=start_time,
+                        duration=duration,
                     )
                     sub_res = subprocess.run(fallback_cmd, capture_output=True, text=True, check=False, stdin=subprocess.DEVNULL)
                     if sub_res.returncode == 0 and staged_target.exists():

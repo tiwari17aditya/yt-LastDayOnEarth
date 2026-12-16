@@ -216,6 +216,9 @@ class ProcessingSettings(BaseModel):
     idle_motion_threshold: float = Field(
         default_factory=lambda: _safe_float(os.getenv("IDLE_MOTION_THRESHOLD"), 0.015)
     )
+    motion_fast_stream_copy: bool = Field(
+        default_factory=lambda: os.getenv("MOTION_FAST_STREAM_COPY", "true").lower() == "true"
+    )
     burn_in_subtitles: bool = Field(
         default_factory=lambda: os.getenv("BURN_IN_SUBTITLES", "false").lower() == "true"
     )
@@ -406,6 +409,9 @@ class ZoneSplittingSettings(BaseModel):
     )
     max_zone_videos_per_episode: int = Field(
         default_factory=lambda: _safe_int(os.getenv("MAX_ZONE_VIDEOS_PER_EPISODE"), 3)
+    )
+    max_cloud_runtime_seconds: int = Field(
+        default_factory=lambda: _safe_int(os.getenv("ZONE_MAX_RUNTIME_SECONDS"), 14400)
     )
 
 

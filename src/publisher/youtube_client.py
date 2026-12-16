@@ -97,10 +97,121 @@ class BasePublisher(ABC):
         logger.info("Exported publishing metadata to JSON", extra_data={"path": str(output_json_path)})
         return output_json_path
 
+    def generate_zone_metadata(
+        self,
+        segment: Any,
+        episode_number: Optional[int] = None,
+        main_video_url: Optional[str] = None,
+        thumbnail_path: Optional[Path] = None,
+        music_track: Optional[Dict[str, Any]] = None,
+        privacy_status: Optional[str] = None,
+        publish_at: Optional[str] = None,
+        caption_tracks: Optional[Dict[str, Tuple[Path, str]]] = None,
+    ) -> VideoPublishMetadata:
+        """Delegates standalone zone metadata generation cleanly inside publisher layer."""
+        return build_zone_publish_metadata(
+            segment=segment,
+            episode_number=episode_number,
+            main_video_url=main_video_url,
+            thumbnail_path=thumbnail_path,
+            music_track=music_track,
+            privacy_status=privacy_status or self.privacy_status,
+            publish_at=publish_at,
+            caption_tracks=caption_tracks,
+        )
+
 
 from src.publisher.metadata_generator import DynamicTagGenerator
 from src.publisher.playlist_manager import PlaylistManager
 from src.publisher.localization import MetadataLocalizer
+
+
+def build_zone_publish_metadata(
+    segment: Any,
+    episode_number: Optional[int] = None,
+    main_video_url: Optional[str] = None,
+    thumbnail_path: Optional[Path] = None,
+    music_track: Optional[Dict[str, Any]] = None,
+    privacy_status: str = "private",
+    publish_at: Optional[str] = None,
+    caption_tracks: Optional[Dict[str, Tuple[Path, str]]] = None,
+) -> VideoPublishMetadata:
+    """Builds dedicated VideoPublishMetadata tailored to an isolated LDoE Zone video."""
+    _ = music_track
+    zone_name = getattr(segment, "zone_name", "Wasteland Zone")
+    slug_tag = re.sub(r"[^A-Za-z0-9]", "", zone_name)
+    ep_ref = f" (From Ep #{episode_number})" if episode_number else ""
+    title = f"{zone_name} Full Clear & Loot Run! | LDoE Guide"
+    if episode_number:
+        candidate_with_ep = f"{zone_name} Clear & Loot! | LDoE #{episode_number}"
+        if len(candidate_with_ep) <= 60:
+            title = candidate_with_ep
+
+    chapter_lines = []
+    has_zero = False
+    seg_events = list(getattr(segment, "events", []) or [])
+    for ev in seg_events:
+        st = float(getattr(ev, "start_time", 0.0))
+        if st < 1.0:
+            has_zero = True
+            st = 0.0
+        mins = int(st // 60)
+        secs = int(st % 60)
+        chapter_lines.append(f"{mins:02d}:{secs:02d} 📍 {getattr(ev, 'description', zone_name)}")
+    if not has_zero:
+        chapter_lines.insert(0, f"00:00 📍 Entering {zone_name}")
+
+    desc_lines = [
+        f"Standalone {zone_name} Guide & Walkthrough in Last Day on Earth: Survival! 🧟‍♂️🔥",
+        "",
+        (
+            f"Isolated {zone_name} run{ep_ref} — zero filler, "
+            "focused strictly on location strategy, combat clear, and loot extraction."
+        ),
+        "",
+    ]
+    if main_video_url and "http" in main_video_url:
+        desc_lines.extend([f"📺 Watch the full survival episode here: {main_video_url}", ""])
+
+    desc_lines.extend(
+        [
+            "⏱️ TIMESTAMPS & CHAPTERS:",
+            *chapter_lines,
+            "",
+            "💬 Drop your best loot pull or wall-trick tips in the comments!",
+            "",
+            f"#LastDayOnEarth #LDoE #{slug_tag} #LDoEGuide #ZombieSurvival",
+        ]
+    )
+
+    tags = [
+        "Last Day on Earth",
+        "Last Day on Earth Survival",
+        "LDoE",
+        zone_name,
+        f"LDoE {zone_name}",
+        f"{zone_name} guide",
+        f"{zone_name} walkthrough",
+        "Last Day on Earth zone guide",
+        "Zombie Survival",
+    ]
+
+    return VideoPublishMetadata(
+        title=title[:100],
+        description="\n".join(desc_lines),
+        tags=tags,
+        category_id="20",
+        privacy_status=privacy_status,
+        thumbnail_path=str(thumbnail_path) if thumbnail_path else None,
+        title_candidates={"action": title[:100]},
+        episode_number=episode_number,
+        events=seg_events,
+        publish_at=publish_at,
+        caption_tracks=caption_tracks,
+        playlist_title=getattr(segment, "playlist_title", None),
+        skip_episode_advance=True,
+        zone_name=zone_name,
+    )
 
 
 class YouTubeClient(BasePublisher):
@@ -271,6 +382,29 @@ class YouTubeClient(BasePublisher):
             json.dump(metadata.to_dict(), f, indent=2)
         logger.info("Exported publishing metadata to JSON", extra_data={"path": str(output_json_path)})
         return output_json_path
+
+    def generate_zone_metadata(
+        self,
+        segment: Any,
+        episode_number: Optional[int] = None,
+        main_video_url: Optional[str] = None,
+        thumbnail_path: Optional[Path] = None,
+        music_track: Optional[Dict[str, Any]] = None,
+        privacy_status: Optional[str] = None,
+        publish_at: Optional[str] = None,
+        caption_tracks: Optional[Dict[str, Tuple[Path, str]]] = None,
+    ) -> VideoPublishMetadata:
+        """Delegates standalone zone metadata generation cleanly inside publisher layer."""
+        return build_zone_publish_metadata(
+            segment=segment,
+            episode_number=episode_number,
+            main_video_url=main_video_url,
+            thumbnail_path=thumbnail_path,
+            music_track=music_track,
+            privacy_status=privacy_status or self.privacy_status,
+            publish_at=publish_at,
+            caption_tracks=caption_tracks,
+        )
 
     def get_or_create_playlist(
         self,

@@ -211,7 +211,8 @@ def test_zone_splitter_builds_metadata_without_advancing_main_episode(tmp_path):
     assert len(segments) == 1
     seg = segments[0]
 
-    meta = splitter.build_zone_metadata(
+    client = YouTubeClient()
+    meta = client.generate_zone_metadata(
         segment=seg,
         episode_number=164,
         main_video_url="https://youtu.be/MAIN164",
@@ -222,7 +223,6 @@ def test_zone_splitter_builds_metadata_without_advancing_main_episode(tmp_path):
     assert "MAIN164" in meta.description
 
     # Verify zone Shorts playlist never matches generic "Last Day on Earth: Survival — Shorts"
-    client = YouTubeClient()
     mock_yt = MagicMock()
     mock_yt.playlists().list().execute.return_value = {
         "items": [{"id": "PL_GENERIC_SHORTS", "snippet": {"title": "Last Day on Earth: Survival — Shorts"}}]
