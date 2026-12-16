@@ -98,6 +98,7 @@ To preview or run standalone zone splits:
 python scripts/split_zone_videos.py --video "input/recording.mp4" --dry-run
 python scripts/split_zone_videos.py --video "input/recording.mp4"   # includes fast HUD-cropped idle trim + single-pass zone renders
 python -m src.main process --input "recording.mp4" --split-zones
+python -m src.main zone-cron --dry-run                              # inspect dedicated Drive ZoneInput folder
 ```
 
 To backfill deferred creator engagement comments on matured scheduled releases:

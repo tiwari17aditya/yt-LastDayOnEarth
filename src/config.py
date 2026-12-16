@@ -35,6 +35,8 @@ class GoogleDriveSettings(BaseModel):
     project_folder_name: str = Field(default_factory=lambda: os.getenv("GDRIVE_PROJECT_FOLDER_NAME", "LastDayOnEarth"))
     input_folder_name: str = Field(default_factory=lambda: os.getenv("GDRIVE_INPUT_FOLDER_NAME", "Input"))
     processed_folder_name: str = Field(default_factory=lambda: os.getenv("GDRIVE_PROCESSED_FOLDER_NAME", "Processed"))
+    zone_input_folder_name: str = Field(default_factory=lambda: os.getenv("GDRIVE_ZONE_INPUT_FOLDER_NAME", "ZoneInput"))
+    zone_processed_folder_name: str = Field(default_factory=lambda: os.getenv("GDRIVE_ZONE_PROCESSED_FOLDER_NAME", "ZoneProcessed"))
     output_folder_name: str = Field(default_factory=lambda: os.getenv("GDRIVE_OUTPUT_FOLDER_NAME", "Output"))
     output_retention_days: int = Field(default_factory=lambda: _safe_int(os.getenv("GDRIVE_OUTPUT_RETENTION_DAYS"), 7))
     client_id: Optional[str] = Field(default_factory=lambda: os.getenv("GCP_CLIENT_ID"))
@@ -412,6 +414,12 @@ class ZoneSplittingSettings(BaseModel):
     )
     max_cloud_runtime_seconds: int = Field(
         default_factory=lambda: _safe_int(os.getenv("ZONE_MAX_RUNTIME_SECONDS"), 14400)
+    )
+    zone_history_file: Path = Field(
+        default_factory=lambda: Path(os.getenv("ZONE_HISTORY_FILE", "data/zone_history.json"))
+    )
+    zone_lock_file: Path = Field(
+        default_factory=lambda: Path(os.getenv("ZONE_LOCK_FILE", "data/.zone_processing_lock.json"))
     )
 
 

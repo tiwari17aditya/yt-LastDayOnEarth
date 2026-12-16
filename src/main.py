@@ -1532,6 +1532,17 @@ def main() -> None:
     cron_parser.add_argument("--no-upload", action="store_true", help="Do not upload to YouTube")
     cron_parser.add_argument("--force", action="store_true", help="Force processing even if duplicate is detected")
 
+    # Dedicated Zone/Location Splitter CRON command (isolated from main drive-cron)
+    zone_cron_parser = subparsers.add_parser("zone-cron", help="Poll dedicated Drive ZoneInput (or file ID) and extract zone cuts")
+    zone_cron_parser.add_argument("--dry-run", action="store_true", help="Inspect Drive ZoneInput without downloading or rendering")
+    zone_cron_parser.add_argument("--limit", type=_safe_int_arg, default=1, help="Max source recordings to process per run")
+    zone_cron_parser.add_argument("--upload", action="store_true", help="Enable YouTube upload for extracted zone videos")
+    zone_cron_parser.add_argument("--force", action="store_true", help="Process even if present in zone_history.json")
+    zone_cron_parser.add_argument("--file-id", type=str, default=None, help="Optional explicit Google Drive file ID to process")
+    zone_cron_parser.add_argument("--min-seconds", type=float, default=None, help="Override minimum zone segment duration (seconds)")
+    zone_cron_parser.add_argument("--max-zones", type=_safe_int_arg, default=None, help="Override max zone clips per recording")
+    zone_cron_parser.add_argument("--no-trim-idle", action="store_true", help="Skip idle/static screen trimming before splitting")
+
     # Continuous Watcher Daemon command
     watch_parser = subparsers.add_parser("watch", help="Run continuous background daemon watching Drive Input")
     watch_parser.add_argument("--interval", type=_safe_int_arg, default=60, help="Polling interval in seconds (default: 60)")
@@ -1602,6 +1613,20 @@ def main() -> None:
     elif args.command == "drive-cron":
         upload_flag = not args.no_upload
         exit_code = run_drive_cron(dry_run=args.dry_run, limit=args.limit, upload=upload_flag, force=args.force)
+        sys.exit(exit_code)
+    elif args.command == "zone-cron":
+        from src.processor.zone_runner import ZoneCronRunner
+        runner = ZoneCronRunner()
+        exit_code = runner.run(
+            dry_run=args.dry_run,
+            limit=args.limit,
+            upload=bool(args.upload),
+            force=args.force,
+            drive_file_id=args.file_id.strip() if args.file_id else None,
+            min_seconds=args.min_seconds,
+            max_zones=args.max_zones,
+            trim_idle=not args.no_trim_idle,
+        )
         sys.exit(exit_code)
     elif args.command == "watch":
         upload_flag = not args.no_upload
