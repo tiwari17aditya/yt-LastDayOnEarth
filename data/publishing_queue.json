@@ -775,8 +775,8 @@
       "title": "SURVIVAL CLUTCH?! - Ep #172 | LDoE Survival #Shorts",
       "scheduled_publish_time_utc": "2026-12-15T03:30:00Z",
       "scheduled_publish_time_ist": "15 Dec 2026, 09:00 AM IST",
-      "privacy_status": "private",
-      "status": "SCHEDULED",
+      "privacy_status": "public",
+      "status": "PUBLISHED",
       "youtube_url": "https://youtu.be/IaIXK-x9OTQ",
       "enqueued_at_utc": "2026-12-12T22:15:02Z"
     },
@@ -786,8 +786,8 @@
       "title": "Survival Frontier Day 173 | LDoE #173",
       "scheduled_publish_time_utc": "2026-12-15T09:30:00Z",
       "scheduled_publish_time_ist": "15 Dec 2026, 03:00 PM IST",
-      "privacy_status": "private",
-      "status": "SCHEDULED",
+      "privacy_status": "public",
+      "status": "PUBLISHED",
       "youtube_url": "https://youtu.be/oEtrZna8Foo",
       "enqueued_at_utc": "2026-12-13T21:02:08Z"
     },
@@ -797,8 +797,8 @@
       "title": "RED CRATE JACKPOT! - Ep #173 | LDoE Survival #Shorts",
       "scheduled_publish_time_utc": "2026-12-15T17:30:00Z",
       "scheduled_publish_time_ist": "15 Dec 2026, 11:00 PM IST",
-      "privacy_status": "private",
-      "status": "SCHEDULED",
+      "privacy_status": "public",
+      "status": "PUBLISHED",
       "youtube_url": "https://youtu.be/ooyXY0GDepY",
       "enqueued_at_utc": "2026-12-13T21:03:37Z"
     },
@@ -845,7 +845,40 @@
       "status": "SCHEDULED",
       "youtube_url": "https://youtu.be/QWR80ohmoFU",
       "enqueued_at_utc": "2026-12-15T01:07:37Z"
+    },
+    {
+      "episode_number": 175,
+      "video_id": "eskJjvUXXGs",
+      "title": "High-Tier Resource Scavenge | LDoE #175",
+      "scheduled_publish_time_utc": "2026-12-17T09:30:00Z",
+      "scheduled_publish_time_ist": "17 Dec 2026, 03:00 PM IST",
+      "privacy_status": "private",
+      "status": "SCHEDULED",
+      "youtube_url": "https://youtu.be/eskJjvUXXGs",
+      "enqueued_at_utc": "2026-12-16T03:13:11Z"
+    },
+    {
+      "episode_number": 175,
+      "video_id": "NYxVwM0BXcI",
+      "title": "SURVIVAL CLUTCH?! - Ep #175 | LDoE Survival #Shorts",
+      "scheduled_publish_time_utc": "2026-12-17T17:30:00Z",
+      "scheduled_publish_time_ist": "17 Dec 2026, 11:00 PM IST",
+      "privacy_status": "private",
+      "status": "SCHEDULED",
+      "youtube_url": "https://youtu.be/NYxVwM0BXcI",
+      "enqueued_at_utc": "2026-12-16T03:14:53Z"
+    },
+    {
+      "episode_number": 175,
+      "video_id": "_se3xcKL9dY",
+      "title": "WASTELAND SHOWDOWN! - Ep #175 | LDoE Survival #Shorts",
+      "scheduled_publish_time_utc": "2026-12-18T03:30:00Z",
+      "scheduled_publish_time_ist": "18 Dec 2026, 09:00 AM IST",
+      "privacy_status": "private",
+      "status": "SCHEDULED",
+      "youtube_url": "https://youtu.be/_se3xcKL9dY",
+      "enqueued_at_utc": "2026-12-16T03:14:57Z"
     }
   ],
-  "last_updated_utc": "2026-12-15T01:07:37Z"
+  "last_updated_utc": "2026-12-16T03:14:57Z"
 }

@@ -6598,5 +6598,92 @@
       },
       "md5_checksum": "97f3cd9cbc35432432e34c8bd40cfadc"
     }
+  },
+  {
+    "job_id": "job_20261216_031458",
+    "timestamp": "2026-12-16T03:14:58.408939+00:00",
+    "input_filename": "ScreenRecording_11-11-2026 00-03-02_1.mp4",
+    "output_filename": "ScreenRecording_11-11-2026_00-03-02_1_Processed_16122026.mp4",
+    "status": "SUCCESS",
+    "video_id": "eskJjvUXXGs",
+    "youtube_url": "https://youtu.be/eskJjvUXXGs",
+    "details": {
+      "video_id": "eskJjvUXXGs",
+      "youtube_url": "https://youtu.be/eskJjvUXXGs",
+      "scheduled_publish_time_utc": "2026-12-17T09:30:00Z",
+      "scheduled_publish_time_ist": "17 Dec 2026, 03:00 PM IST",
+      "privacy_status": "private",
+      "video_output": "output/ScreenRecording_11-11-2026_00-03-02_1_Processed_16122026.mp4",
+      "metadata_output": "output/ScreenRecording_11-11-2026_00-03-02_1_Processed_16122026_metadata.json",
+      "thumbnail_output": "output/ScreenRecording_11-11-2026_00-03-02_1_Processed_16122026_thumbnail.jpg",
+      "title_candidates": {
+        "action_hook": "Pine Zone Scavenge & Run! | LDoE #175",
+        "curiosity": "Can We Survive Pine Zone Scavenge & Run? | LDoE #175",
+        "walkthrough": "Day 175: Pine Zone Scavenge & Run | LDoE #175",
+        "search_guide": "How to Master Pine Zone Scavenge & Run Fast | LDoE #175"
+      },
+      "duration_seconds": 2451.746893,
+      "soundtrack_tracks": [
+        "Local Forecast",
+        "Fretless",
+        "Sneaky Snitch",
+        "Pamgaea",
+        "Groove Grove",
+        "Clean Soul",
+        "Wallpaper",
+        "Sneaky Snitch",
+        "Urban Gauntlet",
+        "Clean Soul",
+        "Somewhere Sunny",
+        "Decisions",
+        "Groove Grove"
+      ],
+      "subtitles_burned": true,
+      "privacy_redacted": true,
+      "ads_removed_count": 0,
+      "ads_removed": [],
+      "companion_short": {
+        "path": "data/shorts/short_ep175_ScreenRecording_11-11-2026_00-03-02_1_Processed_16122026.mp4",
+        "youtube_url": "https://youtu.be/NYxVwM0BXcI",
+        "video_id": "NYxVwM0BXcI",
+        "viral_moment": {
+          "start_time": 1907.6,
+          "duration": 35.0,
+          "headline": "SURVIVAL CLUTCH?!",
+          "subtitle": "INTENSE WASTELAND RUN",
+          "hook_type": "highlight",
+          "urgency_badge": "\ud83d\udea8 WAIT FOR IT... \ud83d\udea8"
+        },
+        "all_shorts": [
+          {
+            "path": "data/shorts/short_ep175_ScreenRecording_11-11-2026_00-03-02_1_Processed_16122026.mp4",
+            "youtube_url": "https://youtu.be/NYxVwM0BXcI",
+            "video_id": "NYxVwM0BXcI",
+            "viral_moment": {
+              "start_time": 1907.6,
+              "duration": 35.0,
+              "headline": "SURVIVAL CLUTCH?!",
+              "subtitle": "INTENSE WASTELAND RUN",
+              "hook_type": "highlight",
+              "urgency_badge": "\ud83d\udea8 WAIT FOR IT... \ud83d\udea8"
+            }
+          },
+          {
+            "path": "data/shorts/short_ep175_clip2_ScreenRecording_11-11-2026_00-03-02_1_Processed_16122026.mp4",
+            "youtube_url": "https://youtu.be/_se3xcKL9dY",
+            "video_id": "_se3xcKL9dY",
+            "viral_moment": {
+              "start_time": 1363.4,
+              "duration": 35.0,
+              "headline": "WASTELAND SHOWDOWN!",
+              "subtitle": "HIGH-STAKES GAMEPLAY",
+              "hook_type": "highlight",
+              "urgency_badge": "\ud83d\udea8 WAIT FOR THE ENDING! \ud83d\udea8"
+            }
+          }
+        ]
+      },
+      "md5_checksum": "7cf011547322f0cfb8545463d701034e"
+    }
   }
 ]

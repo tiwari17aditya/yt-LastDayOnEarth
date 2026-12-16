@@ -1,6 +1,6 @@
 {
   "series_name": "Last Day on Earth: Survival",
-  "current_episode": 175,
+  "current_episode": 176,
   "completed_episodes": [
     {
       "episode": 1,
@@ -1188,6 +1188,13 @@
       "video_id": "4WzL5RHFiuI",
       "youtube_url": "https://youtu.be/4WzL5RHFiuI",
       "job_id": "4WzL5RHFiuI"
+    },
+    {
+      "episode": 175,
+      "title": "High-Tier Resource Scavenge | LDoE #175",
+      "video_id": "eskJjvUXXGs",
+      "youtube_url": "https://youtu.be/eskJjvUXXGs",
+      "job_id": "eskJjvUXXGs"
     }
   ]
 }
