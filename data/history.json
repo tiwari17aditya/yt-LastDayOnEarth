@@ -6685,5 +6685,106 @@
       },
       "md5_checksum": "7cf011547322f0cfb8545463d701034e"
     }
+  },
+  {
+    "job_id": "job_20261216_175415",
+    "timestamp": "2026-12-16T17:54:15.016486+00:00",
+    "input_filename": "ScreenRecording_11-11-2026 00-48-22_1.mp4",
+    "output_filename": "ScreenRecording_11-11-2026_00-48-22_1_Processed_16122026.mp4",
+    "status": "SUCCESS",
+    "video_id": "JRjs5LAprL0",
+    "youtube_url": "https://youtu.be/JRjs5LAprL0",
+    "details": {
+      "video_id": "JRjs5LAprL0",
+      "youtube_url": "https://youtu.be/JRjs5LAprL0",
+      "scheduled_publish_time_utc": "2026-12-19T05:30:00Z",
+      "scheduled_publish_time_ist": "19 Dec 2026, 11:00 AM IST",
+      "privacy_status": "private",
+      "video_output": "output/ScreenRecording_11-11-2026_00-48-22_1_Processed_16122026.mp4",
+      "metadata_output": "output/ScreenRecording_11-11-2026_00-48-22_1_Processed_16122026_metadata.json",
+      "thumbnail_output": "output/ScreenRecording_11-11-2026_00-48-22_1_Processed_16122026_thumbnail.jpg",
+      "title_candidates": {
+        "action_hook": "Blueprint Upgrades! | LDoE #177",
+        "curiosity": "Can We Survive Blueprint Upgrades? | LDoE #177",
+        "walkthrough": "Day 177: Blueprint Upgrades | LDoE #177",
+        "search_guide": "Best Base Storage Layout Guide | LDoE #177"
+      },
+      "duration_seconds": 3960.048912,
+      "soundtrack_tracks": [
+        "Volatile Reaction",
+        "Somewhere Sunny",
+        "Monkeys Spinning Monkeys",
+        "Wallpaper",
+        "Volatile Reaction",
+        "Bossa Antigua",
+        "Volatile Reaction",
+        "Pamgaea",
+        "Constance",
+        "Somewhere Sunny",
+        "Pamgaea",
+        "Wallpaper",
+        "Pamgaea",
+        "Sneaky Snitch",
+        "Constance",
+        "Carefree",
+        "Shores of Avalon",
+        "Constance",
+        "Life of Riley",
+        "Somewhere Sunny",
+        "Shores of Avalon",
+        "Electro Cabello",
+        "Monkeys Spinning Monkeys",
+        "Life of Riley"
+      ],
+      "subtitles_burned": true,
+      "privacy_redacted": true,
+      "ads_removed_count": 0,
+      "ads_removed": [],
+      "companion_short": {
+        "path": "data/shorts/short_ep177_ScreenRecording_11-11-2026_00-48-22_1_Processed_16122026.mp4",
+        "youtube_url": "https://youtu.be/Vt6lPLqJ7Ec",
+        "video_id": "Vt6lPLqJ7Ec",
+        "viral_moment": {
+          "start_time": 2641.0,
+          "duration": 35.0,
+          "headline": "RED CRATE JACKPOT!",
+          "subtitle": "BUNKER ALFA REWARDS",
+          "hook_type": "rare_loot",
+          "urgency_badge": "\ud83d\udd25 INSANE BUNKER DROP! \ud83d\udd25"
+        },
+        "all_shorts": [
+          {
+            "path": "data/shorts/short_ep177_ScreenRecording_11-11-2026_00-48-22_1_Processed_16122026.mp4",
+            "youtube_url": "https://youtu.be/Vt6lPLqJ7Ec",
+            "video_id": "Vt6lPLqJ7Ec",
+            "viral_moment": {
+              "start_time": 2641.0,
+              "duration": 35.0,
+              "headline": "RED CRATE JACKPOT!",
+              "subtitle": "BUNKER ALFA REWARDS",
+              "hook_type": "rare_loot",
+              "urgency_badge": "\ud83d\udd25 INSANE BUNKER DROP! \ud83d\udd25"
+            }
+          },
+          {
+            "path": "data/shorts/short_ep177_clip2_ScreenRecording_11-11-2026_00-48-22_1_Processed_16122026.mp4",
+            "youtube_url": "https://youtu.be/OrRZvuqh21M",
+            "video_id": "OrRZvuqh21M",
+            "viral_moment": {
+              "start_time": 2201.4,
+              "duration": 35.0,
+              "headline": "SURVIVAL CLUTCH?!",
+              "subtitle": "INTENSE WASTELAND RUN",
+              "hook_type": "highlight",
+              "urgency_badge": "\ud83d\udea8 WAIT FOR IT... \ud83d\udea8"
+            }
+          }
+        ]
+      },
+      "engagement_comment_id": null,
+      "engagement_comment_status": "PENDING",
+      "zone_videos": [],
+      "md5_checksum": "28399cae0c296e154dbde7d6420bfff3"
+    }
   }
 ]
