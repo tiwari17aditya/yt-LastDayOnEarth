@@ -6877,5 +6877,91 @@
       "zone_videos": [],
       "md5_checksum": "3e09b798b26bd04c05dde01c4ea949b0"
     }
+  },
+  {
+    "job_id": "job_20261217_184538",
+    "timestamp": "2026-12-17T18:45:38.638904+00:00",
+    "input_filename": "ScreenRecording_11-13-2026 01-20-00_1.mp4",
+    "output_filename": "ScreenRecording_11-13-2026_01-20-00_1_Processed_17122026.mp4",
+    "status": "SUCCESS",
+    "video_id": "cfwjjQtIPXc",
+    "youtube_url": "https://youtu.be/cfwjjQtIPXc",
+    "details": {
+      "video_id": "cfwjjQtIPXc",
+      "youtube_url": "https://youtu.be/cfwjjQtIPXc",
+      "scheduled_publish_time_utc": "2026-12-21T09:30:00Z",
+      "scheduled_publish_time_ist": "21 Dec 2026, 03:00 PM IST",
+      "privacy_status": "private",
+      "video_output": "output/ScreenRecording_11-13-2026_01-20-00_1_Processed_17122026.mp4",
+      "metadata_output": "output/ScreenRecording_11-13-2026_01-20-00_1_Processed_17122026_metadata.json",
+      "thumbnail_output": "output/ScreenRecording_11-13-2026_01-20-00_1_Processed_17122026_thumbnail.jpg",
+      "title_candidates": {
+        "action_hook": "Zombie Horde Defense! | LDoE #180",
+        "curiosity": "Can We Survive Zombie Horde Defense? | LDoE #180",
+        "walkthrough": "Day 180: Zombie Horde Defense | LDoE #180",
+        "search_guide": "Fastest Iron Smelting Guide | LDoE #180"
+      },
+      "duration_seconds": 1768.957188,
+      "soundtrack_tracks": [
+        "Urban Gauntlet",
+        "Somewhere Sunny",
+        "Clean Soul",
+        "Daily Beetle",
+        "Somewhere Sunny",
+        "Electro Cabello",
+        "Constance",
+        "Electro Cabello",
+        "Fretless"
+      ],
+      "subtitles_burned": true,
+      "privacy_redacted": true,
+      "ads_removed_count": 0,
+      "ads_removed": [],
+      "companion_short": {
+        "path": "data/shorts/short_ep180_ScreenRecording_11-13-2026_01-20-00_1_Processed_17122026.mp4",
+        "youtube_url": "https://youtu.be/GRW0KsHrVeU",
+        "video_id": "GRW0KsHrVeU",
+        "viral_moment": {
+          "start_time": 1376.5,
+          "duration": 35.0,
+          "headline": "SURVIVAL CLUTCH?!",
+          "subtitle": "INTENSE WASTELAND RUN",
+          "hook_type": "highlight",
+          "urgency_badge": "\ud83d\udea8 WAIT FOR IT... \ud83d\udea8"
+        },
+        "all_shorts": [
+          {
+            "path": "data/shorts/short_ep180_ScreenRecording_11-13-2026_01-20-00_1_Processed_17122026.mp4",
+            "youtube_url": "https://youtu.be/GRW0KsHrVeU",
+            "video_id": "GRW0KsHrVeU",
+            "viral_moment": {
+              "start_time": 1376.5,
+              "duration": 35.0,
+              "headline": "SURVIVAL CLUTCH?!",
+              "subtitle": "INTENSE WASTELAND RUN",
+              "hook_type": "highlight",
+              "urgency_badge": "\ud83d\udea8 WAIT FOR IT... \ud83d\udea8"
+            }
+          },
+          {
+            "path": "data/shorts/short_ep180_clip2_ScreenRecording_11-13-2026_01-20-00_1_Processed_17122026.mp4",
+            "youtube_url": "https://youtu.be/MCk9FU21taU",
+            "video_id": "MCk9FU21taU",
+            "viral_moment": {
+              "start_time": 984.1,
+              "duration": 35.0,
+              "headline": "WASTELAND SHOWDOWN!",
+              "subtitle": "HIGH-STAKES GAMEPLAY",
+              "hook_type": "highlight",
+              "urgency_badge": "\ud83d\udea8 WAIT FOR THE ENDING! \ud83d\udea8"
+            }
+          }
+        ]
+      },
+      "engagement_comment_id": null,
+      "engagement_comment_status": "PENDING",
+      "zone_videos": [],
+      "md5_checksum": "2f56c7ac9dd037381c0319fa61bc552d"
+    }
   }
 ]

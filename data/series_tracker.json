@@ -1,6 +1,6 @@
 {
   "series_name": "Last Day on Earth: Survival",
-  "current_episode": 180,
+  "current_episode": 181,
   "completed_episodes": [
     {
       "episode": 1,
@@ -1209,6 +1209,13 @@
       "video_id": "gL5OPbaGTV8",
       "youtube_url": "https://youtu.be/gL5OPbaGTV8",
       "job_id": "gL5OPbaGTV8"
+    },
+    {
+      "episode": 180,
+      "title": "Base Workshop Expansion | LDoE #180",
+      "video_id": "cfwjjQtIPXc",
+      "youtube_url": "https://youtu.be/cfwjjQtIPXc",
+      "job_id": "cfwjjQtIPXc"
     }
   ]
 }
