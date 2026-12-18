@@ -7047,5 +7047,87 @@
       "zone_videos": [],
       "md5_checksum": "09c9049a4d5db55b3fa2f4399248e871"
     }
+  },
+  {
+    "job_id": "job_20261218_181308",
+    "timestamp": "2026-12-18T18:13:08.821379+00:00",
+    "input_filename": "ScreenRecording_11-13-2026 02-17-35_1.mp4",
+    "output_filename": "ScreenRecording_11-13-2026_02-17-35_1_Processed_18122026.mp4",
+    "status": "SUCCESS",
+    "video_id": "WOdCJZRvIsQ",
+    "youtube_url": "https://youtu.be/WOdCJZRvIsQ",
+    "details": {
+      "video_id": "WOdCJZRvIsQ",
+      "youtube_url": "https://youtu.be/WOdCJZRvIsQ",
+      "scheduled_publish_time_utc": "2026-12-23T09:30:00Z",
+      "scheduled_publish_time_ist": "23 Dec 2026, 03:00 PM IST",
+      "privacy_status": "private",
+      "video_output": "output/ScreenRecording_11-13-2026_02-17-35_1_Processed_18122026.mp4",
+      "metadata_output": "output/ScreenRecording_11-13-2026_02-17-35_1_Processed_18122026_metadata.json",
+      "thumbnail_output": "output/ScreenRecording_11-13-2026_02-17-35_1_Processed_18122026_thumbnail.jpg",
+      "title_candidates": {
+        "action_hook": "Blueprint Upgrades! | LDoE #182",
+        "curiosity": "Can We Survive Blueprint Upgrades? | LDoE #182",
+        "walkthrough": "Day 182: Blueprint Upgrades | LDoE #182",
+        "search_guide": "Best Base Storage Layout Guide | LDoE #182"
+      },
+      "duration_seconds": 873.006893,
+      "soundtrack_tracks": [
+        "Monkeys Spinning Monkeys",
+        "Carefree",
+        "Urban Gauntlet",
+        "Groove Grove",
+        "Urban Gauntlet"
+      ],
+      "subtitles_burned": true,
+      "privacy_redacted": true,
+      "ads_removed_count": 0,
+      "ads_removed": [],
+      "companion_short": {
+        "path": "data/shorts/short_ep182_ScreenRecording_11-13-2026_02-17-35_1_Processed_18122026.mp4",
+        "youtube_url": "https://youtu.be/x4kv742LW-A",
+        "video_id": "x4kv742LW-A",
+        "viral_moment": {
+          "start_time": 99.7,
+          "duration": 35.0,
+          "headline": "RED CRATE JACKPOT!",
+          "subtitle": "BUNKER ALFA REWARDS",
+          "hook_type": "rare_loot",
+          "urgency_badge": "\ud83d\udd25 INSANE BUNKER DROP! \ud83d\udd25"
+        },
+        "all_shorts": [
+          {
+            "path": "data/shorts/short_ep182_ScreenRecording_11-13-2026_02-17-35_1_Processed_18122026.mp4",
+            "youtube_url": "https://youtu.be/x4kv742LW-A",
+            "video_id": "x4kv742LW-A",
+            "viral_moment": {
+              "start_time": 99.7,
+              "duration": 35.0,
+              "headline": "RED CRATE JACKPOT!",
+              "subtitle": "BUNKER ALFA REWARDS",
+              "hook_type": "rare_loot",
+              "urgency_badge": "\ud83d\udd25 INSANE BUNKER DROP! \ud83d\udd25"
+            }
+          },
+          {
+            "path": "data/shorts/short_ep182_clip2_ScreenRecording_11-13-2026_02-17-35_1_Processed_18122026.mp4",
+            "youtube_url": "https://youtu.be/_8ppv_Jamlg",
+            "video_id": "_8ppv_Jamlg",
+            "viral_moment": {
+              "start_time": 679.7,
+              "duration": 35.0,
+              "headline": "MYTHIC GEAR FOUND?!",
+              "subtitle": "HIGH-TIER LOOT UNBOXING",
+              "hook_type": "rare_loot",
+              "urgency_badge": "\ud83d\udd25 TOP TIER DROP FOUND! \ud83d\udd25"
+            }
+          }
+        ]
+      },
+      "engagement_comment_id": null,
+      "engagement_comment_status": "PENDING",
+      "zone_videos": [],
+      "md5_checksum": "0aca9c7264598038adb108f2503b04bb"
+    }
   }
 ]

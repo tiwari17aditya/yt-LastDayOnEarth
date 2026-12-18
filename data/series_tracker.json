@@ -1,6 +1,6 @@
 {
   "series_name": "Last Day on Earth: Survival",
-  "current_episode": 182,
+  "current_episode": 183,
   "completed_episodes": [
     {
       "episode": 1,
@@ -1223,6 +1223,13 @@
       "video_id": "Ze2HckQQcow",
       "youtube_url": "https://youtu.be/Ze2HckQQcow",
       "job_id": "Ze2HckQQcow"
+    },
+    {
+      "episode": 182,
+      "title": "Best Base Storage Layout Guide | LDoE #182",
+      "video_id": "WOdCJZRvIsQ",
+      "youtube_url": "https://youtu.be/WOdCJZRvIsQ",
+      "job_id": "WOdCJZRvIsQ"
     }
   ]
 }
