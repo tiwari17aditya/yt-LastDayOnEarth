@@ -6963,5 +6963,89 @@
       "zone_videos": [],
       "md5_checksum": "2f56c7ac9dd037381c0319fa61bc552d"
     }
+  },
+  {
+    "job_id": "job_20261218_120721",
+    "timestamp": "2026-12-18T12:07:21.726803+00:00",
+    "input_filename": "ScreenRecording_11-13-2026 01-53-31_1.mp4",
+    "output_filename": "ScreenRecording_11-13-2026_01-53-31_1_Processed_18122026.mp4",
+    "status": "SUCCESS",
+    "video_id": "Ze2HckQQcow",
+    "youtube_url": "https://youtu.be/Ze2HckQQcow",
+    "details": {
+      "video_id": "Ze2HckQQcow",
+      "youtube_url": "https://youtu.be/Ze2HckQQcow",
+      "scheduled_publish_time_utc": "2026-12-22T09:30:00Z",
+      "scheduled_publish_time_ist": "22 Dec 2026, 03:00 PM IST",
+      "privacy_status": "private",
+      "video_output": "output/ScreenRecording_11-13-2026_01-53-31_1_Processed_18122026.mp4",
+      "metadata_output": "output/ScreenRecording_11-13-2026_01-53-31_1_Processed_18122026_metadata.json",
+      "thumbnail_output": "output/ScreenRecording_11-13-2026_01-53-31_1_Processed_18122026_thumbnail.jpg",
+      "title_candidates": {
+        "action_hook": "Workshop & Smelting! | LDoE #181",
+        "curiosity": "Can We Survive Workshop & Smelting? | LDoE #181",
+        "walkthrough": "Day 181: Workshop & Smelting | LDoE #181",
+        "search_guide": "Fastest Iron Smelting Guide | LDoE #181"
+      },
+      "duration_seconds": 1230.217914,
+      "soundtrack_tracks": [
+        "Clear Waters",
+        "Electro Cabello",
+        "Life of Riley",
+        "Wallpaper",
+        "Somewhere Sunny",
+        "Clean Soul",
+        "Constance"
+      ],
+      "subtitles_burned": true,
+      "privacy_redacted": true,
+      "ads_removed_count": 0,
+      "ads_removed": [],
+      "companion_short": {
+        "path": "data/shorts/short_ep181_ScreenRecording_11-13-2026_01-53-31_1_Processed_18122026.mp4",
+        "youtube_url": "https://youtu.be/YWEZZgyEZrE",
+        "video_id": "YWEZZgyEZrE",
+        "viral_moment": {
+          "start_time": 139.4,
+          "duration": 35.0,
+          "headline": "SURVIVAL CLUTCH?!",
+          "subtitle": "INTENSE WASTELAND RUN",
+          "hook_type": "highlight",
+          "urgency_badge": "\ud83d\udea8 WAIT FOR IT... \ud83d\udea8"
+        },
+        "all_shorts": [
+          {
+            "path": "data/shorts/short_ep181_ScreenRecording_11-13-2026_01-53-31_1_Processed_18122026.mp4",
+            "youtube_url": "https://youtu.be/YWEZZgyEZrE",
+            "video_id": "YWEZZgyEZrE",
+            "viral_moment": {
+              "start_time": 139.4,
+              "duration": 35.0,
+              "headline": "SURVIVAL CLUTCH?!",
+              "subtitle": "INTENSE WASTELAND RUN",
+              "hook_type": "highlight",
+              "urgency_badge": "\ud83d\udea8 WAIT FOR IT... \ud83d\udea8"
+            }
+          },
+          {
+            "path": "data/shorts/short_ep181_clip2_ScreenRecording_11-13-2026_01-53-31_1_Processed_18122026.mp4",
+            "youtube_url": "https://youtu.be/8ouN-VD6lug",
+            "video_id": "8ouN-VD6lug",
+            "viral_moment": {
+              "start_time": 684.8,
+              "duration": 35.0,
+              "headline": "WASTELAND SHOWDOWN!",
+              "subtitle": "HIGH-STAKES GAMEPLAY",
+              "hook_type": "highlight",
+              "urgency_badge": "\ud83d\udea8 WAIT FOR THE ENDING! \ud83d\udea8"
+            }
+          }
+        ]
+      },
+      "engagement_comment_id": null,
+      "engagement_comment_status": "PENDING",
+      "zone_videos": [],
+      "md5_checksum": "09c9049a4d5db55b3fa2f4399248e871"
+    }
   }
 ]

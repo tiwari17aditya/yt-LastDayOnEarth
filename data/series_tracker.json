@@ -1,6 +1,6 @@
 {
   "series_name": "Last Day on Earth: Survival",
-  "current_episode": 181,
+  "current_episode": 182,
   "completed_episodes": [
     {
       "episode": 1,
@@ -1216,6 +1216,13 @@
       "video_id": "cfwjjQtIPXc",
       "youtube_url": "https://youtu.be/cfwjjQtIPXc",
       "job_id": "cfwjjQtIPXc"
+    },
+    {
+      "episode": 181,
+      "title": "Can We Survive Workshop & Smelting? | LDoE #181",
+      "video_id": "Ze2HckQQcow",
+      "youtube_url": "https://youtu.be/Ze2HckQQcow",
+      "job_id": "Ze2HckQQcow"
     }
   ]
 }
