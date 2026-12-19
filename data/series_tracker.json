@@ -1,6 +1,6 @@
 {
   "series_name": "Last Day on Earth: Survival",
-  "current_episode": 184,
+  "current_episode": 185,
   "completed_episodes": [
     {
       "episode": 1,
@@ -1237,6 +1237,13 @@
       "video_id": "t5LzCViRFLM",
       "youtube_url": "https://youtu.be/t5LzCViRFLM",
       "job_id": "t5LzCViRFLM"
+    },
+    {
+      "episode": 184,
+      "title": "Fastest Iron Smelting Guide | LDoE #184",
+      "video_id": "lXZJ_G73d_E",
+      "youtube_url": "https://youtu.be/lXZJ_G73d_E",
+      "job_id": "lXZJ_G73d_E"
     }
   ]
 }
