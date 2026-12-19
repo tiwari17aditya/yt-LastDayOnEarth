@@ -1,6 +1,6 @@
 {
   "series_name": "Last Day on Earth: Survival",
-  "current_episode": 183,
+  "current_episode": 184,
   "completed_episodes": [
     {
       "episode": 1,
@@ -1230,6 +1230,13 @@
       "video_id": "WOdCJZRvIsQ",
       "youtube_url": "https://youtu.be/WOdCJZRvIsQ",
       "job_id": "WOdCJZRvIsQ"
+    },
+    {
+      "episode": 183,
+      "title": "Outpost Fortification | LDoE #183",
+      "video_id": "t5LzCViRFLM",
+      "youtube_url": "https://youtu.be/t5LzCViRFLM",
+      "job_id": "t5LzCViRFLM"
     }
   ]
 }
