@@ -106,21 +106,62 @@ class RenderResult(type(Path())):
     zone_videos: List[Dict[str, Any]] = []
 
 
+class ResilientNotifier:
+    """Dispatches via GmailNotifier first, automatically falling back to SMTP if OAuth fails."""
+
+    def __init__(self, primary: GmailNotifier, fallback: EmailNotifier) -> None:
+        self.primary = primary
+        self.fallback = fallback
+
+    def _call(self, method_name: str, *args: Any, **kwargs: Any) -> Any:
+        try:
+            if hasattr(self.primary, "connect"):
+                self.primary.connect()
+            if getattr(self.primary, "service", None) is None:
+                raise RuntimeError("Gmail API service unavailable (OAuth token missing/expired)")
+            return getattr(self.primary, method_name)(*args, **kwargs)
+        except Exception as exc:
+            logger.warning(
+                f"Gmail API dispatch failed ({exc}); falling back to SMTP notifier",
+                extra_data={
+                    "operation": method_name,
+                    "component": "ResilientNotifier",
+                    "root_cause": str(exc),
+                    "recovery_action": "dispatch notification via SMTP fallback",
+                    "status": "degraded",
+                },
+            )
+            return getattr(self.fallback, method_name)(*args, **kwargs)
+
+    def send_video_published_notification(self, *args: Any, **kwargs: Any) -> Any:
+        return self._call("send_video_published_notification", *args, **kwargs)
+
+    def send_zone_published_notification(self, *args: Any, **kwargs: Any) -> Any:
+        return self._call("send_zone_published_notification", *args, **kwargs)
+
+    def send_failure_notification(self, *args: Any, **kwargs: Any) -> Any:
+        return self._call("send_failure_notification", *args, **kwargs)
+
+    def send_digest_email(self, *args: Any, **kwargs: Any) -> Any:
+        return self._call("send_digest_email", *args, **kwargs)
+
+
 def get_notifier(settings):
-    """Instantiates GmailNotifier if configured, with fallback to SMTP EmailNotifier."""
+    """Instantiates GmailNotifier wrapped with automatic SMTP EmailNotifier fallback."""
     recipients = settings.gmail.recipients or settings.smtp.recipients
+    smtp_fallback = EmailNotifier(
+        host=settings.smtp.host,
+        port=settings.smtp.port,
+        user=settings.smtp.user,
+        password=settings.smtp.password,
+        recipients=recipients,
+    )
     try:
         gmail_notifier = GmailNotifier(recipients=recipients, sender=settings.gmail.sender)
-        return gmail_notifier
+        return ResilientNotifier(primary=gmail_notifier, fallback=smtp_fallback)
     except Exception as e:
         logger.warning(f"Falling back to SMTP notifier: {e}")
-        return EmailNotifier(
-            host=settings.smtp.host,
-            port=settings.smtp.port,
-            user=settings.smtp.user,
-            password=settings.smtp.password,
-            recipients=recipients,
-        )
+        return smtp_fallback
 
 
 def process_zone_segments_for_episode(
@@ -1464,10 +1505,32 @@ def run_drive_cron(dry_run: bool = False, limit: int = 1, upload: bool = True, f
             return 0
 
         except IngestionError as ie:
-            logger.error(f"Google Drive Ingestion Error: {ie}")
+            err_dict = ie.to_dict() if isinstance(ie, PipelineError) else {
+                "operation": "connect",
+                "component": "IngestionModule",
+                "root_cause": str(ie),
+                "recovery_action": "Run scripts/setup_google_auth.py or update GCP_REFRESH_TOKEN in GitHub Secrets.",
+                "status": "FAILED",
+            }
+            logger.error(f"Google Drive Ingestion Error: {ie}", extra_data=err_dict)
+            try:
+                notifier.send_failure_notification(video_title="Drive Ingestion / OAuth", error_details=err_dict)
+            except Exception as n_err:
+                logger.warning(f"Could not dispatch ingestion failure notification: {n_err}")
             return 1
         except Exception as e:
-            logger.critical(f"Fatal error during drive-cron execution: {e}", exc_info=True)
+            err_dict = {
+                "operation": "run_drive_cron",
+                "component": "CronRunner",
+                "root_cause": str(e),
+                "recovery_action": "Inspect runner logs and Google credentials.",
+                "status": "FAILED",
+            }
+            logger.critical(f"Fatal error during drive-cron execution: {e}", extra_data=err_dict, exc_info=True)
+            try:
+                notifier.send_failure_notification(video_title="Drive Cron Fatal Error", error_details=err_dict)
+            except Exception:
+                pass
             return 1
     finally:
         lock.release()

@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.27.2] - 2026-12-21
+
+### Fixed
+- **OAuth Expiry Resilience & Silent Ingestion Failure Alerting (`src/main.py`, `src/google_auth.py`, `src/processor/zone_runner.py`, `.github/workflows/scheduled_pipeline.yml`, `.github/workflows/zone_splitter_pipeline.yml`)**:
+  - Wrapped `get_notifier()` in [`ResilientNotifier`](file:///d:/youtube-projects/LastDayOnEarth/src/main.py) so any Gmail API failure (including silent `service=None` after `invalid_grant` OAuth expiry) automatically falls back to SMTP [`EmailNotifier`](file:///d:/youtube-projects/LastDayOnEarth/src/notifications/email_client.py).
+  - Updated `run_drive_cron` and `ZoneCronRunner` `IngestionError` / fatal error handlers to dispatch failure alert emails instead of failing silently, added `SMTP_*` secrets to both workflows, and surfaced explicit `invalid_grant` (7-day Testing-mode expiry) diagnostics in [`src/google_auth.py`](file:///d:/youtube-projects/LastDayOnEarth/src/google_auth.py).
+
 ## [1.27.1] - 2026-12-20
 
 ### Fixed

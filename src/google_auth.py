@@ -56,10 +56,23 @@ def get_google_credentials(
             creds.refresh(Request())
             return creds
         except Exception as e:
-            logger.warning(
-                f"Direct OAuth2 Refresh Token failed ({e}). Checking local token file and service account fallbacks...",
-                extra_data={"error": str(e)},
-            )
+            if "invalid_grant" in str(e).lower():
+                logger.warning(
+                    "Google OAuth2 refresh token expired or was revoked ('invalid_grant', common after 7 days in Testing mode). "
+                    "Re-run `python scripts/setup_google_auth.py` and set OAuth Consent Screen to 'In production' for permanent tokens.",
+                    extra_data={
+                        "operation": "refresh_oauth_token",
+                        "component": "GoogleAuth",
+                        "root_cause": str(e),
+                        "recovery_action": "run python scripts/setup_google_auth.py and publish OAuth consent screen",
+                        "status": "token_expired",
+                    },
+                )
+            else:
+                logger.warning(
+                    f"Direct OAuth2 Refresh Token failed ({e}). Checking local token file and service account fallbacks...",
+                    extra_data={"error": str(e)},
+                )
 
     # 2. Check local token file (config/token.json)
     token_path = token_file or Path(os.getenv("GCP_TOKEN_FILE", "config/token.json"))
@@ -71,7 +84,13 @@ def get_google_credentials(
                 creds.refresh(Request())
             return creds
         except Exception as e:
-            logger.warning(f"Failed to load credentials from token file: {e}")
+            if "invalid_grant" in str(e).lower():
+                logger.warning(
+                    "Local OAuth2 token file expired or was revoked ('invalid_grant'). Re-authorize via `python scripts/setup_google_auth.py`.",
+                    extra_data={"path": str(token_path), "root_cause": str(e)},
+                )
+            else:
+                logger.warning(f"Failed to load credentials from token file: {e}")
 
     # 3. Check service account file
     sa_path = service_account_file or Path(os.getenv("GOOGLE_APPLICATION_CREDENTIALS", "config/credentials.json"))

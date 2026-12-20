@@ -83,6 +83,10 @@ jobs:
           GCP_REFRESH_TOKEN: ${{ secrets.GCP_REFRESH_TOKEN }}
           GMAIL_SENDER: ${{ secrets.GMAIL_SENDER || 'addytiwari3@gmail.com' }}
           NOTIFICATION_RECIPIENTS: ${{ secrets.NOTIFICATION_RECIPIENTS || 'addytiwari3@gmail.com' }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GDRIVE_PARENT_FOLDER_NAME: "youtube-projects"
           GDRIVE_PROJECT_FOLDER_NAME: "LastDayOnEarth"

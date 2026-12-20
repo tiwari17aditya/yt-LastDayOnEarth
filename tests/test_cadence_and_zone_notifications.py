@@ -196,3 +196,42 @@ def test_weekly_report_workflow_includes_monthly_and_both_scopes():
     run_cmd = wf["jobs"]["weekly-report"]["steps"][3]["run"]
     assert "--scope" in run_cmd
     assert "--period" in run_cmd
+
+
+def test_resilient_notifier_and_drive_cron_smtp_fallback_on_oauth_expiry(tmp_path):
+    """When Gmail OAuth expires (service=None), ResilientNotifier & drive-cron dispatch alert via SMTP."""
+    from src.exceptions import IngestionError
+    from src.main import ResilientNotifier, run_drive_cron
+
+    primary = MagicMock(spec=GmailNotifier)
+    primary.service = None
+    fallback = MagicMock(spec=EmailNotifier)
+    notifier = ResilientNotifier(primary=primary, fallback=fallback)
+
+    notifier.send_failure_notification("Drive OAuth", {"root_cause": "invalid_grant"})
+    fallback.send_failure_notification.assert_called_once()
+
+    # Also verify drive-cron invokes failure notification on IngestionError instead of failing silently
+    fake_settings = get_settings()
+    fake_settings.processing.temp_dir = tmp_path / "temp"
+    with (
+        patch("src.main.get_settings", return_value=fake_settings),
+        patch("src.main.ProcessingLock") as mock_lock,
+        patch("src.main.GoogleDriveClient") as mock_drive_cls,
+        patch("src.main.get_notifier", return_value=notifier),
+    ):
+        mock_lock.return_value.acquire.return_value = True
+        mock_drive_cls.return_value.connect.side_effect = IngestionError(
+            operation="connect",
+            root_cause="invalid_grant: Token expired",
+            recovery_action="Run scripts/setup_google_auth.py",
+        )
+        rc = run_drive_cron(dry_run=True)
+
+    assert rc == 1
+    assert fallback.send_failure_notification.call_count == 2
+
+    # Confirm workflows propagate SMTP secrets cleanly for OAuth-down emergency alerts
+    for wf_path in (".github/workflows/scheduled_pipeline.yml", ".github/workflows/zone_splitter_pipeline.yml"):
+        wf_text = Path(wf_path).read_text(encoding="utf-8")
+        assert "SMTP_HOST" in wf_text and "SMTP_PASSWORD" in wf_text

@@ -362,6 +362,7 @@ class ZoneCronRunner(BaseZoneCronRunner):
                 }
             )
             logger.critical(f"Fatal error in ZoneCronRunner: {fatal_err}", extra_data=err_payload, exc_info=True)
+            self._notify_zone_failure(file_name="Zone Cron Authentication / Connection", error_details=err_payload)
             return 1
         finally:
             lock.release()
