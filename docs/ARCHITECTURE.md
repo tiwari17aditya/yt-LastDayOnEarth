@@ -137,8 +137,8 @@ The **Automated Last Day on Earth Video Pipeline** follows strict software engin
 - **Components**:
   - `BasePublisher`: Abstract base interface defining metadata generation and video uploading contracts.
   - `PublishingQueueManager` (`src/publisher/queue_manager.py`, interface `BasePublishingQueue`):
-    - Persistent release ledger (`data/publishing_queue.json`) managing episode sequences and time-slot allocations.
-    - Cadence Matrix: Weekdays (2 videos/day at 3:00 PM & 7:00 PM IST) and Weekends (3 videos/day at 11:00 AM, 4:00 PM & 8:00 PM IST).
+    - Persistent release ledger (`data/publishing_queue.json`) managing episode sequences and time-slot allocations with `slot_scope` separation (`"episode"` vs `"zone"` vs Shorts).
+    - Cadence Matrix: Main Series (`2/weekday` at `3:00 PM` & `7:00 PM IST`, `3/weekend` at `11:00 AM`, `4:00 PM` & `8:00 PM IST`) and dedicated off-peak Zone slots (`1:00 PM` & `9:30 PM IST` weekdays; `1:30 PM`, `6:00 PM` & `10:00 PM IST` weekends), ensuring Companion Shorts (`+8h`/`+18h`) and Zone cuts never skip Main Series slots.
     - Multi-video sequencing: When multiple videos are ingested in batch, calculates consecutive open slots across upcoming days without slot collisions or series skips.
     - Synchronization: Automatically transitions matured releases from `SCHEDULED` to `PUBLISHED` when the scheduled time passes, and runs `backfill_pending_comments()` during `drive-cron` to automatically post deferred creator engagement comments once scheduled `private` (`publishAt`) videos become `public` (preventing duplicate comments via `has_creator_comment`).
   - `YouTubeClient`: Handles OAuth upload, thumbnail upload, playlist management, and video assignment on YouTube. Sets initial privacy to `private` and applies `status.publishAt` so YouTube automatically releases videos publicly at the designated timetable. Includes automatic API error recovery with fallback to private upload.

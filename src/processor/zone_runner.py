@@ -300,6 +300,9 @@ class ZoneCronRunner(BaseZoneCronRunner):
                         md5_checksum=item.get("md5Checksum"),
                     )
 
+                    if upload and results:
+                        self._notify_zone_published(file_name=file_name, results=results)
+
                     # Preserve caller-supplied file IDs and local dry/non-upload runs untouched on Drive.
                     if upload and not item.get("explicit_id") and any(r.get("video_id") for r in results):
                         try:
@@ -324,17 +327,19 @@ class ZoneCronRunner(BaseZoneCronRunner):
                             },
                         )
                         return 0
+                    err_details = {
+                        "operation": "zone_cron.process_file",
+                        "component": "ZoneCronRunner",
+                        "file": file_name,
+                        "root_cause": str(err),
+                        "recovery_action": "check zone logs and inspect source video",
+                        "status": "FAILED",
+                    }
                     logger.error(
                         f"Zone cron processing failed for '{file_name}': {err}",
-                        extra_data={
-                            "operation": "zone_cron.process_file",
-                            "component": "ZoneCronRunner",
-                            "file": file_name,
-                            "root_cause": str(err),
-                            "recovery_action": "check zone logs and inspect source video",
-                            "status": "FAILED",
-                        },
+                        extra_data=err_details,
                     )
+                    self._notify_zone_failure(file_name=file_name, error_details=err_details)
                     return 1
                 finally:
                     if trimmed_temp and trimmed_temp.exists():
@@ -360,3 +365,58 @@ class ZoneCronRunner(BaseZoneCronRunner):
             return 1
         finally:
             lock.release()
+
+    def _get_notifier(self) -> Any:
+        """Reuse central notification factory lazily without creating import cycles."""
+        from src.main import get_notifier
+
+        return get_notifier(self.settings)
+
+    def _notify_zone_published(self, file_name: str, results: List[Dict[str, Any]]) -> None:
+        """Send separate per-zone publishing email notification via Gmail/SMTP."""
+        try:
+            notifier = self._get_notifier()
+            today_str = datetime.now(timezone.utc).strftime("%d/%m/%Y")
+            for res in results:
+                yt_url = str(res.get("youtube_url", "") or "")
+                if not yt_url.startswith("http"):
+                    continue
+                shorts_list = res.get("shorts") or []
+                short_url = shorts_list[0].get("youtube_url", "") if shorts_list else ""
+                notifier.send_zone_published_notification(
+                    zone_name=res.get("zone_name", "Zone"),
+                    video_title=res.get("title", res.get("zone_name", "Zone Cut")),
+                    youtube_url=yt_url,
+                    processing_date=today_str,
+                    details={
+                        "duration_seconds": res.get("duration", 0),
+                        "playlist_title": res.get("playlist_title", ""),
+                        "scheduled_release": res.get("scheduled_publish_time_ist", "Scheduled"),
+                        "privacy_status": res.get("privacy_status", "private"),
+                        "short_youtube_url": short_url,
+                        "source_recording": file_name,
+                    },
+                )
+        except Exception as exc:
+            logger.warning(
+                f"Zone publishing email notification skipped ({exc})",
+                extra_data={
+                    "operation": "notify_zone_published",
+                    "component": "ZoneCronRunner",
+                    "file": file_name,
+                    "root_cause": str(exc),
+                    "recovery_action": "verify Gmail/SMTP notification settings",
+                    "status": "degraded",
+                },
+            )
+
+    def _notify_zone_failure(self, file_name: str, error_details: Dict[str, Any]) -> None:
+        """Dispatch Zone Pipeline error alert email safely."""
+        try:
+            notifier = self._get_notifier()
+            notifier.send_failure_notification(
+                video_title=f"[ZONE] {file_name}",
+                error_details=error_details,
+            )
+        except Exception as exc:
+            logger.warning(f"Zone failure email alert skipped: {exc}")

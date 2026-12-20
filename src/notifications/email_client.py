@@ -56,6 +56,37 @@ class EmailNotifier:
         """
         self._send_email(subject, body_html)
 
+    def send_zone_published_notification(
+        self,
+        zone_name: str,
+        video_title: str,
+        youtube_url: str,
+        processing_date: str,
+        details: Optional[Dict[str, Any]] = None,
+    ) -> None:
+        """Send dedicated Zone Pipeline SMTP alert when a zone video is published/scheduled."""
+        if not self.recipients or not self.user or not self.password:
+            logger.warning("SMTP credentials or recipients not configured; skipping zone email dispatch.")
+            return
+
+        details = details or {}
+        subject = f"🗺️ [SUCCESS] [ZONE] Published ({zone_name}): {video_title}"
+        body_html = f"""
+        <html>
+          <body>
+            <h2>🗺️ Last Day on Earth [ZONE] Video Published ({zone_name})!</h2>
+            <p><strong>Video Title:</strong> {video_title}</p>
+            <p><strong>Playlist:</strong> {details.get('playlist_title', zone_name)}</p>
+            <p><strong>Scheduled Release:</strong> {details.get('scheduled_release', 'Immediate')}</p>
+            <p><strong>Processing Date:</strong> {processing_date}</p>
+            <p><strong>Watch on YouTube:</strong> <a href="{youtube_url}">{youtube_url}</a></p>
+            <hr>
+            <p><small>Automated [ZONE] notification from LastDayOnEarth Zone Splitter Pipeline.</small></p>
+          </body>
+        </html>
+        """
+        self._send_email(subject, body_html)
+
     def send_failure_notification(
         self,
         video_title: str,
@@ -78,6 +109,37 @@ class EmailNotifier:
             <p><strong>Recovery Action:</strong> {error_details.get('recovery_action', 'N/A')}</p>
             <hr>
             <p><small>Automated error alert from LastDayOnEarth Video Pipeline.</small></p>
+          </body>
+        </html>
+        """
+        self._send_email(subject, body_html)
+
+    def send_zone_published_notification(
+        self,
+        zone_name: str,
+        video_title: str,
+        youtube_url: str,
+        processing_date: str,
+        details: Optional[Dict[str, Any]] = None,
+    ) -> None:
+        """Send dedicated Zone Pipeline SMTP alert when a zone video is published/scheduled."""
+        if not self.recipients or not self.user or not self.password:
+            logger.warning("SMTP credentials or recipients not configured; skipping zone email dispatch.")
+            return
+
+        details = details or {}
+        subject = f"🗺️ [SUCCESS] [ZONE] Published ({zone_name}): {video_title}"
+        body_html = f"""
+        <html>
+          <body>
+            <h2>🗺️ Last Day on Earth [ZONE] Video Published ({zone_name})!</h2>
+            <p><strong>Video Title:</strong> {video_title}</p>
+            <p><strong>Playlist:</strong> {details.get('playlist_title', zone_name)}</p>
+            <p><strong>Scheduled Release:</strong> {details.get('scheduled_release', 'Immediate')}</p>
+            <p><strong>Processing Date:</strong> {processing_date}</p>
+            <p><strong>Watch on YouTube:</strong> <a href="{youtube_url}">{youtube_url}</a></p>
+            <hr>
+            <p><small>Automated [ZONE] notification from LastDayOnEarth Zone Splitter Pipeline.</small></p>
           </body>
         </html>
         """

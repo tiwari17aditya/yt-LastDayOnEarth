@@ -38,6 +38,7 @@ SCOPES = [
 TARGET_LABELS = [
     "lastDayOnEarth-yt",
     "lastDayOnEarth-yt/Success",
+    "lastDayOnEarth-yt/Zone Pipeline",
     "lastDayOnEarth-yt/Weekly Reports",
     "lastDayOnEarth-yt/Monthly Reports",
     "lastDayOnEarth-yt/Alerts",
@@ -153,6 +154,17 @@ def ensure_filters(service: Any, label_map: Dict[str, str]) -> None:
             },
             "action": {
                 "addLabelIds": [label_map["lastDayOnEarth-yt/Success"]],
+                "removeLabelIds": ["SPAM"],
+            },
+        },
+        {
+            "name": "Zone Pipeline Updates",
+            "criteria": {
+                "subject": "[ZONE]",
+                "query": '"Last Day on Earth" OR LastDayOnEarth',
+            },
+            "action": {
+                "addLabelIds": [label_map["lastDayOnEarth-yt/Zone Pipeline"]],
                 "removeLabelIds": ["SPAM"],
             },
         },

@@ -1,20 +1,38 @@
-name: Weekly Pipeline & Performance Report
+name: Weekly & Monthly Pipeline Reports (Main + Zone)
 
 on:
-  # Run automatically every Sunday at 09:00 UTC
+  # Run automatically every Sunday at 09:00 UTC (Weekly) & 1st of every month at 10:00 UTC (Monthly)
   schedule:
     - cron: '0 9 * * 0'
+    - cron: '0 10 1 * *'
 
   # Allow manual trigger anytime via GitHub UI
   workflow_dispatch:
     inputs:
-      days:
-        description: 'Number of past days to aggregate (default: 7)'
+      period:
+        description: 'Report period (weekly or monthly)'
         required: false
-        type: number
-        default: 7
+        type: choice
+        options:
+          - weekly
+          - monthly
+        default: weekly
+      scope:
+        description: 'Which pipeline(s) to email (separate email per pipeline)'
+        required: false
+        type: choice
+        options:
+          - both
+          - main
+          - zone
+        default: both
+      days:
+        description: 'Optional override for days to aggregate (default: 7 weekly / 30 monthly)'
+        required: false
+        type: string
+        default: ''
       email:
-        description: 'Send HTML summary via Email'
+        description: 'Send HTML summary emails'
         required: false
         type: boolean
         default: true
@@ -41,7 +59,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Generate & Email Weekly Report
+      - name: Generate & Email Periodic Reports (Main + Zone)
         env:
           GCP_CLIENT_ID: ${{ secrets.GCP_CLIENT_ID }}
           GCP_CLIENT_SECRET: ${{ secrets.GCP_CLIENT_SECRET }}
@@ -60,25 +78,37 @@ jobs:
           if [ "$INPUT_EMAIL" = "false" ]; then
             EXTRA_ARGS=""
           fi
-          DAYS="${{ github.event.inputs.days }}"
-          if [ -z "$DAYS" ] || [ "$DAYS" = "null" ]; then
-            DAYS="7"
-          else
-            # Strip decimal fraction if passed as float by GitHub Actions (e.g. '7.0' -> '7')
-            DAYS="${DAYS%.*}"
+
+          PERIOD="${{ github.event.inputs.period }}"
+          if [ -z "$PERIOD" ] || [ "$PERIOD" = "null" ]; then
+            if [ "${{ github.event.schedule }}" = "0 10 1 * *" ]; then
+              PERIOD="monthly"
+            else
+              PERIOD="weekly"
+            fi
           fi
 
-          echo "Generating weekly report for last $DAYS days (email=$EXTRA_ARGS)..."
-          python scripts/generate_weekly_report.py --days "$DAYS" $EXTRA_ARGS
+          SCOPE="${{ github.event.inputs.scope }}"
+          if [ -z "$SCOPE" ] || [ "$SCOPE" = "null" ]; then
+            SCOPE="both"
+          fi
 
-      - name: Persist Generated Weekly Reports
+          DAYS="${{ github.event.inputs.days }}"
+          if [ -n "$DAYS" ] && [ "$DAYS" != "null" ]; then
+            EXTRA_ARGS="$EXTRA_ARGS --days ${DAYS%.*}"
+          fi
+
+          echo "Generating $PERIOD reports (scope=$SCOPE)..."
+          python scripts/generate_weekly_report.py --period "$PERIOD" --scope "$SCOPE" $EXTRA_ARGS
+
+      - name: Persist Generated Reports
         if: always()
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add reports/weekly/ reports/analytics/ || true
+          git add reports/weekly/ reports/monthly/ reports/zone_weekly/ reports/zone_monthly/ reports/analytics/ || true
           if ! git diff --staged --quiet; then
-            git commit -m "docs: archive weekly pipeline & performance digest [skip ci]"
+            git commit -m "docs: archive periodic main & zone pipeline reports [skip ci]"
             git pull --rebase origin main || true
             git push origin HEAD || true
           fi

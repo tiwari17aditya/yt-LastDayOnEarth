@@ -143,6 +143,93 @@ class GmailNotifier:
 
         self._dispatch(subject, body_html)
 
+    def send_zone_published_notification(
+        self,
+        zone_name: str,
+        video_title: str,
+        youtube_url: str,
+        processing_date: str,
+        details: Optional[Dict[str, Any]] = None,
+    ) -> None:
+        """Send dedicated Zone Pipeline HTML email alert when a zone video is published/scheduled."""
+        if not self.recipients:
+            logger.warning("No notification recipients configured; skipping zone email dispatch.")
+            return
+
+        self.connect()
+        if not self.service:
+            logger.warning("Gmail API service unavailable; skipping zone email dispatch.")
+            return
+
+        details = details or {}
+        duration_s = float(details.get("duration_seconds", 0) or 0)
+        mins = int(duration_s // 60)
+        secs = int(duration_s % 60)
+        playlist_title = details.get("playlist_title", f"Last Day on Earth: Survival — {zone_name}")
+        scheduled_release = details.get("scheduled_release", "Immediate")
+        privacy_status = details.get("privacy_status", "private")
+        short_url = details.get("short_youtube_url", "")
+        source_recording = details.get("source_recording", "")
+
+        short_row = (
+            f"<p><strong>Companion Zone Short:</strong> <a href='{short_url}'>{short_url}</a></p>"
+            if short_url and "http" in str(short_url)
+            else ""
+        )
+        source_row = (
+            f"<p><strong>Source Recording:</strong> <code>{source_recording}</code></p>"
+            if source_recording
+            else ""
+        )
+
+        # Subject matches both general Success/Zone filters cleanly
+        subject = f"🗺️ [SUCCESS] [ZONE] Published to YouTube ({zone_name}): {video_title}"
+        body_html = f"""
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <style>
+            body {{ font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f9; margin: 0; padding: 20px; }}
+            .card {{ max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); overflow: hidden; }}
+            .header {{ background: linear-gradient(135deg, #0f766e, #115e59); color: white; padding: 24px; text-align: center; }}
+            .badge {{ display: inline-block; background: #f59e0b; color: #111827; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: bold; letter-spacing: 0.5px; margin-bottom: 8px; }}
+            .content {{ padding: 24px; color: #333333; }}
+            .button {{ display: inline-block; padding: 12px 24px; background: #0f766e; color: #ffffff !important; text-decoration: none; border-radius: 6px; font-weight: bold; margin: 16px 0; }}
+            .stats {{ background: #f0fdfa; border-left: 4px solid #0f766e; padding: 12px 16px; margin: 16px 0; border-radius: 4px; }}
+            .footer {{ text-align: center; padding: 16px; font-size: 12px; color: #888888; border-top: 1px solid #eeeeee; }}
+          </style>
+        </head>
+        <body>
+          <div class="card">
+            <div class="header">
+              <div class="badge">ZONE SPLITTER PIPELINE • {zone_name.upper()}</div>
+              <h1 style="margin:0; font-size: 22px;">🗺️ Zone Cut Scheduled / Published!</h1>
+              <p style="margin: 8px 0 0 0; opacity: 0.9;">Last Day on Earth Dedicated Zone Playlist</p>
+            </div>
+            <div class="content">
+              <h3>{video_title}</h3>
+              <p>An isolated <strong>{zone_name}</strong> run was extracted, idle-trimmed, stitched with custom branding, and assigned to its dedicated Zone Playlist.</p>
+              <div style="text-align: center;">
+                <a href="{youtube_url}" class="button" target="_blank">▶ View Zone Video on YouTube</a>
+              </div>
+              <div class="stats">
+                <p><strong>Published Link:</strong> <a href="{youtube_url}">{youtube_url}</a></p>
+                <p><strong>Dedicated Playlist:</strong> {playlist_title}</p>
+                <p><strong>Scheduled Release (IST):</strong> {scheduled_release} (<code>{privacy_status}</code>)</p>
+                <p><strong>Clip Duration:</strong> {mins}m {secs}s | <strong>Date:</strong> {processing_date}</p>
+                {short_row}
+                {source_row}
+              </div>
+            </div>
+            <div class="footer">
+              Automated [ZONE] notification from LastDayOnEarth Zone Splitter Pipeline • Triggered by GitHub Actions
+            </div>
+          </div>
+        </body>
+        </html>
+        """
+        self._dispatch(subject, body_html)
+
     def send_failure_notification(
         self,
         video_title: str,

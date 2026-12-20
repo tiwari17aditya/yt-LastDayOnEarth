@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.27.1] - 2026-12-20
+
+### Fixed
+- **Main Series Weekday/Weekend Scheduling Isolation ([`PublishingQueueManager`](file:///d:/youtube-projects/LastDayOnEarth/src/publisher/queue_manager.py), [`ZonePackager`](file:///d:/youtube-projects/LastDayOnEarth/src/processor/zone_packager.py))**:
+  - Fixed root cause where `+18h` Companion Shorts (landing at `09:00 AM IST` next day) pushed `get_latest_scheduled_time()` past the weekday `07:00 PM IST` slot (`2/day`) and weekend `04:00 PM` / `08:00 PM IST` slots (`3/day`), capping long-form schedules at 1/day.
+  - Added `slot_scope` (`"episode"`, `"zone"`, `"all"`) and dedicated off-peak Zone slots (`13:00`, `21:30 IST` weekdays; `13:30`, `18:00`, `22:00 IST` weekends) so Main Series releases strictly maintain their 2/weekday & 3/weekend cadence independently of Companion Shorts and Zone cuts.
+
+### Added
+- **Dedicated Zone Pipeline Emails (Publishing, Weekly, Monthly) & Monthly Main Dispatch ([`GmailNotifier`](file:///d:/youtube-projects/LastDayOnEarth/src/notifications/gmail_client.py), [`EmailNotifier`](file:///d:/youtube-projects/LastDayOnEarth/src/notifications/email_client.py), [`WeeklyReportGenerator`](file:///d:/youtube-projects/LastDayOnEarth/src/notifications/report_generator.py), [`ZoneCronRunner`](file:///d:/youtube-projects/LastDayOnEarth/src/processor/zone_runner.py), [`.github/workflows/weekly_report.yml`](file:///d:/youtube-projects/LastDayOnEarth/.github/workflows/weekly_report.yml), [`scripts/setup_gmail_rules.py`](file:///d:/youtube-projects/LastDayOnEarth/scripts/setup_gmail_rules.py))**:
+  - Added `send_zone_published_notification` dispatching rich `[SUCCESS] [ZONE]` emails (and `[ZONE]` alerts on failure) from `ZoneCronRunner`.
+  - Extended `WeeklyReportGenerator` (`BaseReportGenerator`), `scripts/generate_weekly_report.py`, and `.github/workflows/weekly_report.yml` to compile and email separate reports for Main & Zone pipelines on both Weekly (`0 9 * * 0` UTC) and Monthly (`0 10 1 * *` UTC) schedules.
+
 ## [1.27.0] - 2026-12-16
 
 ### Fixed

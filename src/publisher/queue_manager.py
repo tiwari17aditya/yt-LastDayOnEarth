@@ -82,7 +82,11 @@ class BasePublishingQueue(ABC):
     """Abstract interface for release scheduling and deferred engagement comment persistence."""
 
     @abstractmethod
-    def get_next_slot(self, reference_time_utc: Optional[datetime] = None) -> datetime:
+    def get_next_slot(
+        self,
+        reference_time: Optional[datetime] = None,
+        slot_scope: str = "episode",
+    ) -> datetime:
         """Compute the next chronological release slot in UTC."""
 
     @abstractmethod
@@ -124,19 +128,52 @@ class PublishingQueueManager(BasePublishingQueue):
 
     DEFAULT_WEEKDAY_SLOTS = [time(15, 0), time(19, 0)]          # 3:00 PM, 7:00 PM IST
     DEFAULT_WEEKEND_SLOTS = [time(11, 0), time(16, 0), time(20, 0)]  # 11:00 AM, 4:00 PM, 8:00 PM IST
+    DEFAULT_ZONE_WEEKDAY_SLOTS = [time(13, 0), time(21, 30)]    # Off-peak zone release slots (Mon-Fri)
+    DEFAULT_ZONE_WEEKEND_SLOTS = [time(13, 30), time(18, 0), time(22, 0)]  # Off-peak zone slots (Sat-Sun)
 
     def __init__(
         self,
         queue_file: Path = Path("data/publishing_queue.json"),
         weekday_slots: Optional[List[time]] = None,
         weekend_slots: Optional[List[time]] = None,
+        zone_weekday_slots: Optional[List[time]] = None,
+        zone_weekend_slots: Optional[List[time]] = None,
         min_lead_time_minutes: int = 45,
     ) -> None:
         self.queue_file = Path(queue_file)
         self.weekday_slots = sorted(weekday_slots or self.DEFAULT_WEEKDAY_SLOTS)
         self.weekend_slots = sorted(weekend_slots or self.DEFAULT_WEEKEND_SLOTS)
+        self.zone_weekday_slots = sorted(zone_weekday_slots or self.DEFAULT_ZONE_WEEKDAY_SLOTS)
+        self.zone_weekend_slots = sorted(zone_weekend_slots or self.DEFAULT_ZONE_WEEKEND_SLOTS)
         self.min_lead_time_minutes = min_lead_time_minutes
         self._ensure_queue_file()
+
+    @staticmethod
+    def _is_short_item(item: PublishingQueueItem) -> bool:
+        """Return True if a queue entry represents a Companion/Zone Short rather than long-form."""
+        ctype = (item.content_type or "episode").lower()
+        if ctype in ("short", "zone_short"):
+            return True
+        title_l = (item.title or "").lower()
+        pl_l = (item.playlist_title or "").lower()
+        return (
+            "#short" in title_l
+            or "#shorts" in title_l
+            or "ldoe survival #" in title_l
+            or "shorts" in pl_l
+        )
+
+    @classmethod
+    def _matches_slot_scope(cls, item: PublishingQueueItem, slot_scope: str) -> bool:
+        """Filter queue entries so Shorts and Zone videos never push Main Series release slots."""
+        if slot_scope == "all":
+            return True
+        is_short = cls._is_short_item(item)
+        ctype = (item.content_type or "episode").lower()
+        if slot_scope == "zone":
+            return ctype == "zone" and not is_short
+        # Default 'episode' scope tracks only Main Series long-form uploads
+        return (not is_short) and ctype != "zone"
 
     def _ensure_queue_file(self) -> None:
         """Ensures the queue file exists with valid JSON structure."""
@@ -181,12 +218,12 @@ class PublishingQueueManager(BasePublishingQueue):
         with open(self.queue_file, "w", encoding="utf-8") as f:
             json.dump(payload, f, indent=2)
 
-    def get_latest_scheduled_time(self) -> Optional[datetime]:
-        """Returns the latest scheduled publish time among queued items in UTC, if any."""
+    def get_latest_scheduled_time(self, slot_scope: str = "episode") -> Optional[datetime]:
+        """Returns the latest scheduled publish time in UTC for the requested slot scope."""
         items = self.load_queue()
         latest_dt: Optional[datetime] = None
         for it in items:
-            if not it.scheduled_publish_time_utc:
+            if not it.scheduled_publish_time_utc or not self._matches_slot_scope(it, slot_scope):
                 continue
             try:
                 dt = datetime.fromisoformat(it.scheduled_publish_time_utc.replace("Z", "+00:00"))
@@ -196,18 +233,14 @@ class PublishingQueueManager(BasePublishingQueue):
                 continue
         return latest_dt
 
-    def get_next_slot(self, reference_time: Optional[datetime] = None) -> datetime:
-        """Calculates the next open publication slot in UTC.
-
-        If previous items are already queued in the future, the next slot is scheduled
-        strictly after the latest queued item to preserve series order and avoid collisions.
-        Otherwise, schedules starting from reference_time + lead_time buffer.
-
-        Returns:
-            datetime object in UTC.
-        """
+    def get_next_slot(
+        self,
+        reference_time: Optional[datetime] = None,
+        slot_scope: str = "episode",
+    ) -> datetime:
+        """Calculates the next open publication slot in UTC without Short/Zone overlap."""
         now_utc = datetime.now(timezone.utc)
-        latest_queued_utc = self.get_latest_scheduled_time()
+        latest_queued_utc = self.get_latest_scheduled_time(slot_scope=slot_scope)
 
         # Determine reference point
         if reference_time is not None:
@@ -222,19 +255,23 @@ class PublishingQueueManager(BasePublishingQueue):
         ref_ist = ref_utc.astimezone(IST)
         candidate_date = ref_ist.date()
 
+        wk_slots = self.zone_weekday_slots if slot_scope == "zone" else self.weekday_slots
+        we_slots = self.zone_weekend_slots if slot_scope == "zone" else self.weekend_slots
+
         # Search for the earliest slot matching weekday/weekend matrix strictly >= ref_ist
         for _ in range(60):  # Check up to 60 days ahead
             is_weekend = candidate_date.weekday() in (5, 6)  # Saturday=5, Sunday=6
-            day_slots = self.weekend_slots if is_weekend else self.weekday_slots
+            day_slots = we_slots if is_weekend else wk_slots
 
             for slot_time in day_slots:
                 candidate_dt_ist = datetime.combine(candidate_date, slot_time, tzinfo=IST)
                 if candidate_dt_ist >= ref_ist:
                     candidate_dt_utc = candidate_dt_ist.astimezone(timezone.utc)
                     logger.info(
-                        f"Allocated publishing slot: {candidate_dt_ist.strftime('%d %b %Y, %I:%M %p IST')} "
+                        f"Allocated {slot_scope} publishing slot: {candidate_dt_ist.strftime('%d %b %Y, %I:%M %p IST')} "
                         f"({candidate_dt_utc.strftime('%Y-%m-%dT%H:%M:%SZ')})",
                         extra_data={
+                            "slot_scope": slot_scope,
                             "slot_ist": candidate_dt_ist.isoformat(),
                             "slot_utc": candidate_dt_utc.isoformat(),
                             "is_weekend": is_weekend,

@@ -211,11 +211,15 @@ class ZonePackager(BaseZonePackager):
                 zone_publish_at = None
                 zone_privacy = settings.youtube.privacy_status
                 if not local_only and queue_mgr and getattr(settings.youtube, "scheduled_publish", True):
-                    slot_utc = queue_mgr.get_next_slot(reference_time=next_slot_ref) if next_slot_ref else queue_mgr.get_next_slot()
+                    slot_utc = (
+                        queue_mgr.get_next_slot(reference_time=next_slot_ref, slot_scope="zone")
+                        if next_slot_ref
+                        else queue_mgr.get_next_slot(slot_scope="zone")
+                    )
                     candidate_str = slot_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
                     while candidate_str in reserved_slots_utc:
                         bump_ref = slot_utc + timedelta(minutes=1)
-                        slot_utc = queue_mgr.get_next_slot(reference_time=bump_ref)
+                        slot_utc = queue_mgr.get_next_slot(reference_time=bump_ref, slot_scope="zone")
                         candidate_str = slot_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
                     reserved_slots_utc.add(candidate_str)
                     next_slot_ref = slot_utc + timedelta(minutes=1)
@@ -284,12 +288,23 @@ class ZonePackager(BaseZonePackager):
                     quota_exhausted=quota_exhausted,
                 )
 
+                scheduled_ist_str = "Immediate"
+                if zone_publish_at and queue_mgr:
+                    try:
+                        slot_dt = datetime.fromisoformat(zone_publish_at.replace("Z", "+00:00"))
+                        scheduled_ist_str = queue_mgr.format_ist_time(slot_dt)
+                    except Exception:
+                        scheduled_ist_str = zone_publish_at
+
                 results.append({
                     **seg.to_dict(),
                     "rendered_path": str(rendered_clip_path),
                     "youtube_url": zone_url,
                     "video_id": zone_video_id,
                     "title": zone_meta.title,
+                    "scheduled_publish_time_utc": zone_publish_at or "",
+                    "scheduled_publish_time_ist": scheduled_ist_str,
+                    "privacy_status": zone_privacy,
                     "shorts": zone_shorts,
                 })
                 logger.info(
