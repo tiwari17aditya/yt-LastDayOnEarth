@@ -7302,5 +7302,101 @@
       "zone_videos": [],
       "md5_checksum": "bf2abee76cc519e4625abcf906d8e337"
     }
+  },
+  {
+    "job_id": "job_20261221_151032",
+    "timestamp": "2026-12-21T15:10:32.640234+00:00",
+    "input_filename": "ScreenRecording_11-13-2026 19-53-27_1.mp4",
+    "output_filename": "ScreenRecording_11-13-2026_19-53-27_1_Processed_21122026.mp4",
+    "status": "SUCCESS",
+    "video_id": "u_-E28C45f8",
+    "youtube_url": "https://youtu.be/u_-E28C45f8",
+    "details": {
+      "video_id": "u_-E28C45f8",
+      "youtube_url": "https://youtu.be/u_-E28C45f8",
+      "scheduled_publish_time_utc": "2026-12-25T13:30:00Z",
+      "scheduled_publish_time_ist": "25 Dec 2026, 07:00 PM IST",
+      "privacy_status": "private",
+      "video_output": "output/ScreenRecording_11-13-2026_19-53-27_1_Processed_21122026.mp4",
+      "metadata_output": "output/ScreenRecording_11-13-2026_19-53-27_1_Processed_21122026_metadata.json",
+      "thumbnail_output": "output/ScreenRecording_11-13-2026_19-53-27_1_Processed_21122026_thumbnail.jpg",
+      "title_candidates": {
+        "action_hook": "Blueprint Upgrades! | LDoE #185",
+        "curiosity": "Can We Survive Blueprint Upgrades? | LDoE #185",
+        "walkthrough": "Day 185: Blueprint Upgrades | LDoE #185",
+        "search_guide": "Fastest Iron Smelting Guide | LDoE #185"
+      },
+      "duration_seconds": 4283.151111,
+      "soundtrack_tracks": [
+        "Clean Soul",
+        "Clear Waters",
+        "Somewhere Sunny",
+        "Fretless",
+        "Local Forecast",
+        "Bossa Antigua",
+        "Daily Beetle",
+        "Shores of Avalon",
+        "Sneaky Snitch",
+        "Clean Soul",
+        "Pamgaea",
+        "Daily Beetle",
+        "Fretless",
+        "Daily Beetle",
+        "Bossa Antigua",
+        "Sneaky Snitch",
+        "Shores of Avalon",
+        "Pamgaea",
+        "Electro Cabello"
+      ],
+      "subtitles_burned": true,
+      "privacy_redacted": true,
+      "ads_removed_count": 0,
+      "ads_removed": [],
+      "companion_short": {
+        "path": "data/shorts/short_ep185_ScreenRecording_11-13-2026_19-53-27_1_Processed_21122026.mp4",
+        "youtube_url": "https://youtu.be/J4bztE-EW_A",
+        "video_id": "J4bztE-EW_A",
+        "viral_moment": {
+          "start_time": 1429.7,
+          "duration": 35.0,
+          "headline": "RED CRATE JACKPOT!",
+          "subtitle": "BUNKER ALFA REWARDS",
+          "hook_type": "rare_loot",
+          "urgency_badge": "\ud83d\udd25 INSANE BUNKER DROP! \ud83d\udd25"
+        },
+        "all_shorts": [
+          {
+            "path": "data/shorts/short_ep185_ScreenRecording_11-13-2026_19-53-27_1_Processed_21122026.mp4",
+            "youtube_url": "https://youtu.be/J4bztE-EW_A",
+            "video_id": "J4bztE-EW_A",
+            "viral_moment": {
+              "start_time": 1429.7,
+              "duration": 35.0,
+              "headline": "RED CRATE JACKPOT!",
+              "subtitle": "BUNKER ALFA REWARDS",
+              "hook_type": "rare_loot",
+              "urgency_badge": "\ud83d\udd25 INSANE BUNKER DROP! \ud83d\udd25"
+            }
+          },
+          {
+            "path": "data/shorts/short_ep185_clip2_ScreenRecording_11-13-2026_19-53-27_1_Processed_21122026.mp4",
+            "youtube_url": "https://youtu.be/WnvdSvPkPwM",
+            "video_id": "WnvdSvPkPwM",
+            "viral_moment": {
+              "start_time": 2380.9,
+              "duration": 35.0,
+              "headline": "SURVIVAL CLUTCH?!",
+              "subtitle": "INTENSE WASTELAND RUN",
+              "hook_type": "highlight",
+              "urgency_badge": "\ud83d\udea8 WAIT FOR IT... \ud83d\udea8"
+            }
+          }
+        ]
+      },
+      "engagement_comment_id": null,
+      "engagement_comment_status": "PENDING",
+      "zone_videos": [],
+      "md5_checksum": "979ab132fea87c7e0329d57c7dc3e9e6"
+    }
   }
 ]

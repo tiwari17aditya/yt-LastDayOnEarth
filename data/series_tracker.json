@@ -1,6 +1,6 @@
 {
   "series_name": "Last Day on Earth: Survival",
-  "current_episode": 185,
+  "current_episode": 186,
   "completed_episodes": [
     {
       "episode": 1,
@@ -1244,6 +1244,13 @@
       "video_id": "lXZJ_G73d_E",
       "youtube_url": "https://youtu.be/lXZJ_G73d_E",
       "job_id": "lXZJ_G73d_E"
+    },
+    {
+      "episode": 185,
+      "title": "Furnace Smelting Setup! | LDoE #185",
+      "video_id": "u_-E28C45f8",
+      "youtube_url": "https://youtu.be/u_-E28C45f8",
+      "job_id": "u_-E28C45f8"
     }
   ]
 }
