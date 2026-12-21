@@ -105,8 +105,8 @@
       "status": "PUBLISHED",
       "youtube_url": "https://youtu.be/yjKRB9IMRLA",
       "enqueued_at_utc": "2026-11-15T14:14:52Z",
-      "comment_id": null,
-      "comment_status": "UNVERIFIED",
+      "comment_id": "UgyF-aQHS8FqnUKvK-V4AaABAg",
+      "comment_status": "POSTED",
       "playlist_url": "",
       "comment_prompt": "",
       "content_type": "episode",
@@ -1478,12 +1478,12 @@
       "title": "MYTHIC GEAR FOUND?! - Ep #179 | LDoE Survival #Shorts",
       "scheduled_publish_time_utc": "2026-12-20T23:30:00Z",
       "scheduled_publish_time_ist": "21 Dec 2026, 05:00 AM IST",
-      "privacy_status": "private",
-      "status": "SCHEDULED",
+      "privacy_status": "public",
+      "status": "PUBLISHED",
       "youtube_url": "https://youtu.be/5MUv2K4ewvA",
       "enqueued_at_utc": "2026-12-17T13:00:50Z",
-      "comment_id": null,
-      "comment_status": "PENDING",
+      "comment_id": "Ugxn_IY2TBGRx70uhTh4AaABAg",
+      "comment_status": "POSTED",
       "playlist_url": "https://www.youtube.com/playlist?list=PLIq1JbUM6ehE",
       "comment_prompt": "Defense audit! \ud83d\udd28 How would you rate our base layout? What would you change before the zombie horde arrives?",
       "content_type": "short",
@@ -1745,5 +1745,5 @@
       "playlist_title": "Last Day on Earth: Survival \u2014 Shorts"
     }
   ],
-  "last_updated_utc": "2026-12-20T20:53:46Z"
+  "last_updated_utc": "2026-12-21T08:02:51Z"
 }
