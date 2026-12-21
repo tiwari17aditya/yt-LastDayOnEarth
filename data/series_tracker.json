@@ -1,6 +1,6 @@
 {
   "series_name": "Last Day on Earth: Survival",
-  "current_episode": 186,
+  "current_episode": 187,
   "completed_episodes": [
     {
       "episode": 1,
@@ -1251,6 +1251,13 @@
       "video_id": "u_-E28C45f8",
       "youtube_url": "https://youtu.be/u_-E28C45f8",
       "job_id": "u_-E28C45f8"
+    },
+    {
+      "episode": 186,
+      "title": "Survival Frontier Day 186 | LDoE #186",
+      "video_id": "J7oCqC0-39Q",
+      "youtube_url": "https://youtu.be/J7oCqC0-39Q",
+      "job_id": "J7oCqC0-39Q"
     }
   ]
 }
