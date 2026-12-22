@@ -7568,5 +7568,92 @@
       "zone_videos": [],
       "md5_checksum": "3e9b0767fff5776f4c1b146ef752aad6"
     }
+  },
+  {
+    "job_id": "job_20261222_222122",
+    "timestamp": "2026-12-22T22:21:22.969725+00:00",
+    "input_filename": "ScreenRecording_11-14-2026 00-31-20_1.mp4",
+    "output_filename": "ScreenRecording_11-14-2026_00-31-20_1_Processed_22122026.mp4",
+    "status": "SUCCESS",
+    "video_id": "m7ibdpKhx-4",
+    "youtube_url": "https://youtu.be/m7ibdpKhx-4",
+    "details": {
+      "video_id": "m7ibdpKhx-4",
+      "youtube_url": "https://youtu.be/m7ibdpKhx-4",
+      "scheduled_publish_time_utc": "2026-12-26T14:30:00Z",
+      "scheduled_publish_time_ist": "26 Dec 2026, 08:00 PM IST",
+      "privacy_status": "private",
+      "video_output": "output/ScreenRecording_11-14-2026_00-31-20_1_Processed_22122026.mp4",
+      "metadata_output": "output/ScreenRecording_11-14-2026_00-31-20_1_Processed_22122026_metadata.json",
+      "thumbnail_output": "output/ScreenRecording_11-14-2026_00-31-20_1_Processed_22122026_thumbnail.jpg",
+      "title_candidates": {
+        "action_hook": "Sector Infiltration Run! | LDoE #188",
+        "curiosity": "Can We Survive Sector Infiltration Run? | LDoE #188",
+        "walkthrough": "Day 188: Sector Infiltration Run | LDoE #188",
+        "search_guide": "Fastest Iron Smelting Guide | LDoE #188"
+      },
+      "duration_seconds": 1598.037324,
+      "soundtrack_tracks": [
+        "Somewhere Sunny",
+        "Clear Waters",
+        "Shores of Avalon",
+        "Decisions",
+        "Urban Gauntlet",
+        "Clean Soul",
+        "Volatile Reaction",
+        "Clear Waters",
+        "Carefree",
+        "Clear Waters"
+      ],
+      "subtitles_burned": true,
+      "privacy_redacted": true,
+      "ads_removed_count": 0,
+      "ads_removed": [],
+      "companion_short": {
+        "path": "data/shorts/short_ep188_ScreenRecording_11-14-2026_00-31-20_1_Processed_22122026.mp4",
+        "youtube_url": "https://youtu.be/vPx1eIx8ztk",
+        "video_id": "vPx1eIx8ztk",
+        "viral_moment": {
+          "start_time": 180.2,
+          "duration": 35.0,
+          "headline": "RED CRATE JACKPOT!",
+          "subtitle": "BUNKER ALFA REWARDS",
+          "hook_type": "rare_loot",
+          "urgency_badge": "\ud83d\udd25 INSANE BUNKER DROP! \ud83d\udd25"
+        },
+        "all_shorts": [
+          {
+            "path": "data/shorts/short_ep188_ScreenRecording_11-14-2026_00-31-20_1_Processed_22122026.mp4",
+            "youtube_url": "https://youtu.be/vPx1eIx8ztk",
+            "video_id": "vPx1eIx8ztk",
+            "viral_moment": {
+              "start_time": 180.2,
+              "duration": 35.0,
+              "headline": "RED CRATE JACKPOT!",
+              "subtitle": "BUNKER ALFA REWARDS",
+              "hook_type": "rare_loot",
+              "urgency_badge": "\ud83d\udd25 INSANE BUNKER DROP! \ud83d\udd25"
+            }
+          },
+          {
+            "path": "data/shorts/short_ep188_clip2_ScreenRecording_11-14-2026_00-31-20_1_Processed_22122026.mp4",
+            "youtube_url": "https://youtu.be/_YMX6MhLooA",
+            "video_id": "_YMX6MhLooA",
+            "viral_moment": {
+              "start_time": 889.1,
+              "duration": 35.0,
+              "headline": "SURVIVAL CLUTCH?!",
+              "subtitle": "INTENSE WASTELAND RUN",
+              "hook_type": "highlight",
+              "urgency_badge": "\ud83d\udea8 WAIT FOR IT... \ud83d\udea8"
+            }
+          }
+        ]
+      },
+      "engagement_comment_id": null,
+      "engagement_comment_status": "PENDING",
+      "zone_videos": [],
+      "md5_checksum": "dce06b59562164686f80f7a631bd1f4c"
+    }
   }
 ]
