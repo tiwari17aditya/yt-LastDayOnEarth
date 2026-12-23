@@ -1,6 +1,6 @@
 {
   "series_name": "Last Day on Earth: Survival",
-  "current_episode": 190,
+  "current_episode": 191,
   "completed_episodes": [
     {
       "episode": 1,
@@ -1279,6 +1279,13 @@
       "video_id": "yDYRgLELFOY",
       "youtube_url": "https://youtu.be/yDYRgLELFOY",
       "job_id": "yDYRgLELFOY"
+    },
+    {
+      "episode": 190,
+      "title": "Deadly Sector Infiltration | LDoE #190",
+      "video_id": "TUGFFi14_FM",
+      "youtube_url": "https://youtu.be/TUGFFi14_FM",
+      "job_id": "TUGFFi14_FM"
     }
   ]
 }
