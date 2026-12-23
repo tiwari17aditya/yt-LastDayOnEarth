@@ -7655,5 +7655,70 @@
       "zone_videos": [],
       "md5_checksum": "dce06b59562164686f80f7a631bd1f4c"
     }
+  },
+  {
+    "job_id": "job_20261223_124437",
+    "timestamp": "2026-12-23T12:44:37.183455+00:00",
+    "input_filename": "ScreenRecording_11-14-2026 13-26-18_1.mp4",
+    "output_filename": "ScreenRecording_11-14-2026_13-26-18_1_Processed_23122026.mp4",
+    "status": "SUCCESS",
+    "video_id": "yDYRgLELFOY",
+    "youtube_url": "https://youtu.be/yDYRgLELFOY",
+    "details": {
+      "video_id": "yDYRgLELFOY",
+      "youtube_url": "https://youtu.be/yDYRgLELFOY",
+      "scheduled_publish_time_utc": "2026-12-27T05:30:00Z",
+      "scheduled_publish_time_ist": "27 Dec 2026, 11:00 AM IST",
+      "privacy_status": "private",
+      "video_output": "output/ScreenRecording_11-14-2026_13-26-18_1_Processed_23122026.mp4",
+      "metadata_output": "output/ScreenRecording_11-14-2026_13-26-18_1_Processed_23122026_metadata.json",
+      "thumbnail_output": "output/ScreenRecording_11-14-2026_13-26-18_1_Processed_23122026_thumbnail.jpg",
+      "title_candidates": {
+        "action_hook": "Sector Infiltration Run! | LDoE #189",
+        "curiosity": "Can We Survive Sector Infiltration Run? | LDoE #189",
+        "walkthrough": "Day 189: Sector Infiltration Run | LDoE #189",
+        "search_guide": "Best Base Storage Layout Guide | LDoE #189"
+      },
+      "duration_seconds": 276.766712,
+      "soundtrack_tracks": [
+        "Daily Beetle"
+      ],
+      "subtitles_burned": true,
+      "privacy_redacted": true,
+      "ads_removed_count": 0,
+      "ads_removed": [],
+      "companion_short": {
+        "path": "data/shorts/short_ep189_ScreenRecording_11-14-2026_13-26-18_1_Processed_23122026.mp4",
+        "youtube_url": "https://youtu.be/uZS8VkTrzcQ",
+        "video_id": "uZS8VkTrzcQ",
+        "viral_moment": {
+          "start_time": 81.2,
+          "duration": 35.0,
+          "headline": "RED CRATE JACKPOT!",
+          "subtitle": "BUNKER ALFA REWARDS",
+          "hook_type": "rare_loot",
+          "urgency_badge": "\ud83d\udd25 INSANE BUNKER DROP! \ud83d\udd25"
+        },
+        "all_shorts": [
+          {
+            "path": "data/shorts/short_ep189_ScreenRecording_11-14-2026_13-26-18_1_Processed_23122026.mp4",
+            "youtube_url": "https://youtu.be/uZS8VkTrzcQ",
+            "video_id": "uZS8VkTrzcQ",
+            "viral_moment": {
+              "start_time": 81.2,
+              "duration": 35.0,
+              "headline": "RED CRATE JACKPOT!",
+              "subtitle": "BUNKER ALFA REWARDS",
+              "hook_type": "rare_loot",
+              "urgency_badge": "\ud83d\udd25 INSANE BUNKER DROP! \ud83d\udd25"
+            }
+          }
+        ]
+      },
+      "engagement_comment_id": null,
+      "engagement_comment_status": "PENDING",
+      "zone_videos": [],
+      "md5_checksum": "fe9881b369765f5e64667fcb03a774f1"
+    }
   }
 ]
