@@ -1631,12 +1631,12 @@
       "title": "MYTHIC GEAR FOUND?! - Ep #182 | LDoE Survival #Shorts",
       "scheduled_publish_time_utc": "2026-12-24T03:30:00Z",
       "scheduled_publish_time_ist": "24 Dec 2026, 09:00 AM IST",
-      "privacy_status": "private",
-      "status": "SCHEDULED",
+      "privacy_status": "public",
+      "status": "PUBLISHED",
       "youtube_url": "https://youtu.be/_8ppv_Jamlg",
       "enqueued_at_utc": "2026-12-18T18:13:08Z",
-      "comment_id": null,
-      "comment_status": "PENDING",
+      "comment_id": "Ugx0oszTTESm-M8rExZ4AaABAg",
+      "comment_status": "POSTED",
       "playlist_url": "https://www.youtube.com/playlist?list=PLIq1JbUM6ehE",
       "comment_prompt": "The grind is real! \ud83c\udf92\ud83d\udce6 How many red crates or bunker runs did it take you to find your first ATV transmission or engine part?",
       "content_type": "short",
@@ -2034,5 +2034,5 @@
       "playlist_title": "Last Day on Earth: Survival \u2014 Shorts"
     }
   ],
-  "last_updated_utc": "2026-12-23T21:57:27Z"
+  "last_updated_utc": "2026-12-24T08:00:43Z"
 }
