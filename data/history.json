@@ -7803,5 +7803,43 @@
       "zone_videos": [],
       "md5_checksum": "3ce1a13431dd3531fae74b5914750c17"
     }
+  },
+  {
+    "job_id": "job_20261224_124423",
+    "timestamp": "2026-12-24T12:44:23.205401+00:00",
+    "input_filename": "ScreenRecording_11-14-2026 13-53-02_1.mp4",
+    "output_filename": "ScreenRecording_11-14-2026_13-53-02_1_Processed_24122026.mp4",
+    "status": "SUCCESS",
+    "video_id": "aCendGd1bbs",
+    "youtube_url": "https://youtu.be/aCendGd1bbs",
+    "details": {
+      "video_id": "aCendGd1bbs",
+      "youtube_url": "https://youtu.be/aCendGd1bbs",
+      "scheduled_publish_time_utc": "2026-12-27T14:30:00Z",
+      "scheduled_publish_time_ist": "27 Dec 2026, 08:00 PM IST",
+      "privacy_status": "private",
+      "video_output": "output/ScreenRecording_11-14-2026_13-53-02_1_Processed_24122026.mp4",
+      "metadata_output": "output/ScreenRecording_11-14-2026_13-53-02_1_Processed_24122026_metadata.json",
+      "thumbnail_output": "output/ScreenRecording_11-14-2026_13-53-02_1_Processed_24122026_thumbnail.jpg",
+      "title_candidates": {
+        "action_hook": "Pine Zone Scavenge & Run! | LDoE #191",
+        "curiosity": "Can We Survive Pine Zone Scavenge & Run? | LDoE #191",
+        "walkthrough": "Day 191: Pine Zone Scavenge & Run | LDoE #191",
+        "search_guide": "How to Master Pine Zone Scavenge & Run Fast | LDoE #191"
+      },
+      "duration_seconds": 10.216042,
+      "soundtrack_tracks": [
+        "Pamgaea"
+      ],
+      "subtitles_burned": true,
+      "privacy_redacted": true,
+      "ads_removed_count": 0,
+      "ads_removed": [],
+      "companion_short": null,
+      "engagement_comment_id": null,
+      "engagement_comment_status": "PENDING",
+      "zone_videos": [],
+      "md5_checksum": "8992a2dee45f314d05be3c326fe91ee7"
+    }
   }
 ]

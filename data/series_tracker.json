@@ -1,6 +1,6 @@
 {
   "series_name": "Last Day on Earth: Survival",
-  "current_episode": 191,
+  "current_episode": 192,
   "completed_episodes": [
     {
       "episode": 1,
@@ -1286,6 +1286,13 @@
       "video_id": "TUGFFi14_FM",
       "youtube_url": "https://youtu.be/TUGFFi14_FM",
       "job_id": "TUGFFi14_FM"
+    },
+    {
+      "episode": 191,
+      "title": "Survival Mastery Day 191 | LDoE #191",
+      "video_id": "aCendGd1bbs",
+      "youtube_url": "https://youtu.be/aCendGd1bbs",
+      "job_id": "aCendGd1bbs"
     }
   ]
 }
