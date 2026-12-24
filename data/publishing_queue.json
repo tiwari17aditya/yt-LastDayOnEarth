@@ -1665,12 +1665,12 @@
       "title": "SURVIVAL CLUTCH?! - Ep #183 | LDoE Survival #Shorts",
       "scheduled_publish_time_utc": "2026-12-24T17:30:00Z",
       "scheduled_publish_time_ist": "24 Dec 2026, 11:00 PM IST",
-      "privacy_status": "private",
-      "status": "SCHEDULED",
+      "privacy_status": "public",
+      "status": "PUBLISHED",
       "youtube_url": "https://youtu.be/BsXr-SHicuA",
       "enqueued_at_utc": "2026-12-19T11:21:07Z",
-      "comment_id": null,
-      "comment_status": "PENDING",
+      "comment_id": "Ugx9aWSzCmSimAljdVV4AaABAg",
+      "comment_status": "POSTED",
       "playlist_url": "https://www.youtube.com/playlist?list=PLIq1JbUM6ehE",
       "comment_prompt": "Survivor checkpoint! \ud83e\udddf\u200d\u2642\ufe0f What base upgrade or weapon craft should we tackle in Episode #184?",
       "content_type": "short",
@@ -2049,7 +2049,24 @@
       "comment_prompt": "Defense audit! \ud83d\udd28 How would you rate our base layout? What would you change before the zombie horde arrives?",
       "content_type": "episode",
       "playlist_title": "Last Day on Earth: Survival \u2014 Official Gameplay Series"
+    },
+    {
+      "episode_number": 192,
+      "video_id": "3WpW_qHO64g",
+      "title": "Survival Frontier Day 192 | LDoE #192",
+      "scheduled_publish_time_utc": "2026-12-28T09:30:00Z",
+      "scheduled_publish_time_ist": "28 Dec 2026, 03:00 PM IST",
+      "privacy_status": "private",
+      "status": "SCHEDULED",
+      "youtube_url": "https://youtu.be/3WpW_qHO64g",
+      "enqueued_at_utc": "2026-12-24T21:26:41Z",
+      "comment_id": null,
+      "comment_status": "PENDING",
+      "playlist_url": "https://www.youtube.com/playlist?list=PLJPzVNVZwaGY",
+      "comment_prompt": "Survivor survey! \ud83c\udfcd\ufe0f What level is your Chopper right now, and what engine parts are you still hunting for?",
+      "content_type": "episode",
+      "playlist_title": "Last Day on Earth: Survival \u2014 Official Gameplay Series"
     }
   ],
-  "last_updated_utc": "2026-12-24T12:44:23Z"
+  "last_updated_utc": "2026-12-24T21:26:41Z"
 }

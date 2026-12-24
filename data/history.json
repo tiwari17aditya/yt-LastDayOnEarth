@@ -7841,5 +7841,43 @@
       "zone_videos": [],
       "md5_checksum": "8992a2dee45f314d05be3c326fe91ee7"
     }
+  },
+  {
+    "job_id": "job_20261224_212641",
+    "timestamp": "2026-12-24T21:26:41.912584+00:00",
+    "input_filename": "ScreenRecording_11-14-2026 13-56-45_1.mp4",
+    "output_filename": "ScreenRecording_11-14-2026_13-56-45_1_Processed_24122026.mp4",
+    "status": "SUCCESS",
+    "video_id": "3WpW_qHO64g",
+    "youtube_url": "https://youtu.be/3WpW_qHO64g",
+    "details": {
+      "video_id": "3WpW_qHO64g",
+      "youtube_url": "https://youtu.be/3WpW_qHO64g",
+      "scheduled_publish_time_utc": "2026-12-28T09:30:00Z",
+      "scheduled_publish_time_ist": "28 Dec 2026, 03:00 PM IST",
+      "privacy_status": "private",
+      "video_output": "output/ScreenRecording_11-14-2026_13-56-45_1_Processed_24122026.mp4",
+      "metadata_output": "output/ScreenRecording_11-14-2026_13-56-45_1_Processed_24122026_metadata.json",
+      "thumbnail_output": "output/ScreenRecording_11-14-2026_13-56-45_1_Processed_24122026_thumbnail.jpg",
+      "title_candidates": {
+        "action_hook": "Pine Zone Scavenge & Run! | LDoE #192",
+        "curiosity": "Can We Survive Pine Zone Scavenge & Run? | LDoE #192",
+        "walkthrough": "Day 192: Pine Zone Scavenge & Run | LDoE #192",
+        "search_guide": "Best Base Storage Layout Guide | LDoE #192"
+      },
+      "duration_seconds": 59.118821,
+      "soundtrack_tracks": [
+        "Pamgaea"
+      ],
+      "subtitles_burned": true,
+      "privacy_redacted": true,
+      "ads_removed_count": 0,
+      "ads_removed": [],
+      "companion_short": null,
+      "engagement_comment_id": null,
+      "engagement_comment_status": "PENDING",
+      "zone_videos": [],
+      "md5_checksum": "4e9dc7ffa3f99f3913e618fdc58aabb4"
+    }
   }
 ]

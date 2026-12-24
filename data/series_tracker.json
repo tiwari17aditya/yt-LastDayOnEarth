@@ -1,6 +1,6 @@
 {
   "series_name": "Last Day on Earth: Survival",
-  "current_episode": 192,
+  "current_episode": 193,
   "completed_episodes": [
     {
       "episode": 1,
@@ -1293,6 +1293,13 @@
       "video_id": "aCendGd1bbs",
       "youtube_url": "https://youtu.be/aCendGd1bbs",
       "job_id": "aCendGd1bbs"
+    },
+    {
+      "episode": 192,
+      "title": "Survival Frontier Day 192 | LDoE #192",
+      "video_id": "3WpW_qHO64g",
+      "youtube_url": "https://youtu.be/3WpW_qHO64g",
+      "job_id": "3WpW_qHO64g"
     }
   ]
 }
