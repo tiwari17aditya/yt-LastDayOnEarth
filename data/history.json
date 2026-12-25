@@ -7879,5 +7879,92 @@
       "zone_videos": [],
       "md5_checksum": "4e9dc7ffa3f99f3913e618fdc58aabb4"
     }
+  },
+  {
+    "job_id": "job_20261225_130841",
+    "timestamp": "2026-12-25T13:08:41.063546+00:00",
+    "input_filename": "ScreenRecording_11-14-2026 13-59-49_1.mp4",
+    "output_filename": "ScreenRecording_11-14-2026_13-59-49_1_Processed_25122026.mp4",
+    "status": "SUCCESS",
+    "video_id": "U0iaQuvMgqA",
+    "youtube_url": "https://youtu.be/U0iaQuvMgqA",
+    "details": {
+      "video_id": "U0iaQuvMgqA",
+      "youtube_url": "https://youtu.be/U0iaQuvMgqA",
+      "scheduled_publish_time_utc": "2026-12-28T13:30:00Z",
+      "scheduled_publish_time_ist": "28 Dec 2026, 07:00 PM IST",
+      "privacy_status": "private",
+      "video_output": "output/ScreenRecording_11-14-2026_13-59-49_1_Processed_25122026.mp4",
+      "metadata_output": "output/ScreenRecording_11-14-2026_13-59-49_1_Processed_25122026_metadata.json",
+      "thumbnail_output": "output/ScreenRecording_11-14-2026_13-59-49_1_Processed_25122026_thumbnail.jpg",
+      "title_candidates": {
+        "action_hook": "Zombie Horde Defense! | LDoE #193",
+        "curiosity": "Can We Survive Zombie Horde Defense? | LDoE #193",
+        "walkthrough": "Day 193: Zombie Horde Defense | LDoE #193",
+        "search_guide": "How to Master Zombie Horde Defense Fast | LDoE #193"
+      },
+      "duration_seconds": 2351.22644,
+      "soundtrack_tracks": [
+        "Monkeys Spinning Monkeys",
+        "Clean Soul",
+        "Daily Beetle",
+        "Fretless",
+        "Monkeys Spinning Monkeys",
+        "Electro Cabello",
+        "Wallpaper",
+        "Bossa Antigua",
+        "Pamgaea",
+        "Daily Beetle"
+      ],
+      "subtitles_burned": true,
+      "privacy_redacted": true,
+      "ads_removed_count": 0,
+      "ads_removed": [],
+      "companion_short": {
+        "path": "data/shorts/short_ep193_ScreenRecording_11-14-2026_13-59-49_1_Processed_25122026.mp4",
+        "youtube_url": "https://youtu.be/iCKieJFy0mc",
+        "video_id": "iCKieJFy0mc",
+        "viral_moment": {
+          "start_time": 524.8,
+          "duration": 35.0,
+          "headline": "SURVIVAL CLUTCH?!",
+          "subtitle": "INTENSE WASTELAND RUN",
+          "hook_type": "highlight",
+          "urgency_badge": "\ud83d\udea8 WAIT FOR IT... \ud83d\udea8"
+        },
+        "all_shorts": [
+          {
+            "path": "data/shorts/short_ep193_ScreenRecording_11-14-2026_13-59-49_1_Processed_25122026.mp4",
+            "youtube_url": "https://youtu.be/iCKieJFy0mc",
+            "video_id": "iCKieJFy0mc",
+            "viral_moment": {
+              "start_time": 524.8,
+              "duration": 35.0,
+              "headline": "SURVIVAL CLUTCH?!",
+              "subtitle": "INTENSE WASTELAND RUN",
+              "hook_type": "highlight",
+              "urgency_badge": "\ud83d\udea8 WAIT FOR IT... \ud83d\udea8"
+            }
+          },
+          {
+            "path": "data/shorts/short_ep193_clip2_ScreenRecording_11-14-2026_13-59-49_1_Processed_25122026.mp4",
+            "youtube_url": "https://youtu.be/HBSDZXiBnCY",
+            "video_id": "HBSDZXiBnCY",
+            "viral_moment": {
+              "start_time": 1307.6,
+              "duration": 35.0,
+              "headline": "WASTELAND SHOWDOWN!",
+              "subtitle": "HIGH-STAKES GAMEPLAY",
+              "hook_type": "highlight",
+              "urgency_badge": "\ud83d\udea8 WAIT FOR THE ENDING! \ud83d\udea8"
+            }
+          }
+        ]
+      },
+      "engagement_comment_id": null,
+      "engagement_comment_status": "PENDING",
+      "zone_videos": [],
+      "md5_checksum": "5081f1ead424499a967b4b1a09b64e77"
+    }
   }
 ]

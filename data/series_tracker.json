@@ -1,6 +1,6 @@
 {
   "series_name": "Last Day on Earth: Survival",
-  "current_episode": 193,
+  "current_episode": 194,
   "completed_episodes": [
     {
       "episode": 1,
@@ -1300,6 +1300,13 @@
       "video_id": "3WpW_qHO64g",
       "youtube_url": "https://youtu.be/3WpW_qHO64g",
       "job_id": "3WpW_qHO64g"
+    },
+    {
+      "episode": 193,
+      "title": "Zombie Horde Defense! | LDoE #193",
+      "video_id": "U0iaQuvMgqA",
+      "youtube_url": "https://youtu.be/U0iaQuvMgqA",
+      "job_id": "U0iaQuvMgqA"
     }
   ]
 }
