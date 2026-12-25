@@ -1682,12 +1682,12 @@
       "title": "WASTELAND SHOWDOWN! - Ep #183 | LDoE Survival #Shorts",
       "scheduled_publish_time_utc": "2026-12-25T03:30:00Z",
       "scheduled_publish_time_ist": "25 Dec 2026, 09:00 AM IST",
-      "privacy_status": "private",
-      "status": "SCHEDULED",
+      "privacy_status": "public",
+      "status": "PUBLISHED",
       "youtube_url": "https://youtu.be/sPb51GbFN1I",
       "enqueued_at_utc": "2026-12-19T11:21:11Z",
-      "comment_id": null,
-      "comment_status": "PENDING",
+      "comment_id": "UgznHGw91pYY6xApsjJ4AaABAg",
+      "comment_status": "POSTED",
       "playlist_url": "https://www.youtube.com/playlist?list=PLIq1JbUM6ehE",
       "comment_prompt": "Survivor checkpoint! \ud83e\udddf\u200d\u2642\ufe0f What base upgrade or weapon craft should we tackle in Episode #184?",
       "content_type": "short",
@@ -2068,5 +2068,5 @@
       "playlist_title": "Last Day on Earth: Survival \u2014 Official Gameplay Series"
     }
   ],
-  "last_updated_utc": "2026-12-24T21:26:41Z"
+  "last_updated_utc": "2026-12-25T08:18:57Z"
 }
