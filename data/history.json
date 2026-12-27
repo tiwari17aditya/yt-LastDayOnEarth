@@ -8288,5 +8288,98 @@
       "zone_videos": [],
       "md5_checksum": "5141829ed8e9f540b5d8bf9f8a3e71b0"
     }
+  },
+  {
+    "job_id": "job_20261227_203429",
+    "timestamp": "2026-12-27T20:34:29.649165+00:00",
+    "input_filename": "ScreenRecording_11-15-2026 13-19-19_1.mp4",
+    "output_filename": "ScreenRecording_11-15-2026_13-19-19_1_Processed_27122026.mp4",
+    "status": "SUCCESS",
+    "video_id": "VdvIirudgxU",
+    "youtube_url": "https://youtu.be/VdvIirudgxU",
+    "details": {
+      "video_id": "VdvIirudgxU",
+      "youtube_url": "https://youtu.be/VdvIirudgxU",
+      "scheduled_publish_time_utc": "2026-12-31T09:30:00Z",
+      "scheduled_publish_time_ist": "31 Dec 2026, 03:00 PM IST",
+      "privacy_status": "private",
+      "video_output": "output/ScreenRecording_11-15-2026_13-19-19_1_Processed_27122026.mp4",
+      "metadata_output": "output/ScreenRecording_11-15-2026_13-19-19_1_Processed_27122026_metadata.json",
+      "thumbnail_output": "output/ScreenRecording_11-15-2026_13-19-19_1_Processed_27122026_thumbnail.jpg",
+      "title_candidates": {
+        "action_hook": "Opening Loot Chest & Supply Cache! | LDoE #198",
+        "curiosity": "Can We Beat Opening Loot Chest & Supply... | LDoE #198",
+        "walkthrough": "Day 198: Opening Loot Chest & Supply Cache | LDoE #198",
+        "search_guide": "Fastest Iron Smelting Guide | LDoE #198"
+      },
+      "duration_seconds": 3216.493673,
+      "soundtrack_tracks": [
+        "Shores of Avalon",
+        "Sneaky Snitch",
+        "Life of Riley",
+        "Electro Cabello",
+        "Urban Gauntlet",
+        "Clean Soul",
+        "Bossa Antigua",
+        "Life of Riley",
+        "Volatile Reaction",
+        "Wallpaper",
+        "Somewhere Sunny",
+        "Pamgaea",
+        "Daily Beetle",
+        "Pamgaea",
+        "Sneaky Snitch",
+        "Fretless"
+      ],
+      "subtitles_burned": true,
+      "privacy_redacted": true,
+      "ads_removed_count": 0,
+      "ads_removed": [],
+      "companion_short": {
+        "path": "data/shorts/short_ep198_ScreenRecording_11-15-2026_13-19-19_1_Processed_27122026.mp4",
+        "youtube_url": "https://youtu.be/QGyE8mh8Hgc",
+        "video_id": "QGyE8mh8Hgc",
+        "viral_moment": {
+          "start_time": 360.1,
+          "duration": 35.0,
+          "headline": "RED CRATE JACKPOT!",
+          "subtitle": "BUNKER ALFA REWARDS",
+          "hook_type": "rare_loot",
+          "urgency_badge": "\ud83d\udd25 INSANE BUNKER DROP! \ud83d\udd25"
+        },
+        "all_shorts": [
+          {
+            "path": "data/shorts/short_ep198_ScreenRecording_11-15-2026_13-19-19_1_Processed_27122026.mp4",
+            "youtube_url": "https://youtu.be/QGyE8mh8Hgc",
+            "video_id": "QGyE8mh8Hgc",
+            "viral_moment": {
+              "start_time": 360.1,
+              "duration": 35.0,
+              "headline": "RED CRATE JACKPOT!",
+              "subtitle": "BUNKER ALFA REWARDS",
+              "hook_type": "rare_loot",
+              "urgency_badge": "\ud83d\udd25 INSANE BUNKER DROP! \ud83d\udd25"
+            }
+          },
+          {
+            "path": "data/shorts/short_ep198_clip2_ScreenRecording_11-15-2026_13-19-19_1_Processed_27122026.mp4",
+            "youtube_url": "https://youtu.be/is4bauvZHSE",
+            "video_id": "is4bauvZHSE",
+            "viral_moment": {
+              "start_time": 1788.3,
+              "duration": 35.0,
+              "headline": "SURVIVAL CLUTCH?!",
+              "subtitle": "INTENSE WASTELAND RUN",
+              "hook_type": "highlight",
+              "urgency_badge": "\ud83d\udea8 WAIT FOR IT... \ud83d\udea8"
+            }
+          }
+        ]
+      },
+      "engagement_comment_id": null,
+      "engagement_comment_status": "PENDING",
+      "zone_videos": [],
+      "md5_checksum": "ada726c6c42af1944ad2fb1776e16fff"
+    }
   }
 ]

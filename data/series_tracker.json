@@ -1,6 +1,6 @@
 {
   "series_name": "Last Day on Earth: Survival",
-  "current_episode": 198,
+  "current_episode": 199,
   "completed_episodes": [
     {
       "episode": 1,
@@ -1335,6 +1335,13 @@
       "video_id": "YPZMZ5A8RsU",
       "youtube_url": "https://youtu.be/YPZMZ5A8RsU",
       "job_id": "YPZMZ5A8RsU"
+    },
+    {
+      "episode": 198,
+      "title": "Opening Loot Chest & Supply Cache! | LDoE #198",
+      "video_id": "VdvIirudgxU",
+      "youtube_url": "https://youtu.be/VdvIirudgxU",
+      "job_id": "VdvIirudgxU"
     }
   ]
 }
