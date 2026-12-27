@@ -1,6 +1,6 @@
 {
   "series_name": "Last Day on Earth: Survival",
-  "current_episode": 197,
+  "current_episode": 198,
   "completed_episodes": [
     {
       "episode": 1,
@@ -1328,6 +1328,13 @@
       "video_id": "HB3VWwJWzvE",
       "youtube_url": "https://youtu.be/HB3VWwJWzvE",
       "job_id": "HB3VWwJWzvE"
+    },
+    {
+      "episode": 197,
+      "title": "Pine Zone Scavenge & Run! | LDoE #197",
+      "video_id": "YPZMZ5A8RsU",
+      "youtube_url": "https://youtu.be/YPZMZ5A8RsU",
+      "job_id": "YPZMZ5A8RsU"
     }
   ]
 }
