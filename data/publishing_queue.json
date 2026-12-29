@@ -2107,12 +2107,12 @@
       "title": "WASTELAND SHOWDOWN! - Ep #193 | LDoE Survival #Shorts",
       "scheduled_publish_time_utc": "2026-12-29T07:30:00Z",
       "scheduled_publish_time_ist": "29 Dec 2026, 01:00 PM IST",
-      "privacy_status": "private",
-      "status": "SCHEDULED",
+      "privacy_status": "public",
+      "status": "PUBLISHED",
       "youtube_url": "https://youtu.be/HBSDZXiBnCY",
       "enqueued_at_utc": "2026-12-25T13:08:41Z",
-      "comment_id": null,
-      "comment_status": "PENDING",
+      "comment_id": "Ugzb_XhUHc4J_G-wH_Z4AaABAg",
+      "comment_status": "POSTED",
       "playlist_url": "https://www.youtube.com/playlist?list=PLIq1JbUM6ehE",
       "comment_prompt": "Combat question! \u2694\ufe0f What's your absolute favorite budget weapon for clearing the Spooky Farm and Bunker Alfa?",
       "content_type": "short",
@@ -2476,5 +2476,5 @@
       "playlist_title": "Last Day on Earth: Survival \u2014 Shorts"
     }
   ],
-  "last_updated_utc": "2026-12-29T01:00:30Z"
+  "last_updated_utc": "2026-12-29T08:56:36Z"
 }
