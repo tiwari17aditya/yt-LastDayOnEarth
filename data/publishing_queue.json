@@ -2141,12 +2141,12 @@
       "title": "SURVIVAL CLUTCH?! - Ep #194 | LDoE Survival #Shorts",
       "scheduled_publish_time_utc": "2026-12-29T17:30:00Z",
       "scheduled_publish_time_ist": "29 Dec 2026, 11:00 PM IST",
-      "privacy_status": "private",
-      "status": "SCHEDULED",
+      "privacy_status": "public",
+      "status": "PUBLISHED",
       "youtube_url": "https://youtu.be/6bBfQwqJpNo",
       "enqueued_at_utc": "2026-12-25T19:12:20Z",
-      "comment_id": null,
-      "comment_status": "PENDING",
+      "comment_id": "Ugw8Qnl3ic8zhPe-zXx4AaABAg",
+      "comment_status": "POSTED",
       "playlist_url": "https://www.youtube.com/playlist?list=PLIq1JbUM6ehE",
       "comment_prompt": "The grind is real! \ud83c\udf92\ud83d\udce6 How many red crates or bunker runs did it take you to find your first ATV transmission or engine part?",
       "content_type": "short",
@@ -2192,12 +2192,12 @@
       "title": "RED CRATE JACKPOT! - Ep #195 | LDoE Survival #Shorts",
       "scheduled_publish_time_utc": "2026-12-29T21:30:00Z",
       "scheduled_publish_time_ist": "30 Dec 2026, 03:00 AM IST",
-      "privacy_status": "private",
-      "status": "SCHEDULED",
+      "privacy_status": "public",
+      "status": "PUBLISHED",
       "youtube_url": "https://youtu.be/s_2H0ZMkyOI",
       "enqueued_at_utc": "2026-12-26T12:11:50Z",
-      "comment_id": null,
-      "comment_status": "PENDING",
+      "comment_id": "UgwuRS09UxgETdKJEPJ4AaABAg",
+      "comment_status": "POSTED",
       "playlist_url": "https://www.youtube.com/playlist?list=PLIq1JbUM6ehE",
       "comment_prompt": "Survivor checkpoint! \ud83e\udddf\u200d\u2642\ufe0f What base upgrade or weapon craft should we tackle in Episode #196?",
       "content_type": "short",
@@ -2527,5 +2527,5 @@
       "playlist_title": "Last Day on Earth: Survival \u2014 Shorts"
     }
   ],
-  "last_updated_utc": "2026-12-29T14:04:57Z"
+  "last_updated_utc": "2026-12-29T22:56:50Z"
 }
