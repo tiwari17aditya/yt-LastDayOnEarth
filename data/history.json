@@ -8464,5 +8464,85 @@
       "zone_videos": [],
       "md5_checksum": "4a9f0ee5639e8d0ee2462c1f43a15423"
     }
+  },
+  {
+    "job_id": "job_20261229_010030",
+    "timestamp": "2026-12-29T01:00:30.835204+00:00",
+    "input_filename": "ScreenRecording_11-15-2026 17-34-55_1.mp4",
+    "output_filename": "ScreenRecording_11-15-2026_17-34-55_1_Processed_29122026.mp4",
+    "status": "SUCCESS",
+    "video_id": "RCAoYyyVUuU",
+    "youtube_url": "https://youtu.be/RCAoYyyVUuU",
+    "details": {
+      "video_id": "RCAoYyyVUuU",
+      "youtube_url": "https://youtu.be/RCAoYyyVUuU",
+      "scheduled_publish_time_utc": "2027-01-01T09:30:00Z",
+      "scheduled_publish_time_ist": "01 Jan 2027, 03:00 PM IST",
+      "privacy_status": "private",
+      "video_output": "output/ScreenRecording_11-15-2026_17-34-55_1_Processed_29122026.mp4",
+      "metadata_output": "output/ScreenRecording_11-15-2026_17-34-55_1_Processed_29122026_metadata.json",
+      "thumbnail_output": "output/ScreenRecording_11-15-2026_17-34-55_1_Processed_29122026_thumbnail.jpg",
+      "title_candidates": {
+        "action_hook": "Blueprint Upgrades! | LDoE #200",
+        "curiosity": "Can We Survive Blueprint Upgrades? | LDoE #200",
+        "walkthrough": "Day 200: Blueprint Upgrades | LDoE #200",
+        "search_guide": "Best Base Storage Layout Guide | LDoE #200"
+      },
+      "duration_seconds": 744.454688,
+      "soundtrack_tracks": [
+        "Fretless",
+        "Bossa Antigua",
+        "Pamgaea"
+      ],
+      "subtitles_burned": true,
+      "privacy_redacted": true,
+      "ads_removed_count": 0,
+      "ads_removed": [],
+      "companion_short": {
+        "path": "data/shorts/short_ep200_ScreenRecording_11-15-2026_17-34-55_1_Processed_29122026.mp4",
+        "youtube_url": "https://youtu.be/asvrFc92P4w",
+        "video_id": "asvrFc92P4w",
+        "viral_moment": {
+          "start_time": 497.3,
+          "duration": 35.0,
+          "headline": "RED CRATE JACKPOT!",
+          "subtitle": "BUNKER ALFA REWARDS",
+          "hook_type": "rare_loot",
+          "urgency_badge": "\ud83d\udd25 INSANE BUNKER DROP! \ud83d\udd25"
+        },
+        "all_shorts": [
+          {
+            "path": "data/shorts/short_ep200_ScreenRecording_11-15-2026_17-34-55_1_Processed_29122026.mp4",
+            "youtube_url": "https://youtu.be/asvrFc92P4w",
+            "video_id": "asvrFc92P4w",
+            "viral_moment": {
+              "start_time": 497.3,
+              "duration": 35.0,
+              "headline": "RED CRATE JACKPOT!",
+              "subtitle": "BUNKER ALFA REWARDS",
+              "hook_type": "rare_loot",
+              "urgency_badge": "\ud83d\udd25 INSANE BUNKER DROP! \ud83d\udd25"
+            }
+          },
+          {
+            "path": "data/shorts/short_ep200_clip2_ScreenRecording_11-15-2026_17-34-55_1_Processed_29122026.mp4",
+            "youtube_url": "https://youtu.be/zn59j8ipLak",
+            "video_id": "zn59j8ipLak",
+            "viral_moment": {
+              "start_time": 662.1,
+              "duration": 35.0,
+              "headline": "MYTHIC GEAR FOUND?!",
+              "subtitle": "HIGH-TIER LOOT UNBOXING",
+              "hook_type": "rare_loot",
+              "urgency_badge": "\ud83d\udd25 TOP TIER DROP FOUND! \ud83d\udd25"
+            }
+          }
+        ]
+      },
+      "engagement_comment_id": null,
+      "engagement_comment_status": "PENDING",
+      "zone_videos": [],
+      "md5_checksum": "2c8d879abb6701fac44029d8b4242c46"
+    }
   }
 ]
