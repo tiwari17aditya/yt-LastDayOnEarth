@@ -2158,12 +2158,12 @@
       "title": "WASTELAND SHOWDOWN! - Ep #194 | LDoE Survival #Shorts",
       "scheduled_publish_time_utc": "2026-12-30T03:30:00Z",
       "scheduled_publish_time_ist": "30 Dec 2026, 09:00 AM IST",
-      "privacy_status": "private",
-      "status": "SCHEDULED",
+      "privacy_status": "public",
+      "status": "PUBLISHED",
       "youtube_url": "https://youtu.be/QUDYENvrq2s",
       "enqueued_at_utc": "2026-12-25T19:12:24Z",
-      "comment_id": null,
-      "comment_status": "PENDING",
+      "comment_id": "Ugyd2Ont0_F-45TbY3Z4AaABAg",
+      "comment_status": "POSTED",
       "playlist_url": "https://www.youtube.com/playlist?list=PLIq1JbUM6ehE",
       "comment_prompt": "The grind is real! \ud83c\udf92\ud83d\udce6 How many red crates or bunker runs did it take you to find your first ATV transmission or engine part?",
       "content_type": "short",
@@ -2209,12 +2209,12 @@
       "title": "MYTHIC GEAR FOUND?! - Ep #195 | LDoE Survival #Shorts",
       "scheduled_publish_time_utc": "2026-12-30T07:30:00Z",
       "scheduled_publish_time_ist": "30 Dec 2026, 01:00 PM IST",
-      "privacy_status": "private",
-      "status": "SCHEDULED",
+      "privacy_status": "public",
+      "status": "PUBLISHED",
       "youtube_url": "https://youtu.be/UdKnMQi76yI",
       "enqueued_at_utc": "2026-12-26T12:11:55Z",
-      "comment_id": null,
-      "comment_status": "PENDING",
+      "comment_id": "Ugzd65Hjno72SimC2nZ4AaABAg",
+      "comment_status": "POSTED",
       "playlist_url": "https://www.youtube.com/playlist?list=PLIq1JbUM6ehE",
       "comment_prompt": "Survivor checkpoint! \ud83e\udddf\u200d\u2642\ufe0f What base upgrade or weapon craft should we tackle in Episode #196?",
       "content_type": "short",
@@ -2527,5 +2527,5 @@
       "playlist_title": "Last Day on Earth: Survival \u2014 Shorts"
     }
   ],
-  "last_updated_utc": "2026-12-29T22:56:50Z"
+  "last_updated_utc": "2026-12-30T08:47:39Z"
 }
