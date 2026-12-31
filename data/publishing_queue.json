@@ -2260,12 +2260,12 @@
       "title": "SURVIVAL CLUTCH?! - Ep #196 | LDoE Survival #Shorts",
       "scheduled_publish_time_utc": "2026-12-31T03:30:00Z",
       "scheduled_publish_time_ist": "31 Dec 2026, 09:00 AM IST",
-      "privacy_status": "private",
-      "status": "SCHEDULED",
+      "privacy_status": "public",
+      "status": "PUBLISHED",
       "youtube_url": "https://youtu.be/0crCAXh42h0",
       "enqueued_at_utc": "2026-12-26T19:19:35Z",
-      "comment_id": null,
-      "comment_status": "PENDING",
+      "comment_id": "UgzNN3HxORbzfrIkztp4AaABAg",
+      "comment_status": "POSTED",
       "playlist_url": "https://www.youtube.com/playlist?list=PLIq1JbUM6ehE",
       "comment_prompt": "Loot flex check! \ud83c\udfc6 What is the rarest single item you've pulled from a red zone run so far? Drop your stories below!",
       "content_type": "short",
@@ -2311,12 +2311,12 @@
       "title": "SURVIVAL CLUTCH?! - Ep #197 | LDoE Survival #Shorts",
       "scheduled_publish_time_utc": "2026-12-31T07:30:00Z",
       "scheduled_publish_time_ist": "31 Dec 2026, 01:00 PM IST",
-      "privacy_status": "private",
-      "status": "SCHEDULED",
+      "privacy_status": "public",
+      "status": "PUBLISHED",
       "youtube_url": "https://youtu.be/jgU0dIfifRo",
       "enqueued_at_utc": "2026-12-27T12:24:11Z",
-      "comment_id": null,
-      "comment_status": "PENDING",
+      "comment_id": "UgylyjzN5MtZ1GY-yDF4AaABAg",
+      "comment_status": "POSTED",
       "playlist_url": "https://www.youtube.com/playlist?list=PLIq1JbUM6ehE",
       "comment_prompt": "Defense audit! \ud83d\udd28 How would you rate our base layout? What would you change before the zombie horde arrives?",
       "content_type": "short",
@@ -2578,5 +2578,5 @@
       "playlist_title": "Last Day on Earth: Survival \u2014 Shorts"
     }
   ],
-  "last_updated_utc": "2026-12-30T23:29:23Z"
+  "last_updated_utc": "2026-12-31T08:45:39Z"
 }
