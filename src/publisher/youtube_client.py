@@ -447,35 +447,25 @@ class YouTubeClient(BasePublisher):
                 req = youtube.playlists().list_next(req, res)
 
             # Not found -> create dedicated playlist with comprehensive description
+            from src.publisher.playlist_branding import (
+                CinematicPlaylistCoverBuilder,
+                LDoEPlaylistBrandingService,
+                _slugify,
+                build_ldoe_playlist_description,
+                is_ldoe_playlist,
+            )
+
             if not description:
-                if is_shorts:
+                if is_ldoe_playlist(title):
+                    description = build_ldoe_playlist_description(title)
+                elif is_shorts:
                     description = (
-                        f"Official YouTube Shorts for {title}! 🧟‍♂️⚡\n\n"
-                        "Quick viral moments, rare loot crate unboxings, fail clips, and tactical survival tips.\n\n"
-                        "🔔 Subscribe for daily LDoE Shorts and full walkthrough episodes!\n\n"
-                        "#Shorts #LastDayOnEarth #LDoE #SurvivalGaming #ZombieSurvival #ShortsFeed"
-                    )
-                elif "—" in title or "-" in title:
-                    zone_label = title.split("—")[-1].split("-")[-1].strip()
-                    description = (
-                        f"Dedicated {zone_label} Playlist for Last Day on Earth: Survival! 🧟‍♂️🗺️\n\n"
-                        f"Focused walkthroughs, full clears, boss tactics, and high-value loot runs inside {zone_label}.\n\n"
-                        "🔔 Subscribe for daily survival guides and new episode drops!\n\n"
-                        "#LastDayOnEarth #LDoE #ZombieSurvival #SurvivalGame #LDoEGuide"
+                        f"Official YouTube Shorts for {title}!\n\n"
+                        "Quick action highlights and tactical tips.\n\n"
+                        "#Shorts #Gaming"
                     )
                 else:
-                    description = (
-                        "Welcome to the official Last Day on Earth: Survival gameplay series! 🧟‍♂️🔨\n\n"
-                        "Follow our journey through the post-apocalyptic zombie wasteland as we optimize base layout, "
-                        "craft advanced weapons and gear, gather survival resources, and defend against zombie hordes.\n\n"
-                        "📌 In this playlist:\n"
-                        "• Home base organization & woodworking workbench guides\n"
-                        "• Pine & oak log processing, smelting furnaces, and resource hoarding\n"
-                        "• Weapon workshop tasks, modifications, and gear optimization\n"
-                        "• Base defense setup and zombie survival runs\n\n"
-                        "🔔 Subscribe and check back regularly for new daily episodes!\n\n"
-                        "#LastDayOnEarth #LDoE #ZombieSurvival #SurvivalGame #LDoEGameplay #SurvivalGaming"
-                    )
+                    description = f"Official playlist for {title}."
 
             logger.info(f"Creating new dedicated YouTube playlist: '{title}'")
             create_body = {
@@ -491,6 +481,18 @@ class YouTubeClient(BasePublisher):
             create_resp = youtube.playlists().insert(part="snippet,status", body=create_body).execute()
             playlist_id = create_resp.get("id")
             logger.info(f"Created dedicated YouTube playlist: '{title}' (ID: {playlist_id})")
+
+            if playlist_id and is_ldoe_playlist(title):
+                try:
+                    cover_path = Path("data/thumbnails/playlists") / f"{_slugify(title)}.jpg"
+                    CinematicPlaylistCoverBuilder().build_cover(title, cover_path)
+                    LDoEPlaylistBrandingService.upload_playlist_cover(youtube, playlist_id, cover_path)
+                    logger.info(f"Uploaded LDoE cover image for newly created playlist '{title}' ({playlist_id})")
+                except Exception as cover_err:
+                    logger.warning(
+                        f"Could not upload cover image for newly created LDoE playlist '{title}': {cover_err}"
+                    )
+
             return playlist_id
 
         except Exception as e:

@@ -3,12 +3,15 @@
 import os
 from pathlib import Path
 from typing import List, Optional
+from dotenv import load_dotenv
 from google.oauth2.credentials import Credentials
 from google.auth.transport.requests import Request
 from google.oauth2 import service_account
 
 from src.logging_config import get_logger
 from src.exceptions import IngestionError
+
+load_dotenv()
 
 logger = get_logger(component="GoogleAuth")
 

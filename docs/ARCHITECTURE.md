@@ -151,8 +151,9 @@ The **Automated Last Day on Earth Video Pipeline** follows strict software engin
     - Series synchronization and persistent episode tracking (`data/series_tracker.json`).
   - `MetadataLocalizer` (`src/publisher/localization.py`): Multi-language translation engine producing YouTube Data API v3 `localizations` payloads and synchronized `.srt` Closed Caption tracks for key player regions: German (`de`), Spanish (`es`), Russian (`ru`), French (`fr`), and Portuguese (`pt`).
   - `DynamicTagGenerator` (`src/publisher/metadata_generator.py`): Dynamically analyzes gameplay events and titles to synthesize ~50 trending hashtags via Gemini AI or multi-cluster contextual algorithmic selection with seeded rotation.
-  - `PlaylistManager` (`src/publisher/playlist_manager.py`):
+  - `PlaylistManager` & `LDoEPlaylistBrandingService` (`src/publisher/playlist_manager.py`, `src/publisher/playlist_branding.py`):
     - Dedicated YouTube series playlist management, deduplication, and strict chronological reordering (`#1 -> #N`).
+    - Strictly isolated LDoE playlist branding (`is_ldoe_playlist()` whitelist filter, `build_ldoe_playlist_description()`, `BasePlaylistCoverBuilder` / `CinematicPlaylistCoverBuilder` generating `1080x1080` square Stitch + distressed grunge covers uploaded as `youtube#playlistImage` `hero` artwork via `playlistImages().insert`/`delete`, and `scripts/update_ldoe_playlists.py`).
     - Dedicated YouTube Shorts playlist routing and discovery (`"Last Day on Earth: Survival — Shorts"` / `"LDoE Shorts"`).
     - Channel-wide automated Short discovery via YouTube API (`find_channel_shorts`) and local ledgers (`get_local_known_short_ids`).
     - Bidirectional playlist synchronization (`sync_shorts_to_playlist`): adds missing Shorts to dedicated Shorts playlist and prunes accidental Shorts from the main long-form playlist.

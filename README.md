@@ -153,6 +153,10 @@ python scripts/manage_playlist.py --audit
 python scripts/manage_playlist.py --sort
 python scripts/manage_playlist.py --dedup
 
+# Update LDoE-only Playlist Descriptions & 1080x1080 Hero Cover Artwork (--dry-run default)
+python scripts/update_ldoe_playlists.py --dry-run
+python scripts/update_ldoe_playlists.py --apply
+
 # Vertical YouTube Shorts 2.0 (9:16 Safe-Zone, Burned Captions, Fit/Zoom) Auto-Clipper
 python scripts/generate_short.py --video data/output/gameplay.mp4 --start 45.0 --duration 35.0 --episode 12 --crop-mode fit
 

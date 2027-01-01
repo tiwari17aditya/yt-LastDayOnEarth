@@ -629,4 +629,32 @@ class PlaylistManager:
                 "message": f"Error reading hygiene ledger ({e}). Run /channel-hygiene.",
             }
 
+    @staticmethod
+    def sync_ldoe_playlist_branding(
+        youtube: Any,
+        update_descriptions: bool = True,
+        update_covers: bool = True,
+        dry_run: bool = False,
+        playlist_ids: Optional[List[str]] = None,
+        output_dir: Path = Path("data/thumbnails/playlists"),
+        use_stitch_api: bool = False,
+    ) -> Dict[str, Any]:
+        """Updates SEO descriptions and 1280x720 cover banners strictly for LDoE playlists."""
+        from src.publisher.playlist_branding import (
+            CinematicPlaylistCoverBuilder,
+            LDoEPlaylistBrandingService,
+        )
+
+        service = LDoEPlaylistBrandingService(
+            cover_builder=CinematicPlaylistCoverBuilder(use_stitch_api=use_stitch_api)
+        )
+        return service.sync_playlists(
+            youtube=youtube,
+            update_descriptions=update_descriptions,
+            update_covers=update_covers,
+            dry_run=dry_run,
+            playlist_ids=playlist_ids,
+            output_dir=output_dir,
+        )
+
 

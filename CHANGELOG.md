@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.27.3] - 2027-01-01
+
+### Added
+- **LDoE-Isolated YouTube Playlist Branding & Cover Sync ([`playlist_branding.py`](file:///d:/youtube-projects/LastDayOnEarth/src/publisher/playlist_branding.py), [`PlaylistManager`](file:///d:/youtube-projects/LastDayOnEarth/src/publisher/playlist_manager.py), [`YouTubeClient`](file:///d:/youtube-projects/LastDayOnEarth/src/publisher/youtube_client.py), [`scripts/update_ldoe_playlists.py`](file:///d:/youtube-projects/LastDayOnEarth/scripts/update_ldoe_playlists.py))**:
+  - Added `is_ldoe_playlist()` strict franchise isolation matcher ensuring only *Last Day on Earth* playlists (`Official Gameplay Series`, `Shorts`, and `<Zone>` / `<Zone> Shorts`) can be updated, never touching unrelated channel playlists.
+  - Added `build_ldoe_playlist_description()` for tailored, privacy-safe SEO descriptions across Main Series, Main Shorts, and 10+ LDoE zones.
+  - Implemented `BasePlaylistCoverBuilder` / `CinematicPlaylistCoverBuilder` generating native `1080x1080` (`1:1` square) Stitch-backed + distressed grunge cover artwork (`data/thumbnails/playlists/`) matching YouTube Data API v3 `playlistImages` (`type="hero"`) aspect requirements.
+  - Added `LDoEPlaylistBrandingService` (`playlists().update` + idempotent `playlistImages().delete`/`insert` replacement omitting read-only `width`/`height` fields) and wired automatic cover/description branding into `YouTubeClient.get_or_create_playlist()`.
+
+### Fixed
+- **Direct OAuth `.env` Resolution (`src/google_auth.py`)**: Added explicit `load_dotenv()` at startup in [`src/google_auth.py`](file:///d:/youtube-projects/LastDayOnEarth/src/google_auth.py) so CLI utilities invoking `get_google_credentials()` directly always load full-scope `GCP_REFRESH_TOKEN` from `.env` before falling back to Drive-only `config/token.json`.
+
 ## [1.27.2] - 2026-12-21
 
 ### Fixed
