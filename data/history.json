@@ -8803,5 +8803,99 @@
       "zone_videos": [],
       "md5_checksum": "31a4e0927d2bff7a586a413f9fb9ebd1"
     }
+  },
+  {
+    "job_id": "job_20270101_151856",
+    "timestamp": "2027-01-01T15:18:56.347040+00:00",
+    "input_filename": "ScreenRecording_11-16-2026 11-10-08_1.mp4",
+    "output_filename": "ScreenRecording_11-16-2026_11-10-08_1_Processed_01012027.mp4",
+    "status": "SUCCESS",
+    "video_id": "vozjTY1ppBE",
+    "youtube_url": "https://youtu.be/vozjTY1ppBE",
+    "details": {
+      "video_id": "vozjTY1ppBE",
+      "youtube_url": "https://youtu.be/vozjTY1ppBE",
+      "scheduled_publish_time_utc": "2027-01-02T14:30:00Z",
+      "scheduled_publish_time_ist": "02 Jan 2027, 08:00 PM IST",
+      "privacy_status": "private",
+      "video_output": "output/ScreenRecording_11-16-2026_11-10-08_1_Processed_01012027.mp4",
+      "metadata_output": "output/ScreenRecording_11-16-2026_11-10-08_1_Processed_01012027_metadata.json",
+      "thumbnail_output": "output/ScreenRecording_11-16-2026_11-10-08_1_Processed_01012027_thumbnail.jpg",
+      "title_candidates": {
+        "action_hook": "Pine Zone Scavenge & Run! | LDoE #207",
+        "curiosity": "Can We Survive Pine Zone Scavenge & Run? | LDoE #207",
+        "walkthrough": "Day 207: Pine Zone Scavenge & Run | LDoE #207",
+        "search_guide": "Best Base Storage Layout Guide | LDoE #207"
+      },
+      "duration_seconds": 3098.302993,
+      "soundtrack_tracks": [
+        "Local Forecast",
+        "Constance",
+        "Decisions",
+        "Sneaky Snitch",
+        "Wallpaper",
+        "Clean Soul",
+        "Somewhere Sunny",
+        "Shores of Avalon",
+        "Constance",
+        "Clear Waters",
+        "Carefree",
+        "Bossa Antigua",
+        "Clear Waters",
+        "Daily Beetle",
+        "Bossa Antigua",
+        "Groove Grove",
+        "Life of Riley"
+      ],
+      "subtitles_burned": true,
+      "privacy_redacted": true,
+      "ads_removed_count": 0,
+      "ads_removed": [],
+      "companion_short": {
+        "path": "data/shorts/short_ep207_ScreenRecording_11-16-2026_11-10-08_1_Processed_01012027.mp4",
+        "youtube_url": "https://youtu.be/PAiTybEZ4ro",
+        "video_id": "PAiTybEZ4ro",
+        "viral_moment": {
+          "start_time": 690.8,
+          "duration": 35.0,
+          "headline": "RED CRATE JACKPOT!",
+          "subtitle": "BUNKER ALFA REWARDS",
+          "hook_type": "rare_loot",
+          "urgency_badge": "\ud83d\udd25 INSANE BUNKER DROP! \ud83d\udd25"
+        },
+        "all_shorts": [
+          {
+            "path": "data/shorts/short_ep207_ScreenRecording_11-16-2026_11-10-08_1_Processed_01012027.mp4",
+            "youtube_url": "https://youtu.be/PAiTybEZ4ro",
+            "video_id": "PAiTybEZ4ro",
+            "viral_moment": {
+              "start_time": 690.8,
+              "duration": 35.0,
+              "headline": "RED CRATE JACKPOT!",
+              "subtitle": "BUNKER ALFA REWARDS",
+              "hook_type": "rare_loot",
+              "urgency_badge": "\ud83d\udd25 INSANE BUNKER DROP! \ud83d\udd25"
+            }
+          },
+          {
+            "path": "data/shorts/short_ep207_clip2_ScreenRecording_11-16-2026_11-10-08_1_Processed_01012027.mp4",
+            "youtube_url": "https://youtu.be/07Ej-Cdoo48",
+            "video_id": "07Ej-Cdoo48",
+            "viral_moment": {
+              "start_time": 1722.6,
+              "duration": 35.0,
+              "headline": "SURVIVAL CLUTCH?!",
+              "subtitle": "INTENSE WASTELAND RUN",
+              "hook_type": "highlight",
+              "urgency_badge": "\ud83d\udea8 WAIT FOR IT... \ud83d\udea8"
+            }
+          }
+        ]
+      },
+      "engagement_comment_id": null,
+      "engagement_comment_status": "PENDING",
+      "zone_videos": [],
+      "md5_checksum": "62332cc422b0b9247be4c2ca28372e6a"
+    }
   }
 ]

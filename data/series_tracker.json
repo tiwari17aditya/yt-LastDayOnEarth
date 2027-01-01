@@ -1,6 +1,6 @@
 {
   "series_name": "Last Day on Earth: Survival",
-  "current_episode": 206,
+  "current_episode": 208,
   "completed_episodes": [
     {
       "episode": 1,
@@ -1377,6 +1377,13 @@
       "video_id": "X7iUL_acIh8",
       "youtube_url": "https://youtu.be/X7iUL_acIh8",
       "job_id": "X7iUL_acIh8"
+    },
+    {
+      "episode": 207,
+      "title": "Survivor Arsenal Upgrades | LDoE #207",
+      "video_id": "vozjTY1ppBE",
+      "youtube_url": "https://youtu.be/vozjTY1ppBE",
+      "job_id": "vozjTY1ppBE"
     }
   ]
 }
