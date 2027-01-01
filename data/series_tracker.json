@@ -1,6 +1,6 @@
 {
   "series_name": "Last Day on Earth: Survival",
-  "current_episode": 208,
+  "current_episode": 209,
   "completed_episodes": [
     {
       "episode": 1,
@@ -1384,6 +1384,13 @@
       "video_id": "vozjTY1ppBE",
       "youtube_url": "https://youtu.be/vozjTY1ppBE",
       "job_id": "vozjTY1ppBE"
+    },
+    {
+      "episode": 208,
+      "title": "Can We Survive Blueprint Upgrades? | LDoE #208",
+      "video_id": "BrPIpRnRvp0",
+      "youtube_url": "https://youtu.be/BrPIpRnRvp0",
+      "job_id": "BrPIpRnRvp0"
     }
   ]
 }
