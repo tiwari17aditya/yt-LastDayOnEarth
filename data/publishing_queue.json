@@ -2362,12 +2362,12 @@
       "title": "SURVIVAL CLUTCH?! - Ep #198 | LDoE Survival #Shorts",
       "scheduled_publish_time_utc": "2027-01-01T03:30:00Z",
       "scheduled_publish_time_ist": "01 Jan 2027, 09:00 AM IST",
-      "privacy_status": "private",
-      "status": "SCHEDULED",
+      "privacy_status": "public",
+      "status": "PUBLISHED",
       "youtube_url": "https://youtu.be/is4bauvZHSE",
       "enqueued_at_utc": "2026-12-27T20:34:29Z",
-      "comment_id": null,
-      "comment_status": "PENDING",
+      "comment_id": "UgwGR7JWN5iHgkIls2x4AaABAg",
+      "comment_status": "POSTED",
       "playlist_url": "https://www.youtube.com/playlist?list=PLIq1JbUM6ehE",
       "comment_prompt": "Survivor survey! \ud83c\udfcd\ufe0f What level is your Chopper right now, and what engine parts are you still hunting for?",
       "content_type": "short",
@@ -2413,12 +2413,12 @@
       "title": "SURVIVAL CLUTCH?! - Ep #199 | LDoE Survival #Shorts",
       "scheduled_publish_time_utc": "2027-01-01T07:30:00Z",
       "scheduled_publish_time_ist": "01 Jan 2027, 01:00 PM IST",
-      "privacy_status": "private",
-      "status": "SCHEDULED",
+      "privacy_status": "public",
+      "status": "PUBLISHED",
       "youtube_url": "https://youtu.be/r2rVVbIn71k",
       "enqueued_at_utc": "2026-12-28T14:57:00Z",
-      "comment_id": null,
-      "comment_status": "PENDING",
+      "comment_id": "UgwWTdZ1-tTePlkJtsl4AaABAg",
+      "comment_status": "POSTED",
       "playlist_url": "https://www.youtube.com/playlist?list=PLIq1JbUM6ehE",
       "comment_prompt": "Combat question! \u2694\ufe0f What's your absolute favorite budget weapon for clearing the Spooky Farm and Bunker Alfa?",
       "content_type": "short",
@@ -2629,5 +2629,5 @@
       "playlist_title": "Last Day on Earth: Survival \u2014 Shorts"
     }
   ],
-  "last_updated_utc": "2026-12-31T22:56:39Z"
+  "last_updated_utc": "2027-01-01T09:00:21Z"
 }
