@@ -8981,5 +8981,84 @@
       "zone_videos": [],
       "md5_checksum": "924256c0b33b5ba97c253eab2782fad2"
     }
+  },
+  {
+    "job_id": "job_20270102_125457",
+    "timestamp": "2027-01-02T12:54:57.122970+00:00",
+    "input_filename": "ScreenRecording_11-16-2026 14-21-07_1.mp4",
+    "output_filename": "ScreenRecording_11-16-2026_14-21-07_1_Processed_02012027.mp4",
+    "status": "SUCCESS",
+    "video_id": "DWDtc0KF6IQ",
+    "youtube_url": "https://youtu.be/DWDtc0KF6IQ",
+    "details": {
+      "video_id": "DWDtc0KF6IQ",
+      "youtube_url": "https://youtu.be/DWDtc0KF6IQ",
+      "scheduled_publish_time_utc": "2027-01-03T10:30:00Z",
+      "scheduled_publish_time_ist": "03 Jan 2027, 04:00 PM IST",
+      "privacy_status": "private",
+      "video_output": "output/ScreenRecording_11-16-2026_14-21-07_1_Processed_02012027.mp4",
+      "metadata_output": "output/ScreenRecording_11-16-2026_14-21-07_1_Processed_02012027_metadata.json",
+      "thumbnail_output": "output/ScreenRecording_11-16-2026_14-21-07_1_Processed_02012027_thumbnail.jpg",
+      "title_candidates": {
+        "action_hook": "Blueprint Upgrades! | LDoE #209",
+        "curiosity": "Can We Survive Blueprint Upgrades? | LDoE #209",
+        "walkthrough": "Day 209: Blueprint Upgrades | LDoE #209",
+        "search_guide": "Fastest Iron Smelting Guide | LDoE #209"
+      },
+      "duration_seconds": 435.401451,
+      "soundtrack_tracks": [
+        "Daily Beetle",
+        "Fretless"
+      ],
+      "subtitles_burned": true,
+      "privacy_redacted": true,
+      "ads_removed_count": 0,
+      "ads_removed": [],
+      "companion_short": {
+        "path": "data/shorts/short_ep209_ScreenRecording_11-16-2026_14-21-07_1_Processed_02012027.mp4",
+        "youtube_url": "https://youtu.be/mOBDl-ejl7I",
+        "video_id": "mOBDl-ejl7I",
+        "viral_moment": {
+          "start_time": 250.1,
+          "duration": 35.0,
+          "headline": "SURVIVAL CLUTCH?!",
+          "subtitle": "INTENSE WASTELAND RUN",
+          "hook_type": "highlight",
+          "urgency_badge": "\ud83d\udea8 WAIT FOR IT... \ud83d\udea8"
+        },
+        "all_shorts": [
+          {
+            "path": "data/shorts/short_ep209_ScreenRecording_11-16-2026_14-21-07_1_Processed_02012027.mp4",
+            "youtube_url": "https://youtu.be/mOBDl-ejl7I",
+            "video_id": "mOBDl-ejl7I",
+            "viral_moment": {
+              "start_time": 250.1,
+              "duration": 35.0,
+              "headline": "SURVIVAL CLUTCH?!",
+              "subtitle": "INTENSE WASTELAND RUN",
+              "hook_type": "highlight",
+              "urgency_badge": "\ud83d\udea8 WAIT FOR IT... \ud83d\udea8"
+            }
+          },
+          {
+            "path": "data/shorts/short_ep209_clip2_ScreenRecording_11-16-2026_14-21-07_1_Processed_02012027.mp4",
+            "youtube_url": "https://youtu.be/_S-Iko_kSqM",
+            "video_id": "_S-Iko_kSqM",
+            "viral_moment": {
+              "start_time": 311.9,
+              "duration": 35.0,
+              "headline": "WASTELAND SHOWDOWN!",
+              "subtitle": "HIGH-STAKES GAMEPLAY",
+              "hook_type": "highlight",
+              "urgency_badge": "\ud83d\udea8 WAIT FOR THE ENDING! \ud83d\udea8"
+            }
+          }
+        ]
+      },
+      "engagement_comment_id": null,
+      "engagement_comment_status": "PENDING",
+      "zone_videos": [],
+      "md5_checksum": "5112adb637e227166c586c5196666000"
+    }
   }
 ]

@@ -1,6 +1,6 @@
 {
   "series_name": "Last Day on Earth: Survival",
-  "current_episode": 209,
+  "current_episode": 210,
   "completed_episodes": [
     {
       "episode": 1,
@@ -1391,6 +1391,13 @@
       "video_id": "BrPIpRnRvp0",
       "youtube_url": "https://youtu.be/BrPIpRnRvp0",
       "job_id": "BrPIpRnRvp0"
+    },
+    {
+      "episode": 209,
+      "title": "Survival Frontier Day 209 | LDoE #209",
+      "video_id": "DWDtc0KF6IQ",
+      "youtube_url": "https://youtu.be/DWDtc0KF6IQ",
+      "job_id": "DWDtc0KF6IQ"
     }
   ]
 }
